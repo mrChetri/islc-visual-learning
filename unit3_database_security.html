@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Unit 3: Database Security — Animated Visual Course</title>
+<style>
+  :root { --bg:#080f1f; --panel:#101a32; --panel-2:#162442; --panel-3:#1d2f56; --border:#273863; --text:#eef3ff; --muted:#98a9cf; --accent:#38bdf8; --accent-2:#34d399; --purple:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#162952,var(--bg) 56%); color:var(--text); line-height:1.62; min-height:100vh; padding-bottom:64px; }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.35); } 50% { box-shadow:0 0 22px 5px rgba(56,189,248,0.2); } }
+  @keyframes flowRight { 0% { stroke-dashoffset:48; } 100% { stroke-dashoffset:0; } }
+  @keyframes alarmFlash { 0%,100% { border-color:#ef4444; box-shadow:0 0 0 0 rgba(239,68,68,.55); } 50% { border-color:#fca5a5; box-shadow:0 0 20px 4px rgba(239,68,68,.35); } }
+  @keyframes popIn { 0% { transform:scale(.94); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  .flow-line { stroke-dasharray:10 6; animation:flowRight 1s linear infinite; }
+  .alarm-box { animation:alarmFlash 1.2s ease-in-out infinite; }
+  .anim-card { animation:popIn .26s ease; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(8,15,31,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .topbar-inner { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .back-btn { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel); border:1px solid var(--border); }
+  .brand h1 { font-size:17px; font-weight:700; } .brand span { font-size:12px; color:var(--muted); display:block; }
+  .top-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:#cbd5e1; }
+  .btn-sm { cursor:pointer; font-size:12px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .btn-primary { cursor:pointer; font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; }
+  .btn-success { background:linear-gradient(135deg,#10b981,#059669); }
+  .btn-warn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#111827; }
+  .btn-danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+  .container { max-width:1180px; margin:22px auto 0; padding:0 18px; }
+  .folder-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:22px; }
+  .folder-tab { cursor:pointer; text-align:left; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--border); color:var(--text); }
+  .folder-tab.active { background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(167,139,250,0.16)); border-color:var(--accent); }
+  .ft-kicker { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); }
+  .ft-title { font-size:15px; font-weight:700; margin-top:2px; } .ft-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .folder-pane { display:none; } .folder-pane.active { display:block; }
+  .course-layout { display:grid; grid-template-columns:270px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .course-layout { grid-template-columns:1fr; } }
+  .mod-nav { position:sticky; top:76px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .mod-nav h3 { font-size:13px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .mod-btn { width:100%; text-align:left; cursor:pointer; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; margin-bottom:6px; border-radius:11px; background:transparent; border:1px solid transparent; color:var(--text); font-size:13px; }
+  .mod-btn.active { background:rgba(56,189,248,0.16); border-color:var(--accent); font-weight:600; }
+  .mod-btn .dot { width:20px; height:20px; border-radius:999px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); }
+  .mod-btn.done .dot { background:var(--accent-2); color:#052e16; border-color:var(--accent-2); }
+  .mod-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+  .mod-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .mod-header h2 { font-size:clamp(20px,2.4vw,26px); line-height:1.25; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.15); color:#bae6fd; border:1px solid rgba(56,189,248,0.35); }
+  .tag.pyq { background:rgba(251,191,36,0.15); color:#fde68a; border-color:rgba(251,191,36,0.4); }
+  .tag.vh { background:rgba(251,113,133,0.16); color:#fecdd3; border-color:rgba(251,113,133,0.4); }
+  .tag.high { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.4); }
+  .comic-box { margin:18px 0 22px; background:#091020; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .comic-box img { width:100%; display:block; cursor:zoom-in; }
+  .comic-cap { padding:10px 14px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(22,36,66,0.75); border-top:1px solid var(--border); }
+  .box { border-radius:13px; padding:16px 18px; margin:16px 0; border:1px solid var(--border); background:var(--panel-2); }
+  .box h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+  .box.fp { border-left:4px solid var(--accent); } .box.fp h4 { color:#7dd3fc; }
+  .box.def { border-left:4px solid var(--accent-2); background:rgba(16,185,129,0.09); } .box.def h4 { color:#6ee7b7; }
+  .box.takeaway { border-left:4px solid var(--amber); background:rgba(245,158,11,0.09); } .box.takeaway h4 { color:#fde68a; }
+  .box.analogy { border-left:4px solid var(--purple); background:rgba(139,92,246,0.09); } .box.analogy h4 { color:#ddd6fe; }
+  .def-quote { font-size:15.2px; font-weight:600; color:#fff; background:rgba(8,15,31,0.6); padding:12px 14px; border-radius:10px; border:1px dashed rgba(52,211,153,0.45); margin:8px 0; }
+  ul.clean { padding-left:20px; margin:8px 0; } ul.clean li { margin-bottom:5px; }
+  .table-wrap { overflow-x:auto; }
+  table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
+  table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .lab-head h4 { font-size:15px; color:#7dd3fc; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .lab-chip { cursor:pointer; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .lab-chip.active { background:var(--accent); color:#061221; border-color:var(--accent); }
+  .lab-stage { background:#070d1b; border:1px solid #1f2f56; border-radius:12px; padding:16px; }
+  .lab-status { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--panel-2); font-size:13.5px; }
+
+  .blueprint-toggle { width:100%; text-align:left; cursor:pointer; padding:15px 18px; border-radius:14px; background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(56,189,248,0.12)); border:1px solid rgba(251,191,36,0.4); color:var(--text); font-weight:700; font-size:15px; display:flex; justify-content:space-between; margin-bottom:14px; }
+  .blueprint-body { display:none; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; } .blueprint-body.open { display:block; }
+  .filter-bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-bar input, .filter-bar select { background:#091022; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:13px; } .filter-bar input { flex:1; min-width:200px; }
+  .q-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .q-card.completed { border-left:4px solid var(--accent-2); } .q-card.starred { box-shadow:inset 0 0 0 1px rgba(251,191,36,0.45); }
+  .q-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  .q-title { font-size:15.5px; font-weight:700; cursor:pointer; flex:1; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .q-ans { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:14px; } .q-ans.open { display:block; }
+  .cram-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .cram-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .cram-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cram-card.mastered { border-color:var(--accent-2); background:rgba(16,185,129,0.07); }
+  .cram-q { font-weight:700; font-size:14px; color:#bae6fd; }
+  .cram-a { font-size:13.5px; color:var(--text); background:#091124; padding:10px 12px; border-radius:9px; border:1px solid #1e315d; cursor:pointer; transition:filter .2s; }
+  .blur-on .cram-a:not(.revealed) { filter:blur(6px); user-select:none; }
+  .cram-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .arena-switch { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .sr-box, .mcq-box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .scratchpad { width:100%; min-height:84px; margin:12px 0; padding:11px 13px; border-radius:10px; background:#091022; color:var(--text); border:1px solid var(--border); font-family:inherit; }
+  .mcq-item { background:#0b1327; border:1px solid var(--border); border-radius:13px; padding:16px; margin-bottom:12px; }
+  .mcq-opt { display:block; width:100%; text-align:left; cursor:pointer; margin-top:7px; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); font-size:13.5px; }
+  .mcq-opt.selected { border-color:var(--accent); background:rgba(56,189,248,0.2); }
+  .mcq-opt.correct { border-color:var(--accent-2); background:rgba(16,185,129,0.22); }
+  .mcq-opt.wrong { border-color:var(--rose); background:rgba(244,63,94,0.22); }
+  .mcq-exp { margin-top:9px; font-size:13px; color:#cbd5e1; padding:9px 11px; border-radius:8px; background:rgba(56,189,248,0.1); }
+  .lightbox { display:none; position:fixed; inset:0; z-index:100; background:rgba(4,8,18,0.94); align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lightbox.open { display:flex; } .lightbox img { max-width:96vw; max-height:92vh; border-radius:12px; }
+  .mod-footer-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><a class="back-btn" href="index.html">← Hub</a><div><h1>Unit 3: Database Security</h1><span>ISLC (CIT0500404) · 10 Lectures · Source of Truth: notes.pdf pp. 65–82</span></div></div>
+  <div class="top-actions"><span class="pill" id="topStats">0/5 Modules · 0/14 Qs · 0/26 Cram</span><button class="btn-sm" onclick="exportProgress()">⬇ Export</button><button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" /></div>
+</div></header>
+
+<div class="container">
+  <nav class="folder-tabs">
+    <button class="folder-tab active" onclick="switchFolder('course',this)"><div class="ft-kicker">Folder 1</div><div class="ft-title">Interactive Course</div><div class="ft-sub">5 Modules · Live SQL &amp; Inference Labs</div></button>
+    <button class="folder-tab" onclick="switchFolder('qbank',this)"><div class="ft-kicker">Folder 2</div><div class="ft-title">Exam Question Bank</div><div class="ft-sub">Blueprint · 14 PYQ &amp; Notes Qs</div></button>
+    <button class="folder-tab" onclick="switchFolder('cram',this)"><div class="ft-kicker">Folder 3</div><div class="ft-title">1-Mark Rapid-Fire Facts</div><div class="ft-sub">26 Section-A Cram Cards · Blur Mode</div></button>
+    <button class="folder-tab" onclick="switchFolder('arena',this)"><div class="ft-kicker">Folder 4</div><div class="ft-title">Test &amp; Spaced Repetition</div><div class="ft-sub">Active Recall Deck + 30-Q Mock Exam</div></button>
+  </nav>
+  <section id="folder-course" class="folder-pane active"><div class="course-layout"><aside class="mod-nav"><h3>Unit 3 Modules (5)</h3><div id="modNavList"></div></aside><main id="modContent"></main></div></section>
+  <section id="folder-qbank" class="folder-pane">
+    <button class="blueprint-toggle" onclick="document.getElementById('blueprintBody').classList.toggle('open')"><span>📐 Gauhati University Unit 3 Exam Blueprint (1M–10M)</span><span>Expand ▾</span></button>
+    <div id="blueprintBody" class="blueprint-body"><div class="table-wrap"><table class="styled"><thead><tr><th>Marks</th><th>Winning Structure</th></tr></thead><tbody>
+      <tr><td><strong>2M</strong></td><td>1-line definition + example (Reliability vs Integrity, Sensitive Data, Inference).</td></tr>
+      <tr><td><strong>5M</strong></td><td>3 Losses table (Integrity / Availability / Confidentiality) OR 4 Multilevel Security tiers!</td></tr>
+      <tr><td><strong>10M</strong></td><td><strong>Database Security + 4 Integrity Types</strong> (Entity, Referential, Domain, User-Defined + examples — <strong>2026 direct 10M!</strong>).</td></tr>
+    </tbody></table></div></div>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search integrity, inference, multilevel, flow control, encryption, 2026..." oninput="renderQBank()" />
+      <select id="qPrioFilter" onchange="renderQBank()"><option value="all">All Priorities</option><option value="Very High">Very High</option><option value="High">High</option><option value="Medium">Medium</option></select>
+      <select id="qTopicFilter" onchange="renderQBank()"><option value="all">All Topics</option><option value="DB Basics">DB Security &amp; Integrity</option><option value="Inference">Sensitive &amp; Inference</option><option value="Multilevel">Multilevel Security</option><option value="Losses">CIA Losses</option><option value="Controls">Access, Flow &amp; Encryption</option></select>
+      <select id="qStatusFilter" onchange="renderQBank()"><option value="all">All Status</option><option value="starred">★ Review</option><option value="completed">✓ Completed</option><option value="pending">○ Pending</option></select>
+      <span class="pill" id="qCounters">0 / 0</span>
+    </div>
+    <div id="qBankList"></div>
+  </section>
+  <section id="folder-cram" class="folder-pane">
+    <div class="cram-controls"><div style="display:flex;flex-wrap:wrap;gap:6px;" id="cramCatFilters"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span class="pill" id="cramStats">Mastered: 0 / 26</span><button class="btn-sm" id="blurToggleBtn" onclick="toggleBlurMode()">👁 Blur Mode: OFF</button></div></div>
+    <div class="cram-grid" id="cramGrid"></div>
+  </section>
+  <section id="folder-arena" class="folder-pane">
+    <div class="arena-switch"><button class="btn-primary" id="btnModeSR" onclick="switchArenaMode('sr')">🧠 Mode A: Spaced Repetition</button><button class="btn-sm" id="btnModeMCQ" onclick="switchArenaMode('mcq')">📝 Mode B: 30-Q Mock MCQ Exam</button></div>
+    <div id="arenaSR" class="sr-box"></div><div id="arenaMCQ" class="mcq-box" style="display:none;"></div>
+  </section>
+</div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt="Zoomed comic" /></div>
+
+<script>
+const STORAGE_KEY = 'islc_unit3';
+const defaultState = { totalModules:5, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
+let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
+let labSqlPick='valid', labInfGuard=false, labMlsUser=1, labMlsData=3, labLoss='integrity';
+
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
+function updateTopStats(){ document.getElementById('topStats').textContent=`${state.completedModules.length}/${MODULES.length} Modules · ${state.completedQs.length}/${QUESTIONS.length} Qs · ${state.masteredCram.length}/${CRAM_CARDS.length} Cram`; }
+function exportProgress(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='islc_unit3_progress.json'; a.click(); }
+function importProgress(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{ state={...defaultState,...JSON.parse(e.target.result)}; saveState(); renderAll(); alert('Backup restored!'); }catch{ alert('Invalid JSON'); } }; r.readAsText(f); }
+function openLightbox(s){ document.getElementById('lightboxImg').src=s; document.getElementById('lightbox').classList.add('open'); }
+function switchFolder(n,b){ document.querySelectorAll('.folder-pane').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.folder-tab').forEach(x=>x.classList.remove('active')); document.getElementById('folder-'+n).classList.add('active'); b.classList.add('active'); if(n==='arena'){renderSR();renderMCQ();} }
+
+const MODULES = [
+  { id:'m1', short:'1. DB Security & 4 Integrity Types', title:'Database Security, Reliability & the 4 Integrity Constraints', priority:'Very High', pyqs:['2026 (10M!)','2024 (5M Data Sec)'], comic:'assets/unit3_db_integrity.jpg', comicCap:'Nano Banana Visual: Entity, Referential, Domain, User-Defined Integrity & the 3 CIA Losses. Click to zoom.',
+    fp:`A database holds the crown jewels of any organization—exam marks, bank balances, hospital records. <strong>Database Security</strong> protects it from theft and misuse; <strong>Reliability</strong> keeps it running steadily over time (backups &amp; recovery); and <strong>Database Integrity</strong> keeps every single row <em>accurate, consistent, and rule-abiding</em> through 4 exact locks!`,
+    analogy:`<strong>4 Integrity Memory Trick:</strong> <strong>Entity</strong> = Unique ID card (no duplicate Student_ID or NULL). <strong>Referential</strong> = Real department link (Foreign Key must exist). <strong>Domain</strong> = Valid box (Age must be positive number). <strong>User-Defined</strong> = Custom rule (Salary &gt; 0).`,
+    examDef:`• <strong>Database Security:</strong> Protecting a database from unauthorized access, modification, disclosure, destruction, and misuse.<br>• <strong>Database Integrity:</strong> Accuracy, consistency, and correctness of stored data via <strong>Entity, Referential, Domain, and User-Defined</strong> constraints.`,
+    formula:`<strong>Reliability = Runs dependably (Backups) | Integrity = Data stays accurate (Constraints)</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>Integrity Type</th><th>Rule</th><th>Example</th></tr></thead><tbody>
+      <tr><td><strong>Entity Integrity</strong></td><td>Primary Key unique &amp; NOT NULL</td><td>Unique Student_ID</td></tr>
+      <tr><td><strong>Referential Integrity</strong></td><td>Foreign Key matches existing PK</td><td>Dept_ID exists in Dept table</td></tr>
+      <tr><td><strong>Domain Integrity</strong></td><td>Column data type, range &amp; format</td><td>Valid numeric Age</td></tr>
+      <tr><td><strong>User-Defined Integrity</strong></td><td>Organization's custom rule</td><td>Salary &gt; 0</td></tr>
+    </tbody></table></div>`,
+    takeaway:`<strong>2026 DIRECT 10-MARK QUESTION!</strong> Write DB Security definition + objectives + ALL 4 integrity constraints with examples!`,
+    labType:'integrity' },
+  { id:'m2', short:'2. Sensitive Data & Inference', title:'Sensitive Data, Inference Attacks & Inference Control', priority:'High', pyqs:['Syllabus'], comic:'assets/unit3_multilevel_inference.jpg', comicCap:'Nano Banana Visual: Multilevel Security pyramid & blocking sneaky Inference Attacks.',
+    fp:`Even if a database hides a secret column like <code>CEO_Salary</code>, a clever attacker can STILL figure it out by asking innocent questions: <em>"Total Salary of 2 executives?"</em> − <em>"My own salary?"</em> = <strong>CEO's secret salary!</strong> That indirect deduction is called an <strong>Inference Attack</strong>.`,
+    analogy:`<strong>Real-World Analogy:</strong> You ask a teacher "What's the average score of you + me?" If you know your own score is 50 and the average is 75, you secretly infer their score is 100!`,
+    examDef:`• <strong>Sensitive Data:</strong> Confidential/personal data needing protection (Passwords, Bank info, Medical records, Credit cards).<br>• <strong>Inference:</strong> Obtaining confidential data <em>indirectly</em> by analyzing permitted database queries.<br>• <strong>Inference Control:</strong> Techniques preventing indirect leakage — <strong>Query Restriction, Data Suppression, Data Perturbation, Access Restriction</strong>.`,
+    formula:`Memory Trick: <strong>Inference = Getting secret info INDIRECTLY</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>4 Inference Control Methods:</strong> Query Restriction · Data Suppression · Data Perturbation (adding slight noise) · Access Restriction.</p>`,
+    takeaway:`Test the live **Inference Attack Detective Lab** below and flip Inference Control ON to block the leak!`,
+    labType:'inference' },
+  { id:'m3', short:'3. Multilevel Security', title:'Multilevel Security & Categorization of Data and Users', priority:'High', pyqs:['Syllabus'], comic:'assets/unit3_multilevel_inference.jpg', comicCap:'4 Standard Tiers: TOP SECRET > SECRET > CONFIDENTIAL > UNCLASSIFIED.',
+    fp:`Not every secret deserves the same lock, and not every employee deserves the same key! <strong>Multilevel Security</strong> labels BOTH data and users with clearance levels so an ordinary clerk can never read <strong>TOP SECRET</strong> files.`,
+    analogy:`<strong>Real-World Analogy — Military Base:</strong> General (Top Secret) can read all files. Junior Officer (Confidential) can only read Confidential &amp; Unclassified files — never Top Secret!`,
+    examDef:`<strong>Multilevel Security</strong> classifies both <strong>data and users</strong> into security levels (<strong>Top Secret, Secret, Confidential, Unclassified</strong>) so users only access data permitted by their clearance level.`,
+    formula:`Hierarchy: <strong>TOP SECRET (Highest) &gt; SECRET &gt; CONFIDENTIAL &gt; UNCLASSIFIED (Lowest)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Matches user clearance against data classification before allowing access, reducing leakage risk.</p>`,
+    takeaway:`Play the live **Multilevel Clearance Pipe** below to watch Flow Control allow or block data automatically!`,
+    labType:'mls' },
+  { id:'m4', short:'4. 3 Security Losses (CIA)', title:'Loss of Integrity, Availability & Confidentiality in Databases', priority:'Very High', pyqs:['2024/2026 Related'], comic:'assets/unit3_db_integrity.jpg', comicCap:'Memory Trick: Integrity = Changed · Availability = Unavailable · Confidentiality = Exposed!',
+    fp:`When database security fails, one of three exact disasters strikes: someone <strong>changes marks</strong> (Loss of Integrity), a <strong>DoS/crash takes the DB offline</strong> (Loss of Availability), or a hacker <strong>leaks bank details</strong> (Loss of Confidentiality).`,
+    analogy:`<strong>College Exam DB:</strong> Marks altered = Integrity loss. Result portal crashed = Availability loss. Paper leaked online = Confidentiality loss!`,
+    examDef:`• <strong>Loss of Integrity:</strong> Unauthorized modification/corruption.<br>• <strong>Loss of Availability:</strong> Authorized users cannot access data when needed.<br>• <strong>Loss of Confidentiality:</strong> Unauthorized disclosure of sensitive data.`,
+    formula:`<strong>Integrity = Data Changed · Availability = Data Unavailable · Confidentiality = Data Exposed</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>7 Data Protection Methods:</strong> Encryption, Access Control, Authentication, Backup, Data Masking, Firewall, Regular Updates.</p>`,
+    takeaway:`Super easy 5-mark table directly from <code>notes.pdf</code> p. 75!`,
+    labType:'losses' },
+  { id:'m5', short:'5. Access, Flow & Encryption', title:'Access Control, Flow Control & Data Encryption', priority:'High', pyqs:['Syllabus'], comic:'assets/unit3_multilevel_inference.jpg', comicCap:'Access Control = WHO can access | Flow Control = WHERE information can move!',
+    fp:`Three final shields lock your database: <strong>Access Control</strong> (DAC/MAC/RBAC) decides <em>WHO</em> gets in, <strong>Flow Control</strong> stops secret data from <em>flowing downward</em> into a public table, and <strong>Data Encryption</strong> scrambles stored values (AES/DES symmetric or RSA asymmetric) so even stolen disks are unreadable gibberish!`,
+    analogy:`<strong>Real-World Analogy:</strong> Access Control = Security guard checking your badge at the room door. Flow Control = Rule forbidding you from photocopying Top Secret files and dropping them in the public lobby!`,
+    examDef:`• <strong>Access Control:</strong> Controls <em>who</em> can access data (DAC, MAC, RBAC).<br>• <strong>Flow Control:</strong> Controls <em>where</em> information can move between security levels.<br>• <strong>Data Encryption:</strong> Converts plaintext → ciphertext (Symmetric: AES/DES; Asymmetric: RSA).`,
+    formula:`<strong>Access Control = WHO | Flow Control = WHERE data flows | Encryption = Scramble data</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Example of RBAC in a college DB: Students view marks, Teachers enter marks, Admins manage records.</p>`,
+    takeaway:`Always include the 3-row <strong>Access Control vs Flow Control</strong> table for 2–5M questions!`,
+    labType:'mls' }
+];
+
+function renderCourse(){
+  document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
+  const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
+  document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
+    <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
+    <div class="comic-box"><img src="${m.comic}" alt="${m.title}" onclick="openLightbox('${m.comic}')" /><div class="comic-cap"><span>${m.comicCap}</span><button class="btn-sm" onclick="openLightbox('${m.comic}')">🔍 Zoom</button></div></div>
+    <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
+    <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
+    <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
+    ${m.detailsHtml||''}
+    <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    <div class="lab-box" id="labHost"></div>
+    <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
+  </div>`;
+  renderLab(m.labType);
+}
+function selectModule(i){ if(i<0||i>=MODULES.length)return; activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
+
+function renderLab(t){
+  const h=document.getElementById('labHost'); if(!h)return;
+  if(t==='integrity'){
+    const cases={
+      valid:{sql:"INSERT INTO Student VALUES (105, 'Riya', 21, 'CS', 5000);",ok:true,msg:'✅ <strong>ACCEPTED!</strong> All 4 Integrity checks passed!'},
+      entity:{sql:"INSERT INTO Student VALUES (NULL, 'Amit', 20, 'CS', 4000);",ok:false,msg:'❌ <strong>ENTITY INTEGRITY VIOLATION!</strong> Primary Key (Student_ID) cannot be NULL or duplicate!'},
+      ref:{sql:"INSERT INTO Student VALUES (106, 'Kabir', 22, 'XYZ_DEPT', 4000);",ok:false,msg:'❌ <strong>REFERENTIAL INTEGRITY VIOLATION!</strong> Foreign Key <code>XYZ_DEPT</code> does not exist in Department table!'},
+      domain:{sql:"INSERT INTO Student VALUES (107, 'Neha', -5, 'CS', 4000);",ok:false,msg:'❌ <strong>DOMAIN INTEGRITY VIOLATION!</strong> Age <code>-5</code> is outside valid domain range!'},
+      user:{sql:"INSERT INTO Employee VALUES (201, 'Raj', 'CS', -12000);",ok:false,msg:'❌ <strong>USER-DEFINED INTEGRITY VIOLATION!</strong> Custom business rule requires <code>Salary &gt; 0</code>!'}
+    };
+    const c=cases[labSqlPick];
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 1: Live 4-Integrity SQL Gatekeeper</h4></div>
+    <div class="lab-controls">${[['valid','✓ Valid Row'],['entity','Break Entity'],['ref','Break Referential'],['domain','Break Domain'],['user','Break User-Defined']].map(([k,v])=>`<button class="lab-chip ${labSqlPick===k?'active':''}" onclick="labSqlPick='${k}';renderLab('integrity')">${v}</button>`).join('')}</div>
+    <div class="lab-stage"><div style="font-family:monospace;background:#0c1732;padding:10px 12px;border-radius:9px;border:1px solid #284176;color:#7dd3fc;">${c.sql}</div><div class="lab-status ${c.ok?'':'alarm-box'}">${c.msg}</div></div>`;
+  } else if(t==='inference'){
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 2: Live Inference Attack Detective</h4><span class="tag">${labInfGuard?'🛡️ Control ON':'🚨 Vulnerable'}</span></div>
+    <div class="lab-controls"><button class="lab-chip ${labInfGuard?'active':''}" onclick="labInfGuard=!labInfGuard;renderLab('inference')">${labInfGuard?'🛡️ Disable Inference Control':'🔒 Enable Inference Control (Query Restriction)'}</button></div>
+    <div class="lab-stage">
+      <div style="font-size:13px;line-height:1.8;">
+        Query 1 (Allowed): <code>AVG(Salary) of [CEO, Me]</code> → <strong style="color:#fde68a;">${labInfGuard?'BLOCKED (Min group size = 5!)':'₹1,50,000'}</strong><br>
+        Query 2 (Known): <code>My own salary</code> → <strong>₹50,000</strong><br>
+        Attacker Deduction: ${labInfGuard?'<span style="color:#6ee7b7;font-weight:800;">❌ CANNOT INFER CEO salary! Protected!</span>':'<span style="color:#fb7185;font-weight:800;">2 × ₹1,50,000 − ₹50,000 = ₹2,50,000 (CEO Salary LEAKED!)</span>'}
+      </div>
+    </div>`;
+  } else if(t==='mls'){
+    const lvls=['Unclassified','Confidential','Secret','Top Secret'];
+    const ok=labMlsUser>=labMlsData;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 3: Multilevel Security &amp; Flow Control Gate</h4><span class="tag" style="color:${ok?'#6ee7b7':'#fda4af'}">${ok?'✓ ACCESS ALLOWED':'✗ BLOCKED'}</span></div>
+    <div class="lab-controls"><span style="font-size:12px;color:#94a3b8;align-self:center;">User Clearance:</span>${lvls.map((l,i)=>`<button class="lab-chip ${labMlsUser===i?'active':''}" onclick="labMlsUser=${i};renderLab('mls')">${l}</button>`).join('')}</div>
+    <div class="lab-controls"><span style="font-size:12px;color:#94a3b8;align-self:center;">Data Level:</span>${lvls.map((l,i)=>`<button class="lab-chip ${labMlsData===i?'active':''}" onclick="labMlsData=${i};renderLab('mls')">${l}</button>`).join('')}</div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 660 110" width="100%" style="max-height:115px;">
+        <rect x="24" y="28" width="170" height="54" rx="10" fill="#13254a" stroke="#38bdf8" stroke-width="2"/><text x="109" y="52" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">User (${lvls[labMlsUser]})</text><text x="109" y="69" text-anchor="middle" fill="#7dd3fc" font-size="10">Clearance ${labMlsUser}</text>
+        <line x1="194" y1="55" x2="466" y2="55" stroke="${ok?'#34d399':'#ef4444'}" stroke-width="4" class="flow-line"/>
+        <rect x="466" y="28" width="170" height="54" rx="10" fill="${ok?'#064e3b':'#5f0e21'}" stroke="${ok?'#34d399':'#ef4444'}" stroke-width="2"/><text x="551" y="52" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">Data (${lvls[labMlsData]})</text><text x="551" y="69" text-anchor="middle" fill="#fde68a" font-size="10">${ok?'✓ PERMITTED':'✗ DENIED!'}</text>
+      </svg>
+      <div class="lab-status ${ok?'':'alarm-box'}">${ok?'✅ <strong>Clearance ≥ Classification!</strong> User may safely read this tier.':'🚨 <strong>NO READ UP!</strong> Lower-clearance user cannot read higher-classified data!'}</div>
+    </div>`;
+  } else {
+    const info={
+      integrity:'⚠️ <strong>Loss of Integrity (Data Changed):</strong> Attacker alters marks from <code>45 → 98</code>! Fix: Constraints, access control, audit logs.',
+      avail:'🔥 <strong>Loss of Availability (DB Offline):</strong> DoS/server crash locks out all students! Fix: Backups, redundancy, disaster recovery.',
+      conf:'👀 <strong>Loss of Confidentiality (Data Exposed):</strong> Hacker leaks bank account numbers online! Fix: Encryption, passwords, access control.'
+    };
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 4: Database Security Loss Simulator</h4></div>
+    <div class="lab-controls">${[['integrity','✏️ Loss of Integrity'],['avail','🔥 Loss of Availability'],['conf','👀 Loss of Confidentiality']].map(([k,v])=>`<button class="lab-chip ${labLoss===k?'active':''}" onclick="labLoss='${k}';renderLab('losses')">${v}</button>`).join('')}</div>
+    <div class="lab-stage"><div class="lab-status alarm-box" style="margin-top:0;">${info[labLoss]}</div></div>`;
+  }
+}
+
+const QUESTIONS = [
+  {id:'q1',marks:'5–10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)','2024 (5M)'],q:'What is Database Security? Explain its objectives and major threats.',ans:`<p>Protects databases from unauthorized access, modification, disclosure, destruction, and misuse. Objectives: Confidentiality, Integrity, Availability, Authentication, Access Control, Data Protection.</p>`},
+  {id:'q2',marks:'10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)'],q:'What is Database Integrity? Explain Entity, Referential, Domain, and User-Defined Integrity with examples.',ans:`<p><strong>Entity:</strong> Unique non-null PK (Student_ID). <strong>Referential:</strong> Valid FK link (Dept_ID). <strong>Domain:</strong> Valid data type/range (Age). <strong>User-Defined:</strong> Custom rule (Salary &gt; 0).</p>`},
+  {id:'q3',marks:'3–5M',priority:'High',topic:'DB Basics',pyqs:['Syllabus'],q:'What is Database Reliability? How can it be maintained?',ans:`<p>Ability to operate correctly &amp; consistently over time. Maintained via regular backups, error handling, recovery, maintenance, transaction management, monitoring.</p>`},
+  {id:'q4',marks:'2–3M',priority:'Medium',topic:'DB Basics',pyqs:['Syllabus'],q:'Differentiate between Database Reliability and Database Integrity.',ans:`<p><strong>Reliability:</strong> Dependable operation over time (backups). <strong>Integrity:</strong> Accuracy &amp; consistency of data (constraints).</p>`},
+  {id:'q5',marks:'2–3M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Sensitive Data? Give examples.',ans:`<p>Confidential/personal data needing protection: Passwords, bank accounts, PINs, medical records, credit cards, addresses.</p>`},
+  {id:'q6',marks:'3–5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference and Inference Attack in Database Security?',ans:`<p>Obtaining confidential information <em>indirectly</em> by analyzing permitted database queries (e.g., deducing salary from group totals).</p>`},
+  {id:'q7',marks:'5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference Control? Explain its 4 methods.',ans:`<p><strong>Query Restriction · Data Suppression · Data Perturbation · Access Restriction.</strong></p>`},
+  {id:'q8',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'What is Multilevel Security? Explain its 4 classification levels.',ans:`<p><strong>Top Secret &gt; Secret &gt; Confidential &gt; Unclassified.</strong> Users only access data matching their clearance level.</p>`},
+  {id:'q9',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'Explain categorization of data and users in Multilevel Security.',ans:`<p>Both data and users receive levels (Top Secret, Secret, Confidential, Unclassified); access depends on clearance ≥ classification.</p>`},
+  {id:'q10',marks:'5M',priority:'High',topic:'Losses',pyqs:['Syllabus'],q:'Explain the 7 methods of Protecting Data.',ans:`<p>Encryption, Access Control, Authentication, Backup, Data Masking, Firewall, Regular Updates.</p>`},
+  {id:'q11',marks:'5M',priority:'Very High',topic:'Losses',pyqs:['Syllabus'],q:'Differentiate between Loss of Integrity, Availability, and Confidentiality.',ans:`<p><strong>Integrity</strong> = Data changed (marks altered). <strong>Availability</strong> = Data unavailable (DoS/crash). <strong>Confidentiality</strong> = Data exposed (bank leak).</p>`},
+  {id:'q12',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'Explain Access Control and its types (DAC, MAC, RBAC) in Database Security.',ans:`<p><strong>DAC</strong> (owner decides), <strong>MAC</strong> (central policy/labels), <strong>RBAC</strong> (role-based — e.g., Student vs Teacher vs Admin).</p>`},
+  {id:'q13',marks:'2–3M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Flow Control? Differentiate between Access Control and Flow Control.',ans:`<p><strong>Access Control</strong> governs <em>WHO</em> accesses data. <strong>Flow Control</strong> governs <em>WHERE</em> information moves between security levels.</p>`},
+  {id:'q14',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Data Encryption? Differentiate Symmetric and Asymmetric Encryption.',ans:`<p>Plaintext → Ciphertext. <strong>Symmetric:</strong> 1 shared key, faster (AES, DES). <strong>Asymmetric:</strong> Public/Private pair, slower (RSA).</p>`}
+];
+
+function renderQBank(){
+  const q=(document.getElementById('qSearch').value||'').toLowerCase(), prio=document.getElementById('qPrioFilter').value, topic=document.getElementById('qTopicFilter').value, status=document.getElementById('qStatusFilter').value;
+  const f=QUESTIONS.filter(x=>{ const mt=(x.q+x.ans+x.pyqs.join(' ')).toLowerCase().includes(q), mp=prio==='all'||x.priority===prio, mto=topic==='all'||x.topic===topic, d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), ms=status==='all'||(status==='completed'&&d)||(status==='pending'&&!d)||(status==='starred'&&s); return mt&&mp&&mto&&ms; });
+  document.getElementById('qCounters').textContent=`Showing ${f.length}/${QUESTIONS.length} · ✓ ${state.completedQs.length} Done · ★ ${state.starredQs.length}`;
+  document.getElementById('qBankList').innerHTML=f.map((x,i)=>{ const d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), pc=x.priority==='Very High'?'vh':x.priority==='High'?'high':'med'; return `<div class="q-card ${d?'completed':''} ${s?'starred':''}"><div class="q-top"><div class="q-title" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">Q${i+1}. ${x.q} <span style="color:var(--muted);font-size:13px;">(${x.marks})</span></div><div class="tag-row" style="margin:0;"><span class="tag ${pc}">${x.priority}</span>${x.pyqs.map(p=>`<span class="tag pyq">${p}</span>`).join('')}</div></div><div class="q-actions"><button class="btn-sm" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">📖 Toggle Answer</button><button class="btn-sm" onclick="toggleQDone('${x.id}')">${d?'✓ Completed':'Mark Completed'}</button><button class="btn-sm" onclick="toggleQStar('${x.id}')">${s?'★ Review':'☆ Mark Review'}</button></div><div class="q-ans" id="ans-${x.id}">${x.ans}</div></div>`; }).join('')||'<div class="box">No matching questions.</div>';
+}
+function toggleQDone(id){ const i=state.completedQs.indexOf(id); if(i>=0)state.completedQs.splice(i,1); else state.completedQs.push(id); saveState(); renderQBank(); }
+function toggleQStar(id){ const i=state.starredQs.indexOf(id); if(i>=0)state.starredQs.splice(i,1); else state.starredQs.push(id); saveState(); renderQBank(); }
+
+const CRAM_CARDS = [
+  {id:'c1',cat:'Integrity',q:'4 types of Database Integrity?',a:'Entity, Referential, Domain, and User-Defined.'},
+  {id:'c2',cat:'Integrity',q:'Primary Key must be unique & NOT NULL?',a:'Entity Integrity.'},
+  {id:'c3',cat:'Integrity',q:'Foreign Key must match existing PK?',a:'Referential Integrity.'},
+  {id:'c4',cat:'Integrity',q:'Column data type, range & format?',a:'Domain Integrity.'},
+  {id:'c5',cat:'Integrity',q:'Custom rule like Salary > 0?',a:'User-Defined Integrity.'},
+  {id:'c6',cat:'Definitions',q:'Database Reliability means?',a:'Operating correctly & consistently over time (backups/recovery).'},
+  {id:'c7',cat:'Definitions',q:'Reliability vs Integrity?',a:'Reliability = dependable operation | Integrity = accurate data.'},
+  {id:'c8',cat:'Definitions',q:'Sensitive Data examples?',a:'Passwords, bank details, PINs, medical records, credit cards.'},
+  {id:'c9',cat:'Inference',q:'What is Inference in DB security?',a:'Obtaining confidential information INDIRECTLY from permitted queries.'},
+  {id:'c10',cat:'Inference',q:'4 Inference Control methods?',a:'Query Restriction, Data Suppression, Data Perturbation, Access Restriction.'},
+  {id:'c11',cat:'Inference',q:'Adding controlled noise to protect privacy?',a:'Data Perturbation.'},
+  {id:'c12',cat:'Inference',q:'Hiding sensitive cells from query output?',a:'Data Suppression.'},
+  {id:'c13',cat:'Multilevel',q:'Highest Multilevel Security tier?',a:'Top Secret.'},
+  {id:'c14',cat:'Multilevel',q:'Lowest Multilevel Security tier?',a:'Unclassified.'},
+  {id:'c15',cat:'Multilevel',q:'4 tiers top-to-bottom?',a:'Top Secret → Secret → Confidential → Unclassified.'},
+  {id:'c16',cat:'Losses',q:'Loss of Integrity = ?',a:'Unauthorized modification/corruption of data (marks changed).'},
+  {id:'c17',cat:'Losses',q:'Loss of Availability = ?',a:'Data becomes inaccessible when needed (DoS/crash).'},
+  {id:'c18',cat:'Losses',q:'Loss of Confidentiality = ?',a:'Unauthorized disclosure of sensitive data (bank leak).'},
+  {id:'c19',cat:'Controls',q:'Access Control vs Flow Control?',a:'Access = WHO can access | Flow = WHERE data can move.'},
+  {id:'c20',cat:'Controls',q:'3 types of Access Control?',a:'DAC, MAC, RBAC.'},
+  {id:'c21',cat:'Controls',q:'College DB (Student/Teacher/Admin) uses?',a:'RBAC (Role-Based Access Control).'},
+  {id:'c22',cat:'Encryption',q:'Symmetric encryption examples?',a:'AES, DES (1 shared secret key).'},
+  {id:'c23',cat:'Encryption',q:'Asymmetric encryption example?',a:'RSA (Public + Private key pair).'},
+  {id:'c24',cat:'Controls',q:'Hiding sensitive data values (e.g. ****1234)?',a:'Data Masking.'},
+  {id:'c25',cat:'Definitions',q:'Insider Threat means?',a:'Misuse of database access by an authorized internal user.'},
+  {id:'c26',cat:'Controls',q:'Best defense against Loss of Availability?',a:'Regular backups, redundant servers & disaster recovery.'}
+];
+function renderCram(){
+  const cats=['All','Integrity','Definitions','Inference','Multilevel','Losses','Controls','Encryption'];
+  document.getElementById('cramCatFilters').innerHTML=cats.map(c=>`<button class="lab-chip ${cramCat===c?'active':''}" onclick="cramCat='${c}';renderCram()">${c}</button>`).join('');
+  document.getElementById('cramStats').textContent=`Mastered: ${state.masteredCram.length} / ${CRAM_CARDS.length}`;
+  document.getElementById('blurToggleBtn').textContent=`👁 Blur Mode: ${state.blurMode?'ON':'OFF'}`;
+  const g=document.getElementById('cramGrid'); g.className='cram-grid '+(state.blurMode?'blur-on':'');
+  g.innerHTML=CRAM_CARDS.filter(c=>cramCat==='All'||c.cat===cramCat).map(c=>{ const m=state.masteredCram.includes(c.id); return `<div class="cram-card ${m?'mastered':''}"><div><span class="tag" style="margin-bottom:6px;display:inline-block;">${c.cat}</span><div class="cram-q">${c.q}</div></div><div class="cram-a" onclick="this.classList.toggle('revealed')">${c.a}</div><div class="cram-foot"><span>1-Mark</span><label style="cursor:pointer;"><input type="checkbox" ${m?'checked':''} onchange="toggleCramMaster('${c.id}')" /> Mastered</label></div></div>`; }).join('');
+}
+function toggleBlurMode(){ state.blurMode=!state.blurMode; saveState(); renderCram(); }
+function toggleCramMaster(id){ const i=state.masteredCram.indexOf(id); if(i>=0)state.masteredCram.splice(i,1); else state.masteredCram.push(id); saveState(); renderCram(); }
+function switchArenaMode(m){ document.getElementById('arenaSR').style.display=m==='sr'?'block':'none'; document.getElementById('arenaMCQ').style.display=m==='mcq'?'block':'none'; document.getElementById('btnModeSR').className=m==='sr'?'btn-primary':'btn-sm'; document.getElementById('btnModeMCQ').className=m==='mcq'?'btn-primary':'btn-sm'; }
+function getSRDeck(){ let c=QUESTIONS.map(q=>({id:q.id,title:q.q,ans:q.ans,meta:`${q.marks} · ${q.pyqs.join(', ')}`})); if(srFilter==='starred') c=c.filter(x=>state.starredQs.includes(x.id)); else if(srFilter==='smart'){ const r=id=>state.srRatings[id]==='forgot'?0:!state.srRatings[id]?1:state.srRatings[id]==='shaky'?2:3; c.sort((a,b)=>r(a.id)-r(b.id)); } return c; }
+function renderSR(){ const d=getSRDeck(), h=document.getElementById('arenaSR'); const top=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="lab-chip ${srFilter==='smart'?'active':''}" onclick="srFilter='smart';srCurrentIdx=0;srRevealed=false;renderSR()">⚡ Smart Queue</button><button class="lab-chip ${srFilter==='all'?'active':''}" onclick="srFilter='all';srCurrentIdx=0;srRevealed=false;renderSR()">All (${QUESTIONS.length})</button><button class="lab-chip ${srFilter==='starred'?'active':''}" onclick="srFilter='starred';srCurrentIdx=0;srRevealed=false;renderSR()">★ Review (${state.starredQs.length})</button></div><span class="pill">${d.length?(srCurrentIdx%d.length)+1:0}/${d.length}</span></div>`; if(!d.length){ h.innerHTML=top+'<div class="box">No cards!</div>'; return; } const c=d[srCurrentIdx%d.length]; h.innerHTML=top+`<div class="box fp"><span class="tag pyq">${c.meta}</span><h3 style="margin:8px 0;">${c.title}</h3><textarea class="scratchpad" placeholder="Jot down keywords..."></textarea>${!srRevealed?`<button class="btn-primary" onclick="srRevealed=true;renderSR()">👁 Reveal Answer</button>`:`<div style="margin-top:12px;padding:12px;background:#0a0f1f;border-radius:10px;">${c.ans}</div><div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"><button class="btn-primary btn-danger" onclick="rateSR('${c.id}','forgot')">😵 Forgot</button><button class="btn-primary btn-warn" onclick="rateSR('${c.id}','shaky')">🤔 Shaky</button><button class="btn-primary btn-success" onclick="rateSR('${c.id}','known')">🔥 Mastered</button></div>`}</div>`; }
+function rateSR(id,r){ state.srRatings[id]=r; saveState(); srRevealed=false; srCurrentIdx++; renderSR(); }
+
+const MCQS = [
+  {q:'Which integrity constraint ensures every record has a unique primary key?',opts:['Domain Integrity','Entity Integrity','Flow Control','Inference Control'],ans:1,exp:'Entity Integrity ensures PK is unique & NOT NULL.'},
+  {q:'Which integrity constraint maintains valid Foreign Key relationships between tables?',opts:['Referential Integrity','Domain Integrity','User-Defined','Availability'],ans:0,exp:'Referential Integrity links FK to an existing PK.'},
+  {q:'Checking that Age is a valid numeric value enforces:',opts:['Domain Integrity','Entity Integrity','Flow Control','Encryption'],ans:0,exp:'Domain Integrity validates data type, range & format.'},
+  {q:'Enforcing a custom rule like "Salary > 0" is:',opts:['Entity Integrity','User-Defined Integrity','Referential','Suppression'],ans:1,exp:'User-Defined Integrity enforces business rules.'},
+  {q:'What is Inference in Database Security?',opts:['Deleting records','Obtaining confidential data indirectly','Encrypting data','Making a backup'],ans:1,exp:'Deducing secret values from allowed queries.'},
+  {q:'Which mechanism controls the movement of data between security levels?',opts:['Authentication','File Protection','Flow Control','Backup'],ans:2,exp:'Flow Control governs WHERE information moves.'},
+  {q:'What does Loss of Availability mean?',opts:['Data is modified','Data is disclosed','Data is inaccessible','Data is encrypted'],ans:2,exp:'Authorized users cannot access DB when needed.'},
+  {q:'Unauthorized alteration of examination marks is:',opts:['Loss of Integrity','Loss of Availability','Loss of Confidentiality','Data Masking'],ans:0,exp:'Unauthorized modification breaks Integrity.'},
+  {q:'Stealing and exposing customers’ bank details is:',opts:['Loss of Integrity','Loss of Availability','Loss of Confidentiality','Domain Integrity'],ans:2,exp:'Unauthorized disclosure breaks Confidentiality.'},
+  {q:'Which is the HIGHEST classification in Multilevel Security?',opts:['Secret','Confidential','Top Secret','Unclassified'],ans:2,exp:'Top Secret > Secret > Confidential > Unclassified.'},
+  {q:'Which is the LOWEST classification in Multilevel Security?',opts:['Secret','Confidential','Top Secret','Unclassified'],ans:3,exp:'Unclassified requires lowest protection.'},
+  {q:'Adding controlled small changes to data to prevent inference is:',opts:['Data Suppression','Data Perturbation','Query Restriction','Backup'],ans:1,exp:'Perturbation adds slight noise to protect privacy.'},
+  {q:'Hiding sensitive cells from query output is:',opts:['Data Suppression','Data Perturbation','Integrity','Hashing'],ans:0,exp:'Suppression withholds sensitive entries.'},
+  {q:'Limiting queries that could reveal secrets is:',opts:['Query Restriction','Data Backup','Replication','Paging'],ans:0,exp:'Query Restriction blocks dangerous query patterns.'},
+  {q:'Ability of a database to operate correctly without failure over time:',opts:['Integrity','Reliability','Confidentiality','Masking'],ans:1,exp:'Reliability focuses on dependable operation.'},
+  {q:'Which focuses on correctness & consistency of data?',opts:['Reliability','Integrity','Availability','Firewall'],ans:1,exp:'Integrity keeps data accurate.'},
+  {q:'Access control assigning permissions by role (Student/Teacher/Admin):',opts:['DAC','MAC','RBAC','SSL'],ans:2,exp:'Role-Based Access Control.'},
+  {q:'Access control decided by the resource owner:',opts:['DAC','MAC','RBAC','OTP'],ans:0,exp:'Discretionary Access Control.'},
+  {q:'Access control using central policies/classifications:',opts:['MAC','DAC','RBAC','DES'],ans:0,exp:'Mandatory Access Control.'},
+  {q:'Converting readable plaintext to unreadable ciphertext is:',opts:['Encryption','Backup','Suppression','Inference'],ans:0,exp:'Data Encryption protects confidentiality.'},
+  {q:'AES and DES are examples of:',opts:['Asymmetric Encryption','Symmetric Encryption','Flow Control','SQLi'],ans:1,exp:'Both use 1 shared secret key.'},
+  {q:'RSA is an example of:',opts:['Symmetric Encryption','Asymmetric Encryption','Entity Integrity','Backup'],ans:1,exp:'RSA uses Public + Private key pair.'},
+  {q:'Misuse of database access by an authorized employee is an:',opts:['Insider Threat','External DoS','Domain Error','Buffer Overflow'],ans:0,exp:'Insider threats come from authorized users.'},
+  {q:'Access Control vs Flow Control: Access Control decides:',opts:['WHERE data moves','WHO can access data','How fast CPU runs','Backup size'],ans:1,exp:'Access Control = WHO; Flow Control = WHERE.'},
+  {q:'Which is NOT sensitive data?',opts:['Password','Medical record','Public holiday list','Credit card number'],ans:2,exp:'Public holiday lists are unclassified.'},
+  {q:'Preventing duplicate Student_IDs enforces:',opts:['Entity Integrity','Availability','Confidentiality','Perturbation'],ans:0,exp:'Entity Integrity guarantees unique identity.'},
+  {q:'Data Masking is used to:',opts:['Hide sensitive information','Delete databases','Crash servers','Skip auth'],ans:0,exp:'Masking hides sensitive details from unauthorized viewers.'},
+  {q:'Redundant servers primarily prevent:',opts:['Loss of Availability','Loss of Confidentiality','Inference','Duplicate PK'],ans:0,exp:'Redundancy keeps databases online.'},
+  {q:'Audit logs primarily help detect:',opts:['Loss of Integrity / unauthorized changes','Low RAM','Slow monitors','Hardware dust'],ans:0,exp:'Audit logs record who altered data.'},
+  {q:'Database recovery after a crash supports:',opts:['Database Reliability','Loss of Confidentiality','Inference Attack','Spoofing'],ans:0,exp:'Recovery maintains reliable operation.'}
+];
+function renderMCQ(){
+  const host=document.getElementById('arenaMCQ'), indices=mcqSubset||MCQS.map((_,i)=>i); let score=0, missed=[]; if(mcqGraded){ indices.forEach(i=>{ if(mcqAnswers[i]===MCQS[i].ans)score++; else missed.push(i); }); }
+  host.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><h3>${mcqSubset?`Retaking Missed (${indices.length})`:'Unit 3 — 30-Q Mock MCQ Exam'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">${!mcqGraded?`<button class="btn-primary btn-success" onclick="mcqGraded=true;renderMCQ();window.scrollTo({top:0,behavior:'smooth'})">✅ Grade (${Object.keys(mcqAnswers).filter(k=>indices.includes(+k)).length}/${indices.length})</button>`:`<span class="pill" style="color:#6ee7b7;">Score: ${score}/${indices.length} (${Math.round(score/indices.length*100)}%)</span>${missed.length?`<button class="btn-primary btn-warn" onclick="retakeMissed()">🔁 Retake Missed (${missed.length})</button>`:''}<button class="btn-sm" onclick="mcqSubset=null;mcqAnswers={};mcqGraded=false;renderMCQ()">↺ Reset</button>`}</div></div>` +
+  indices.map((qi,p)=>{ const it=MCQS[qi], ch=mcqAnswers[qi]; return `<div class="mcq-item"><div style="font-weight:700;margin-bottom:6px;">${p+1}. ${it.q}</div>${it.opts.map((o,oi)=>{ let cl='mcq-opt'; if(mcqGraded){ if(oi===it.ans)cl+=' correct'; else if(ch===oi)cl+=' wrong'; } else if(ch===oi)cl+=' selected'; return `<button class="${cl}" ${mcqGraded?'disabled':''} onclick="mcqAnswers[${qi}]=${oi};renderMCQ()">${String.fromCharCode(65+oi)}. ${o}</button>`; }).join('')}${mcqGraded?`<div class="mcq-exp"><strong>${ch===it.ans?'✓ Correct':'✗ Incorrect'}</strong> — ${it.exp}</div>`:''}</div>`; }).join('');
+}
+function retakeMissed(){ const idx=mcqSubset||MCQS.map((_,i)=>i), m=idx.filter(i=>mcqAnswers[i]!==MCQS[i].ans); mcqSubset=m; m.forEach(i=>delete mcqAnswers[i]); mcqGraded=false; renderMCQ(); }
+function renderAll(){ updateTopStats(); renderCourse(); renderQBank(); renderCram(); }
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Unit 5: Cyber Laws (IT Act 2000) — Animated Visual Course</title>
+<style>
+  :root { --bg:#080f1f; --panel:#101a32; --panel-2:#162442; --panel-3:#1d2f56; --border:#273863; --text:#eef3ff; --muted:#98a9cf; --accent:#38bdf8; --accent-2:#34d399; --purple:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#162952,var(--bg) 56%); color:var(--text); line-height:1.62; min-height:100vh; padding-bottom:64px; }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.35); } 50% { box-shadow:0 0 22px 5px rgba(56,189,248,0.2); } }
+  @keyframes flowRight { 0% { stroke-dashoffset:48; } 100% { stroke-dashoffset:0; } }
+  @keyframes alarmFlash { 0%,100% { border-color:#ef4444; box-shadow:0 0 0 0 rgba(239,68,68,.55); } 50% { border-color:#fca5a5; box-shadow:0 0 20px 4px rgba(239,68,68,.35); } }
+  @keyframes popIn { 0% { transform:scale(.94); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  .flow-line { stroke-dasharray:10 6; animation:flowRight 1s linear infinite; }
+  .alarm-box { animation:alarmFlash 1.2s ease-in-out infinite; }
+  .anim-card { animation:popIn .26s ease; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(8,15,31,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .topbar-inner { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .back-btn { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel); border:1px solid var(--border); }
+  .brand h1 { font-size:17px; font-weight:700; } .brand span { font-size:12px; color:var(--muted); display:block; }
+  .top-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:#cbd5e1; }
+  .btn-sm { cursor:pointer; font-size:12px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .btn-primary { cursor:pointer; font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; }
+  .btn-success { background:linear-gradient(135deg,#10b981,#059669); }
+  .btn-warn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#111827; }
+  .btn-danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+  .container { max-width:1180px; margin:22px auto 0; padding:0 18px; }
+  .folder-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:22px; }
+  .folder-tab { cursor:pointer; text-align:left; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--border); color:var(--text); }
+  .folder-tab.active { background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(167,139,250,0.16)); border-color:var(--accent); }
+  .ft-kicker { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); }
+  .ft-title { font-size:15px; font-weight:700; margin-top:2px; } .ft-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .folder-pane { display:none; } .folder-pane.active { display:block; }
+  .course-layout { display:grid; grid-template-columns:270px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .course-layout { grid-template-columns:1fr; } }
+  .mod-nav { position:sticky; top:76px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .mod-nav h3 { font-size:13px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .mod-btn { width:100%; text-align:left; cursor:pointer; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; margin-bottom:6px; border-radius:11px; background:transparent; border:1px solid transparent; color:var(--text); font-size:13px; }
+  .mod-btn.active { background:rgba(56,189,248,0.16); border-color:var(--accent); font-weight:600; }
+  .mod-btn .dot { width:20px; height:20px; border-radius:999px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); }
+  .mod-btn.done .dot { background:var(--accent-2); color:#052e16; border-color:var(--accent-2); }
+  .mod-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+  .mod-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .mod-header h2 { font-size:clamp(20px,2.4vw,26px); line-height:1.25; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.15); color:#bae6fd; border:1px solid rgba(56,189,248,0.35); }
+  .tag.pyq { background:rgba(251,191,36,0.15); color:#fde68a; border-color:rgba(251,191,36,0.4); }
+  .tag.vh { background:rgba(251,113,133,0.16); color:#fecdd3; border-color:rgba(251,113,133,0.4); }
+  .tag.high { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.4); }
+  .comic-box { margin:18px 0 22px; background:#091020; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .comic-cap { padding:10px 14px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(22,36,66,0.75); border-top:1px solid var(--border); }
+  .box { border-radius:13px; padding:16px 18px; margin:16px 0; border:1px solid var(--border); background:var(--panel-2); }
+  .box h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+  .box.fp { border-left:4px solid var(--accent); } .box.fp h4 { color:#7dd3fc; }
+  .box.def { border-left:4px solid var(--accent-2); background:rgba(16,185,129,0.09); } .box.def h4 { color:#6ee7b7; }
+  .box.takeaway { border-left:4px solid var(--amber); background:rgba(245,158,11,0.09); } .box.takeaway h4 { color:#fde68a; }
+  .box.analogy { border-left:4px solid var(--purple); background:rgba(139,92,246,0.09); } .box.analogy h4 { color:#ddd6fe; }
+  .def-quote { font-size:15.2px; font-weight:600; color:#fff; background:rgba(8,15,31,0.6); padding:12px 14px; border-radius:10px; border:1px dashed rgba(52,211,153,0.45); margin:8px 0; }
+  ul.clean { padding-left:20px; margin:8px 0; } ul.clean li { margin-bottom:5px; }
+  .table-wrap { overflow-x:auto; }
+  table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
+  table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .lab-head h4 { font-size:15px; color:#7dd3fc; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .lab-chip { cursor:pointer; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .lab-chip.active { background:var(--accent); color:#061221; border-color:var(--accent); }
+  .lab-stage { background:#070d1b; border:1px solid #1f2f56; border-radius:12px; padding:16px; }
+  .lab-status { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--panel-2); font-size:13.5px; }
+
+  .blueprint-toggle { width:100%; text-align:left; cursor:pointer; padding:15px 18px; border-radius:14px; background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(56,189,248,0.12)); border:1px solid rgba(251,191,36,0.4); color:var(--text); font-weight:700; font-size:15px; display:flex; justify-content:space-between; margin-bottom:14px; }
+  .blueprint-body { display:none; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; } .blueprint-body.open { display:block; }
+  .filter-bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-bar input, .filter-bar select { background:#091022; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:13px; } .filter-bar input { flex:1; min-width:200px; }
+  .q-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .q-card.completed { border-left:4px solid var(--accent-2); } .q-card.starred { box-shadow:inset 0 0 0 1px rgba(251,191,36,0.45); }
+  .q-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  .q-title { font-size:15.5px; font-weight:700; cursor:pointer; flex:1; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .q-ans { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:14px; } .q-ans.open { display:block; }
+  .cram-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .cram-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .cram-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cram-card.mastered { border-color:var(--accent-2); background:rgba(16,185,129,0.07); }
+  .cram-q { font-weight:700; font-size:14px; color:#bae6fd; }
+  .cram-a { font-size:13.5px; color:var(--text); background:#091124; padding:10px 12px; border-radius:9px; border:1px solid #1e315d; cursor:pointer; transition:filter .2s; }
+  .blur-on .cram-a:not(.revealed) { filter:blur(6px); user-select:none; }
+  .cram-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .arena-switch { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .sr-box, .mcq-box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .scratchpad { width:100%; min-height:84px; margin:12px 0; padding:11px 13px; border-radius:10px; background:#091022; color:var(--text); border:1px solid var(--border); font-family:inherit; }
+  .mcq-item { background:#0b1327; border:1px solid var(--border); border-radius:13px; padding:16px; margin-bottom:12px; }
+  .mcq-opt { display:block; width:100%; text-align:left; cursor:pointer; margin-top:7px; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); font-size:13.5px; }
+  .mcq-opt.selected { border-color:var(--accent); background:rgba(56,189,248,0.2); }
+  .mcq-opt.correct { border-color:var(--accent-2); background:rgba(16,185,129,0.22); }
+  .mcq-opt.wrong { border-color:var(--rose); background:rgba(244,63,94,0.22); }
+  .mcq-exp { margin-top:9px; font-size:13px; color:#cbd5e1; padding:9px 11px; border-radius:8px; background:rgba(56,189,248,0.1); }
+  .mod-footer-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><a class="back-btn" href="index.html">← Hub</a><div><h1>Unit 5: Cyber Laws (IT Act 2000)</h1><span>ISLC (CIT0500404) · 10 Lectures · Repeated 10M Question! (notes.pdf pp. 129–163)</span></div></div>
+  <div class="top-actions"><span class="pill" id="topStats">0/6 Modules · 0/16 Qs · 0/30 Cram</span><button class="btn-sm" onclick="exportProgress()">⬇ Export</button><button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" /></div>
+</div></header>
+
+<div class="container">
+  <nav class="folder-tabs">
+    <button class="folder-tab active" onclick="switchFolder('course',this)"><div class="ft-kicker">Folder 1</div><div class="ft-title">Interactive Course</div><div class="ft-sub">6 Modules · Section &amp; Penalty Finder</div></button>
+    <button class="folder-tab" onclick="switchFolder('qbank',this)"><div class="ft-kicker">Folder 2</div><div class="ft-title">Exam Question Bank</div><div class="ft-sub">Blueprint · 16 PYQ &amp; Notes Qs</div></button>
+    <button class="folder-tab" onclick="switchFolder('cram',this)"><div class="ft-kicker">Folder 3</div><div class="ft-title">1-Mark Rapid-Fire Facts</div><div class="ft-sub">30 Section-A Cram Cards · Blur Mode</div></button>
+    <button class="folder-tab" onclick="switchFolder('arena',this)"><div class="ft-kicker">Folder 4</div><div class="ft-title">Test &amp; Spaced Repetition</div><div class="ft-sub">Active Recall Deck + 30-Q Mock Exam</div></button>
+  </nav>
+  <section id="folder-course" class="folder-pane active"><div class="course-layout"><aside class="mod-nav"><h3>Unit 5 Modules (6)</h3><div id="modNavList"></div></aside><main id="modContent"></main></div></section>
+  <section id="folder-qbank" class="folder-pane">
+    <button class="blueprint-toggle" onclick="document.getElementById('blueprintBody').classList.toggle('open')"><span>📐 Gauhati University Unit 5 Exam Blueprint (10M IT Act Tip!)</span><span>Expand ▾</span></button>
+    <div id="blueprintBody" class="blueprint-body"><div class="table-wrap"><table class="styled"><thead><tr><th>Marks</th><th>Winning Structure</th></tr></thead><tbody>
+      <tr><td><strong>10M</strong></td><td>From <code>notes.pdf</code> p. 154: Always give <strong>(1) Section Number + (2) Offence + (3) Exact Punishment</strong>! Those 3 elements matter more than long intros!</td></tr>
+      <tr><td><strong>Critical</strong></td><td>For <strong>Section 66A</strong>, write its historical meaning AND clearly note: <strong>Struck down in Shreya Singhal (2015) &amp; omitted — no longer enforceable!</strong></td></tr>
+    </tbody></table></div></div>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search 65, 66A, 66C, 66D, 66E, 66F, 67, 67B, 72, CERT-In, 2026..." oninput="renderQBank()" />
+      <select id="qPrioFilter" onchange="renderQBank()"><option value="all">All Priorities</option><option value="Very High">Very High</option><option value="High">High</option><option value="Medium">Medium</option></select>
+      <select id="qTopicFilter" onchange="renderQBank()"><option value="all">All Topics</option><option value="IT Act">IT Act 2000 &amp; Authorities</option><option value="Sections">IT Act Sections &amp; Penalties</option><option value="Crimes">Digital Crimes</option><option value="Amendments">2008 &amp; 2023 Amendments</option></select>
+      <select id="qStatusFilter" onchange="renderQBank()"><option value="all">All Status</option><option value="starred">★ Review</option><option value="completed">✓ Completed</option><option value="pending">○ Pending</option></select>
+      <span class="pill" id="qCounters">0 / 0</span>
+    </div>
+    <div id="qBankList"></div>
+  </section>
+  <section id="folder-cram" class="folder-pane">
+    <div class="cram-controls"><div style="display:flex;flex-wrap:wrap;gap:6px;" id="cramCatFilters"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span class="pill" id="cramStats">Mastered: 0 / 30</span><button class="btn-sm" id="blurToggleBtn" onclick="toggleBlurMode()">👁 Blur Mode: OFF</button></div></div>
+    <div class="cram-grid" id="cramGrid"></div>
+  </section>
+  <section id="folder-arena" class="folder-pane">
+    <div class="arena-switch"><button class="btn-primary" id="btnModeSR" onclick="switchArenaMode('sr')">🧠 Mode A: Spaced Repetition</button><button class="btn-sm" id="btnModeMCQ" onclick="switchArenaMode('mcq')">📝 Mode B: 30-Q Mock MCQ Exam</button></div>
+    <div id="arenaSR" class="sr-box"></div><div id="arenaMCQ" class="mcq-box" style="display:none;"></div>
+  </section>
+</div>
+
+<script>
+const STORAGE_KEY = 'islc_unit5';
+const defaultState = { totalModules:6, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
+let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
+let labSecPick='66C', labAuthPick='70B', labTimeIdx=0;
+
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
+function updateTopStats(){ document.getElementById('topStats').textContent=`${state.completedModules.length}/${MODULES.length} Modules · ${state.completedQs.length}/${QUESTIONS.length} Qs · ${state.masteredCram.length}/${CRAM_CARDS.length} Cram`; }
+function exportProgress(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='islc_unit5_progress.json'; a.click(); }
+function importProgress(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{ state={...defaultState,...JSON.parse(e.target.result)}; saveState(); renderAll(); alert('Backup restored!'); }catch{ alert('Invalid JSON'); } }; r.readAsText(f); }
+function switchFolder(n,b){ document.querySelectorAll('.folder-pane').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.folder-tab').forEach(x=>x.classList.remove('active')); document.getElementById('folder-'+n).classList.add('active'); b.classList.add('active'); if(n==='arena'){renderSR();renderMCQ();} }
+
+function getU5Svg(key){
+  if(key==='sections') return `<svg viewBox="0 0 820 230" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="30" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">IT ACT 2000 — 5 MEMORY TRICKS (NOTES.PDF p.158–159)</text>
+    <rect x="24" y="54" width="182" height="142" rx="12" fill="#13264c" stroke="#38bdf8" stroke-width="2"/><text x="115" y="80" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="800">GROUP 1: 43 → 65 → 66</text><text x="115" y="108" text-anchor="middle" fill="#fff" font-size="11">43 = Damage (Comp.)</text><text x="115" y="130" text-anchor="middle" fill="#fff" font-size="11">65 = Source Code (3y/₹2L)</text><text x="115" y="152" text-anchor="middle" fill="#fff" font-size="11">66 = Hacking/Fraud (3y/₹5L)</text><text x="115" y="178" text-anchor="middle" fill="#fb7185" font-size="10" font-weight="700">66A = STRUCK DOWN!</text>
+    <rect x="220" y="54" width="194" height="142" rx="12" fill="#1a2448" stroke="#a78bfa" stroke-width="2"/><text x="317" y="80" text-anchor="middle" fill="#ddd6fe" font-size="12.5" font-weight="800">GROUP 2: 66B → 66F</text><text x="317" y="104" text-anchor="middle" fill="#fff" font-size="10.8">66B = Stolen Device (3y/₹1L)</text><text x="317" y="123" text-anchor="middle" fill="#fff" font-size="10.8">66C = Identity Theft (3y/₹1L)</text><text x="317" y="142" text-anchor="middle" fill="#fff" font-size="10.8">66D = Personation (3y/₹1L)</text><text x="317" y="161" text-anchor="middle" fill="#fff" font-size="10.8">66E = Privacy (3y/₹2L)</text><text x="317" y="180" text-anchor="middle" fill="#fda4af" font-size="10.8" font-weight="800">66F = Cyber Terror (LIFE!)</text>
+    <rect x="428" y="54" width="186" height="142" rx="12" fill="#3a1627" stroke="#fb7185" stroke-width="2"/><text x="521" y="80" text-anchor="middle" fill="#fecdd3" font-size="12.5" font-weight="800">GROUP 3: 67 → 67A → 67B</text><text x="521" y="112" text-anchor="middle" fill="#fff" font-size="11">67 = Obscene (3y / ₹5L)</text><text x="521" y="138" text-anchor="middle" fill="#fff" font-size="11">67A = Explicit (5y / ₹10L)</text><text x="521" y="164" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">67B = Child CSAM (5y/₹10L)</text>
+    <rect x="628" y="54" width="168" height="142" rx="12" fill="#0b3329" stroke="#34d399" stroke-width="2"/><text x="712" y="80" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="800">GROUP 4: 72 &amp; AUTH</text><text x="712" y="110" text-anchor="middle" fill="#fff" font-size="11">72 = Privacy Breach (₹5L)</text><text x="712" y="136" text-anchor="middle" fill="#a7f3d0" font-size="10.5">70A = NCIIPC (Infra)</text><text x="712" y="156" text-anchor="middle" fill="#a7f3d0" font-size="10.5">70B = CERT-In (Incidents)</text><text x="712" y="176" text-anchor="middle" fill="#a7f3d0" font-size="10.5">79A = Electronic Evidence</text>
+  </svg>`;
+  if(key==='timeline') return `<svg viewBox="0 0 820 205" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="30" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">EVOLUTION OF INDIAN CYBER LAW (2000 → 2023)</text>
+    <line x1="60" y1="108" x2="760" y2="108" stroke="#38bdf8" stroke-width="4" class="flow-line"/>
+    ${[['2000','IT Act Enacted','Act No. 21 · 17 Oct 2000','#38bdf8'],['2008','Major Amendment','Added 66A–66F, 67A–B, 70B','#34d399'],['2015','Shreya Singhal','Sec 66A STRUCK DOWN!','#fb7185'],['2023','Jan Vishwas Act','Sec 72 → ₹5L penalty','#fbbf24']].map((t,i)=>`<circle cx="${110+i*200}" cy="108" r="20" fill="#0d1a38" stroke="${t[3]}" stroke-width="3"/><text x="${110+i*200}" y="112" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${t[0]}</text><text x="${110+i*200}" y="152" text-anchor="middle" fill="${t[3]}" font-size="12" font-weight="800">${t[1]}</text><text x="${110+i*200}" y="172" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${t[2]}</text>`).join('')}
+  </svg>`;
+  return `<svg viewBox="0 0 820 215" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="32" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">AUTHORITIES UNDER IT ACT 2000 (SECTIONS 17, 18, 46, 48, 70A, 70B, 79A)</text>
+    ${[['Controller (17/18)','Supervises CAs &\ne-signatures','#38bdf8'],['Adjudicating (46)','Civil disputes &\ncompensation','#a78bfa'],['Tribunal (48)','TDSAT appeals\nagainst orders','#fbbf24'],['NCIIPC (70A)','Critical info\ninfrastructure','#34d399'],['CERT-In (70B)','National cyber\nincident response','#fb7185'],['Examiner (79A)','Electronic\nevidence expert','#60a5fa']].map((a,i)=>`<rect x="${20+i*132}" y="62" width="122" height="112" rx="11" fill="#122142" stroke="${a[2]}" stroke-width="2"/><text x="${81+i*132}" y="92" text-anchor="middle" fill="${a[2]}" font-size="11" font-weight="800">${a[0]}</text><text x="${81+i*132}" y="122" text-anchor="middle" fill="#fff" font-size="10.5">${a[1].split('\n')[0]}</text><text x="${81+i*132}" y="142" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${a[1].split('\n')[1]}</text>`).join('')}
+  </svg>`;
+}
+
+const MODULES = [
+  { id:'m1', short:'1. IT Act 2000 & Digital Crime', title:'Digital/Cyber Crime & Salient Features of IT Act, 2000', priority:'Very High', pyqs:['2024 (5M)','2026 (5M)'], diag:'timeline',
+    fp:`As India moved banking, exams, and contracts online, old laws didn't recognize emails or electronic signatures. Parliament passed the <strong>Information Technology Act, 2000 (Act No. 21 of 2000; commenced 17 October 2000)</strong> to give legal validity to e-records, e-signatures, and e-commerce—and to punish cyber crimes!`,
+    analogy:`<strong>Real-World Analogy:</strong> Think of the IT Act 2000 as India's <em>digital traffic law book</em> — recognizing electronic licenses (Sec 4 &amp; 5) AND punishing drunk/reckless drivers (Sec 65–72)!`,
+    examDef:`<strong>IT Act, 2000 (Act No. 21 of 2000, commenced 17 October 2000):</strong> India's primary cyber law giving legal recognition to <strong>electronic records (Sec 4), electronic signatures (Sec 5), e-contracts (Sec 10A)</strong>, regulating CAs, and defining cyber offences &amp; penalties.`,
+    formula:`Key Facts: <strong>Act No. 21 of 2000 · Commenced: 17 October 2000 · Sec 4 = e-Records · Sec 5 = e-Signatures · Sec 10A = e-Contracts</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>7 Types of Digital Crime (2024/2026):</strong> Identity Theft (66C), Phishing, Hacking (66), Online Financial Fraud, Cyber Stalking, Data Theft, Cyber Terrorism (66F).</p>`,
+    takeaway:`Memorize <strong>Act No. 21 of 2000</strong> and <strong>17 October 2000</strong> — easy 1-mark score!`,
+    labType:'timeline' },
+  { id:'m2', short:'2. Sections 43, 65 & 66', title:'Damage & Tampering: Sections 43, 65, 66 & Historical 66A', priority:'Very High', pyqs:['2024 (10M!)','2026 (10M!)'], diag:'sections',
+    fp:`Three core crime sections build on each other:<br>• <strong>Section 43</strong> = Civil penalty &amp; compensation for unauthorized access/damage to a computer.<br>• <strong>Section 65</strong> = Tampering with legally required <strong>source code documents</strong> (up to 3 yrs / ₹2 lakh).<br>• <strong>Section 66</strong> = Doing a Sec 43 act <em>dishonestly or fraudulently</em> (criminal! up to 3 yrs / ₹5 lakh).<br>• <strong>Section 66A</strong> = Historical law on offensive messages — <strong>STRUCK DOWN by Supreme Court in Shreya Singhal (2015) and omitted!</strong>`,
+    analogy:`<strong>43 vs 66:</strong> Accidentally damaging a laptop = <strong>Sec 43 (pay compensation)</strong>. Deliberately hacking it dishonestly = <strong>Sec 66 (jail + ₹5L fine!)</strong>.`,
+    examDef:`• <strong>Sec 43:</strong> Civil damage/unauthorized access (compensation).<br>• <strong>Sec 65:</strong> Source-code tampering (3 yrs / ₹2L / both).<br>• <strong>Sec 66:</strong> Dishonest/fraudulent Sec 43 acts (3 yrs / ₹5L / both).<br>• <strong>Sec 66A:</strong> Offensive messages — <strong>struck down (Shreya Singhal, 24 Mar 2015) &amp; omitted; NOT enforceable!</strong>`,
+    formula:`Group 1 Memory: <strong>43 = Damage · 65 = Source Code · 66 = Hacking/Crime · 66A = Struck Down!</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Always note 66A is <strong>omitted and no longer enforceable</strong> whenever asked in the exam — examiners give bonus confidence marks for legal accuracy!</p>`,
+    takeaway:`Use the **Live IT Act Section & Penalty Finder** below to drill every single section from <code>notes.pdf</code> pp. 153–154!`,
+    labType:'finder' },
+  { id:'m3', short:'3. Sections 66B → 66F', title:'Computer-Related Offences: Sections 66B, 66C, 66D, 66E & 66F', priority:'Very High', pyqs:['2024 (10M!)','2026 (10M!)'], diag:'sections',
+    fp:`Remember <strong>B-C-D-E-F</strong> in alphabetical order so you NEVER mix them up in the exam hall:<br><strong>B</strong> = <strong>B</strong>uying/receiving stolen device (3y/₹1L)<br><strong>C</strong> = <strong>C</strong>redential / Identity Theft (3y + ₹1L)<br><strong>D</strong> = <strong>D</strong>eception by Personation (3y + ₹1L)<br><strong>E</strong> = <strong>E</strong>xposure / Violation of Privacy (3y/₹2L)<br><strong>F</strong> = Cyber Terrorism (<strong>Imprisonment for LIFE!</strong>)`,
+    analogy:`<strong>66C vs 66D (Top Exam Trap!):</strong> Stealing Alice's password = <strong>66C (Identity Theft)</strong>. Pretending to BE Alice to cheat Bob out of ₹10,000 = <strong>66D (Cheating by Personation)</strong>!`,
+    examDef:`• <strong>66B:</strong> Receiving stolen computer resource (3 yrs / ₹1L / both).<br>• <strong>66C:</strong> Identity theft — password/e-sig (3 yrs + ₹1L).<br>• <strong>66D:</strong> Cheating by personation (3 yrs + ₹1L).<br>• <strong>66E:</strong> Violation of privacy — private images without consent (3 yrs / ₹2L / both).<br>• <strong>66F:</strong> Cyber terrorism (<strong>Life imprisonment</strong>).`,
+    formula:`Alphabetical Trick: <strong>B=Buy stolen · C=Credentials · D=Deception · E=Exposure · F=Fear/Terror (LIFE!)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Notice: <strong>66F (Cyber Terrorism)</strong> is the only IT Act offence carrying <strong>Imprisonment for Life</strong>!</p>`,
+    takeaway:`<strong>notes.pdf Tip #1:</strong> NEVER confuse <strong>66C (Identity Theft)</strong> with <strong>66D (Cheating by Personation)</strong>!`,
+    labType:'finder' },
+  { id:'m4', short:'4. Sections 67, 67A, 67B & 72', title:'Electronic Material (67, 67A, 67B) & Privacy Breach (Section 72)', priority:'Very High', pyqs:['2024 (10M!)','2026 (10M!)'], diag:'sections',
+    fp:`Three escalating content sections — punishments double as severity rises!<br>• <strong>Sec 67:</strong> Obscene material → 1st conv: <strong>3 yrs + ₹5 lakh</strong>.<br>• <strong>Sec 67A:</strong> Sexually explicit act → 1st conv: <strong>5 yrs + ₹10 lakh</strong>.<br>• <strong>Sec 67B:</strong> Child sexual exploitation (CSAM) → 1st conv: <strong>5 yrs + ₹10 lakh</strong>.<br>• <strong>Sec 72:</strong> Breach of confidentiality/privacy by official accessing info under the Act → <strong>Penalty up to ₹5 lakh</strong> (updated by Jan Vishwas Act, 2023!).`,
+    analogy:`<strong>Easy Step-Up:</strong> 67 (Obscene: 3y/₹5L) → 67A (Explicit: 5y/₹10L) → 67B (Children: 5y/₹10L) → 72 (Official leak: ₹5L)!`,
+    examDef:`• <strong>Sec 67:</strong> Obscene electronic material (3y + ₹5L).<br>• <strong>Sec 67A:</strong> Sexually explicit material (5y + ₹10L).<br>• <strong>Sec 67B:</strong> Material depicting children in sexually explicit acts (5y + ₹10L).<br>• <strong>Sec 72:</strong> Unauthorized disclosure of info accessed under Act powers (penalty up to ₹5L).`,
+    formula:`Group 3 &amp; 4: <strong>67 = Obscene · 67A = Explicit · 67B = Children · 72 = Confidentiality Breach</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">All four sections directly mirror the 2024 &amp; 2026 10-mark IT Act questions!</p>`,
+    takeaway:`For the <strong>10-mark IT Act answer</strong>, write Section + Offence + Exact Punishment for <strong>all 11 sections</strong> (65–72)!`,
+    labType:'finder' },
+  { id:'m5', short:'5. Authorities Under IT Act', title:'Authorities Under IT Act & Their Powers (17, 18, 46, 48, 70A, 70B, 79A)', priority:'High', pyqs:['Syllabus'], diag:'auth',
+    fp:`A law is useless without referees to enforce it! The IT Act creates 6 specialized authorities: the <strong>Controller (CCA, Sec 17/18)</strong> licenses Certificate Authorities; the <strong>Adjudicating Officer (Sec 46)</strong> handles civil compensation claims; the <strong>Appellate Tribunal / TDSAT (Sec 48)</strong> hears appeals; <strong>NCIIPC (Sec 70A)</strong> protects critical infrastructure; <strong>CERT-In (Sec 70B)</strong> leads national cyber incident response; and <strong>Examiner of Electronic Evidence (Sec 79A)</strong> gives expert forensic opinion!`,
+    analogy:`<strong>Real-World Analogy:</strong> CERT-In = India's <em>Cyber Fire Brigade</em> (responds to emergencies)! NCIIPC = <em>Guards of the Power Grid &amp; Banks</em>!`,
+    examDef:`Key IT Act Authorities: <strong>Controller (17, 18) · Adjudicating Officer (46) · Appellate Tribunal / TDSAT (48) · NCIIPC (70A) · CERT-In (70B) · Examiner of Electronic Evidence (79A)</strong>.`,
+    formula:`Quick Quiz Favorite: <strong>National cyber incident response = CERT-In (Section 70B)!</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Remember the exact mapping from <code>notes.pdf</code> p. 159: <code>17=Controller appt, 18=functions, 46=Adjudication, 48=Tribunal, 70A=Critical infra, 70B=CERT-In</code>.</p>`,
+    takeaway:`Click every authority inside the interactive org-chart lab below!`,
+    labType:'auth' },
+  { id:'m6', short:'6. Amendments (2008 & 2023)', title:'IT Amendment Act 2008 & Jan Vishwas Amendment 2023', priority:'High', pyqs:['Syllabus (5M)'], diag:'timeline',
+    fp:`Technology moves fast, so laws must evolve! The <strong>IT Amendment Act, 2008</strong> added modern cyber crimes (<strong>66A–66F, 67A–67B</strong>), electronic signatures, and created <strong>CERT-In (70B)</strong> &amp; <strong>70A</strong>. Later, the <strong>Jan Vishwas Amendment Act, 2023</strong> updated penalties (e.g., decriminalized/updated <strong>Section 72</strong> to a penalty up to <strong>₹5 lakh</strong>!).`,
+    analogy:`<strong>Software Patch Analogy:</strong> Think of the 2008 &amp; 2023 Amendments as <em>v2.0 and v3.0 security patches</em> to the original IT Act 2000!`,
+    examDef:`• <strong>IT Amendment Act, 2008:</strong> Major update introducing Sections 66A–66F, 67A–67B, 70A, 70B (CERT-In), and broader e-signature recognition.<br>• <strong>Jan Vishwas Amendment, 2023:</strong> Updated/rationalized penalties (including Sec 72 penalty up to ₹5 lakh).`,
+    formula:`Timeline: <strong>2000 (Base Act) → 2008 (Major Crime Update) → 2015 (66A Struck Down) → 2023 (Jan Vishwas)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Pair this timeline with Section 66A's *Shreya Singhal* ruling to write a rock-solid 5M Amendment answer!</p>`,
+    takeaway:`Step through the animated **Cyber Law Timeline** below to lock all 4 dates into memory!`,
+    labType:'timeline' }
+];
+
+function renderCourse(){
+  document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
+  const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
+  document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
+    <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
+    <div class="comic-box">${getU5Svg(m.diag)}<div class="comic-cap"><span>Animated Legal Vector Diagram — Zero-blur scalable SVG</span><span class="tag">Unit 5</span></div></div>
+    <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
+    <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
+    <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
+    ${m.detailsHtml||''}
+    <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    <div class="lab-box" id="labHost"></div>
+    <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
+  </div>`;
+  renderLab(m.labType);
+}
+function selectModule(i){ if(i<0||i>=MODULES.length)return; activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
+
+function renderLab(t){
+  const h=document.getElementById('labHost'); if(!h)return;
+  if(t==='finder'){
+    const db={
+      '43':{title:'Section 43 — Damage to Computer Resource',pun:'Civil Compensation (damages)',ok:true,note:'Unauthorized access, virus introduction, denial of access, data destruction.'},
+      '65':{title:'Section 65 — Tampering with Source Documents',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,note:'Concealing/destroying/altering legally required source code (2024 & 2026!).'},
+      '66':{title:'Section 66 — Computer-Related Offences',pun:'Up to 3 yrs OR ₹5 lakh OR both',ok:true,note:'Dishonest or fraudulent Sec 43 acts (hacking, data alteration).'},
+      '66A':{title:'Section 66A — Offensive Messages',pun:'STRUCK DOWN & OMITTED!',ok:false,note:'⚠️ Invalidated by Supreme Court in Shreya Singhal v. Union of India (24 Mar 2015) — NO LONGER ENFORCEABLE!'},
+      '66B':{title:'Section 66B — Receiving Stolen Resource',pun:'Up to 3 yrs OR ₹1 lakh OR both',ok:true,note:'Dishonestly receiving stolen computer resource/device.'},
+      '66C':{title:'Section 66C — Identity Theft',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,note:'Fraudulent use of another’s password, e-signature, or unique ID.'},
+      '66D':{title:'Section 66D — Cheating by Personation',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,note:'Cheating by pretending to be another person online.'},
+      '66E':{title:'Section 66E — Violation of Privacy',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,note:'Capturing/transmitting private-area images without consent (2024!).'},
+      '66F':{title:'Section 66F — Cyber Terrorism',pun:'IMPRISONMENT FOR LIFE',ok:true,note:'Threatening India’s unity, integrity, security or sovereignty (2024!).'},
+      '67':{title:'Section 67 — Obscene Material',pun:'1st conv: Up to 3 yrs AND ₹5 lakh',ok:true,note:'Publishing/transmitting obscene electronic material (2026!).'},
+      '67A':{title:'Section 67A — Sexually Explicit Material',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,note:'Publishing/transmitting sexually explicit acts.'},
+      '67B':{title:'Section 67B — Child Sexual Exploitation (CSAM)',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,note:'Depicting children in sexually explicit acts (2024!).'},
+      '72':{title:'Section 72 — Breach of Confidentiality & Privacy',pun:'Penalty up to ₹5 lakh (Jan Vishwas 2023)',ok:true,note:'Unauthorized disclosure of info accessed under Act powers.'}
+    };
+    const item=db[labSecPick];
+    h.innerHTML=`<div class="lab-head"><h4>⚖️ Interactive Lab: Live IT Act Section &amp; Penalty Finder</h4><span class="tag">${item.ok?'Enforceable':'⚠️ Omitted'}</span></div>
+    <div class="lab-controls">${Object.keys(db).map(k=>`<button class="lab-chip ${labSecPick===k?'active':''}" onclick="labSecPick='${k}';renderLab('finder')">Sec ${k}</button>`).join('')}</div>
+    <div class="lab-stage"><div class="lab-status ${item.ok?'':'alarm-box'}" style="margin-top:0;"><strong style="font-size:15.5px;color:${item.ok?'#7dd3fc':'#fda4af'};">${item.title}</strong><br><strong>Punishment / Penalty:</strong> <span style="color:#fde68a;font-weight:800;">${item.pun}</span><br><span style="color:#cbd5e1;">${item.note}</span></div></div>`;
+  } else if(t==='auth'){
+    const a={
+      '17':'<strong>Controller of Certifying Authorities (Sec 17/18):</strong> Appointed to supervise, regulate, and license CAs issuing digital signature certificates.',
+      '46':'<strong>Adjudicating Officer (Sec 46):</strong> Handles civil inquiries and awards compensation (damages) under Section 43.',
+      '48':'<strong>Appellate Tribunal / TDSAT (Sec 48):</strong> Hears appeals against orders of the Controller or Adjudicating Officer.',
+      '70A':'<strong>NCIIPC (Sec 70A):</strong> National Critical Information Infrastructure Protection Centre — guards power grids, banks &amp; telecom.',
+      '70B':'<strong>CERT-In (Sec 70B):</strong> Indian Computer Emergency Response Team — national cyber incident response &amp; advisories!',
+      '79A':'<strong>Examiner of Electronic Evidence (Sec 79A):</strong> Provides expert forensic opinion on electronic evidence in court.'
+    };
+    h.innerHTML=`<div class="lab-head"><h4>🏛️ Interactive Lab: IT Act Authorities Explorer</h4></div>
+    <div class="lab-controls">${[['17','Controller (17/18)'],['46','Adjudicating (46)'],['48','Tribunal (48)'],['70A','NCIIPC (70A)'],['70B','CERT-In (70B)'],['79A','Examiner (79A)']].map(([k,v])=>`<button class="lab-chip ${labAuthPick===k?'active':''}" onclick="labAuthPick='${k}';renderLab('auth')">${v}</button>`).join('')}</div>
+    <div class="lab-stage"><div class="lab-status" style="margin-top:0;">${a[labAuthPick]}</div></div>`;
+  } else {
+    const ev=[
+      '<strong>2000 — IT Act Enacted:</strong> Act No. 21 of 2000; commenced <strong>17 October 2000</strong>. Legalized e-records (Sec 4), e-signatures (Sec 5) &amp; e-contracts (Sec 10A).',
+      '<strong>2008 — Major Amendment:</strong> Added Sections <strong>66A–66F, 67A–67B, 70A (NCIIPC), 70B (CERT-In)</strong>, and broader electronic signature rules.',
+      '<strong>2015 — Shreya Singhal v. Union of India (24 March 2015):</strong> Supreme Court <strong>struck down Section 66A</strong> as unconstitutional (subsequently omitted!).',
+      '<strong>2023 — Jan Vishwas Amendment Act:</strong> Rationalized &amp; updated penalties across the IT Act — e.g., <strong>Section 72 penalty up to ₹5 lakh</strong>.'
+    ];
+    h.innerHTML=`<div class="lab-head"><h4>📅 Interactive Lab: Cyber Law Evolution Timeline</h4></div>
+    <div class="lab-controls">${['2000','2008','2015','2023'].map((y,i)=>`<button class="lab-chip ${labTimeIdx===i?'active':''}" onclick="labTimeIdx=${i};renderLab('timeline')">${y}</button>`).join('')}</div>
+    <div class="lab-stage"><div class="lab-status ${labTimeIdx===2?'alarm-box':''}" style="margin-top:0;">${ev[labTimeIdx]}</div></div>`;
+  }
+}
+
+const QUESTIONS = [
+  {id:'q1',marks:'10M',priority:'Very High',topic:'Sections',pyqs:['2024 (10M!)','2026 (10M!)'],q:'Mention relevant sections with their penal provisions under the IT Act, 2000.',ans:`<p>65 (Source code: 3y/₹2L), 66 (Hacking: 3y/₹5L), 66B (Stolen: 3y/₹1L), 66C (ID Theft: 3y+₹1L), 66D (Personation: 3y+₹1L), 66E (Privacy: 3y/₹2L), 66F (Cyber Terror: Life), 67 (Obscene: 3y+₹5L), 67A (Explicit: 5y+₹10L), 67B (Children: 5y+₹10L), 72 (Confidentiality: ₹5L). <em>Note: 66A is struck down &amp; omitted!</em></p>`},
+  {id:'q2',marks:'5–10M',priority:'Very High',topic:'IT Act',pyqs:['Syllabus'],q:'Define the IT Act, 2000 and explain its salient features.',ans:`<p>Act No. 21 of 2000 (17 Oct 2000). Legal recognition to e-records (Sec 4), e-signatures (Sec 5), e-contracts (Sec 10A), CA regulation, cybercrime penalties, authorities (CERT-In, NCIIPC).</p>`},
+  {id:'q3',marks:'5M',priority:'Very High',topic:'Crimes',pyqs:['2024','2026'],q:'What is Digital / Cyber Crime? Explain its types.',ans:`<p>Illegal activities using computers/networks: Identity Theft, Phishing, Hacking, Online Financial Fraud, Cyber Stalking, Data Theft, Cyber Terrorism.</p>`},
+  {id:'q4',marks:'5–10M',priority:'High',topic:'IT Act',pyqs:['Syllabus'],q:'Explain the various authorities under the IT Act and their powers.',ans:`<p>Controller (Sec 17/18), Adjudicating Officer (Sec 46), Appellate Tribunal / TDSAT (Sec 48), NCIIPC (Sec 70A), CERT-In (Sec 70B), Examiner of Electronic Evidence (Sec 79A).</p>`},
+  {id:'q5',marks:'3–5M',priority:'High',topic:'Sections',pyqs:['Syllabus'],q:'Explain Section 43 and differentiate Section 43 vs Section 66.',ans:`<p><strong>Sec 43:</strong> Civil penalty &amp; compensation for unauthorized computer damage. <strong>Sec 66:</strong> Criminal offence when Sec 43 acts are done <em>dishonestly/fraudulently</em> (3 yrs / ₹5L).</p>`},
+  {id:'q6',marks:'2–5M',priority:'Very High',topic:'Sections',pyqs:['2024','2026'],q:'Explain Section 65 (Tampering with source documents) with penalty.',ans:`<p>Concealing, destroying, or altering legally required computer source code. Punishment: <strong>Up to 3 yrs or ₹2 lakh or both</strong>.</p>`},
+  {id:'q7',marks:'2–3M',priority:'Very High',topic:'Sections',pyqs:['2026'],q:'What was Section 66A? Explain its current legal status.',ans:`<p>Historically punished offensive messages through communication services. <strong>Struck down by Supreme Court in Shreya Singhal (24 Mar 2015) and omitted — NO LONGER enforceable!</strong></p>`},
+  {id:'q8',marks:'2–3M',priority:'High',topic:'Sections',pyqs:['Syllabus'],q:'Explain Section 66B (Receiving stolen computer resources).',ans:`<p>Dishonestly receiving/retaining stolen computer resources. Punishment: <strong>Up to 3 yrs or ₹1 lakh or both</strong>.</p>`},
+  {id:'q9',marks:'2–3M',priority:'Very High',topic:'Sections',pyqs:['Syllabus'],q:'Explain Section 66C (Identity Theft) and Section 66D (Cheating by Personation).',ans:`<p><strong>66C:</strong> Fraudulent use of password/e-sig/ID (3 yrs + ₹1L). <strong>66D:</strong> Pretending to be another person to cheat (3 yrs + ₹1L).</p>`},
+  {id:'q10',marks:'3–5M',priority:'Very High',topic:'Sections',pyqs:['2024'],q:'Explain Section 66E (Violation of Privacy).',ans:`<p>Capturing/transmitting private-area images without consent. Punishment: <strong>Up to 3 yrs or ₹2 lakh or both</strong>.</p>`},
+  {id:'q11',marks:'3–5M',priority:'Very High',topic:'Sections',pyqs:['2024'],q:'Explain Section 66F (Cyber Terrorism).',ans:`<p>Threatening India’s unity, integrity, security, or sovereignty via computers. Punishment: <strong>Imprisonment for Life</strong>.</p>`},
+  {id:'q12',marks:'3–5M',priority:'Very High',topic:'Sections',pyqs:['2026'],q:'Explain Section 67 (Obscene electronic material).',ans:`<p>Publishing/transmitting obscene material electronically. 1st conv: <strong>Up to 3 yrs and ₹5 lakh</strong>.</p>`},
+  {id:'q13',marks:'5M',priority:'Very High',topic:'Sections',pyqs:['2024'],q:'Differentiate between Sections 67, 67A, and 67B.',ans:`<p><strong>67:</strong> Obscene (3y+₹5L) | <strong>67A:</strong> Sexually explicit (5y+₹10L) | <strong>67B:</strong> Depicting children in sexually explicit acts (5y+₹10L).</p>`},
+  {id:'q14',marks:'2–3M',priority:'High',topic:'Sections',pyqs:['Syllabus'],q:'Explain Section 72 (Breach of Confidentiality & Privacy).',ans:`<p>Unauthorized disclosure of info accessed under powers of the Act. Current penalty (Jan Vishwas 2023): <strong>up to ₹5 lakh</strong>.</p>`},
+  {id:'q15',marks:'5M',priority:'High',topic:'Amendments',pyqs:['Syllabus'],q:'Explain the IT Amendment Act, 2008.',ans:`<p>Added Sections 66A–66F, 67A–67B, 70A (NCIIPC), 70B (CERT-In), broader electronic signature recognition, and stronger cybercrime framework.</p>`},
+  {id:'q16',marks:'3–5M',priority:'Medium',topic:'Amendments',pyqs:['Syllabus'],q:'Explain key changes introduced by the Jan Vishwas Amendment, 2023.',ans:`<p>Decriminalized/rationalized minor penalties and updated fines (e.g., Section 72 penalty up to ₹5 lakh).</p>`}
+];
+
+function renderQBank(){
+  const q=(document.getElementById('qSearch').value||'').toLowerCase(), prio=document.getElementById('qPrioFilter').value, topic=document.getElementById('qTopicFilter').value, status=document.getElementById('qStatusFilter').value;
+  const f=QUESTIONS.filter(x=>{ const mt=(x.q+x.ans+x.pyqs.join(' ')).toLowerCase().includes(q), mp=prio==='all'||x.priority===prio, mto=topic==='all'||x.topic===topic, d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), ms=status==='all'||(status==='completed'&&d)||(status==='pending'&&!d)||(status==='starred'&&s); return mt&&mp&&mto&&ms; });
+  document.getElementById('qCounters').textContent=`Showing ${f.length}/${QUESTIONS.length} · ✓ ${state.completedQs.length} Done · ★ ${state.starredQs.length}`;
+  document.getElementById('qBankList').innerHTML=f.map((x,i)=>{ const d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), pc=x.priority==='Very High'?'vh':x.priority==='High'?'high':'med'; return `<div class="q-card ${d?'completed':''} ${s?'starred':''}"><div class="q-top"><div class="q-title" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">Q${i+1}. ${x.q} <span style="color:var(--muted);font-size:13px;">(${x.marks})</span></div><div class="tag-row" style="margin:0;"><span class="tag ${pc}">${x.priority}</span>${x.pyqs.map(p=>`<span class="tag pyq">${p}</span>`).join('')}</div></div><div class="q-actions"><button class="btn-sm" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">📖 Toggle Answer</button><button class="btn-sm" onclick="toggleQDone('${x.id}')">${d?'✓ Completed':'Mark Completed'}</button><button class="btn-sm" onclick="toggleQStar('${x.id}')">${s?'★ Review':'☆ Mark Review'}</button></div><div class="q-ans" id="ans-${x.id}">${x.ans}</div></div>`; }).join('')||'<div class="box">No matching questions.</div>';
+}
+function toggleQDone(id){ const i=state.completedQs.indexOf(id); if(i>=0)state.completedQs.splice(i,1); else state.completedQs.push(id); saveState(); renderQBank(); }
+function toggleQStar(id){ const i=state.starredQs.indexOf(id); if(i>=0)state.starredQs.splice(i,1); else state.starredQs.push(id); saveState(); renderQBank(); }
+
+const CRAM_CARDS = [
+  {id:'c1',cat:'Key Facts',q:'IT Act number?',a:'Act No. 21 of 2000.'},
+  {id:'c2',cat:'Key Facts',q:'IT Act commencement date?',a:'17 October 2000.'},
+  {id:'c3',cat:'Key Facts',q:'Section 4 of IT Act?',a:'Legal recognition of electronic records.'},
+  {id:'c4',cat:'Key Facts',q:'Section 5 of IT Act?',a:'Legal recognition of electronic signatures.'},
+  {id:'c5',cat:'Key Facts',q:'Section 10A of IT Act?',a:'Validity of electronic contracts.'},
+  {id:'c6',cat:'Sections',q:'Section 43?',a:'Damage to computer resources (civil compensation).'},
+  {id:'c7',cat:'Sections',q:'Section 65? (2024/2026)',a:'Source-code tampering (3 yrs / ₹2L / both).'},
+  {id:'c8',cat:'Sections',q:'Section 66?',a:'Computer-related offences / hacking (3 yrs / ₹5L / both).'},
+  {id:'c9',cat:'Sections',q:'Section 66A legal status? (2026)',a:'Struck down (Shreya Singhal, 2015) & omitted — NOT enforceable!'},
+  {id:'c10',cat:'Sections',q:'Section 66B?',a:'Receiving stolen computer resources (3 yrs / ₹1L).'},
+  {id:'c11',cat:'Sections',q:'Section 66C?',a:'Identity theft (3 yrs + ₹1L).'},
+  {id:'c12',cat:'Sections',q:'Section 66D?',a:'Cheating by personation (3 yrs + ₹1L).'},
+  {id:'c13',cat:'Sections',q:'Section 66E? (2024)',a:'Violation of privacy (3 yrs / ₹2L / both).'},
+  {id:'c14',cat:'Sections',q:'Section 66F? (2024)',a:'Cyber terrorism (Imprisonment for LIFE!).'},
+  {id:'c15',cat:'Sections',q:'Section 67? (2026)',a:'Obscene electronic material (3 yrs + ₹5L).'},
+  {id:'c16',cat:'Sections',q:'Section 67A?',a:'Sexually explicit material (5 yrs + ₹10L).'},
+  {id:'c17',cat:'Sections',q:'Section 67B? (2024)',a:'Material depicting children in sexually explicit acts (5 yrs + ₹10L).'},
+  {id:'c18',cat:'Sections',q:'Section 72?',a:'Breach of confidentiality & privacy (₹5L penalty).'},
+  {id:'c19',cat:'Authorities',q:'Section 17 & 18?',a:'Appointment & Functions of Controller (CCA).'},
+  {id:'c20',cat:'Authorities',q:'Section 46?',a:'Adjudicating Officer.'},
+  {id:'c21',cat:'Authorities',q:'Section 48?',a:'Appellate Tribunal (TDSAT).'},
+  {id:'c22',cat:'Authorities',q:'Section 70A?',a:'NCIIPC (Critical infrastructure protection).'},
+  {id:'c23',cat:'Authorities',q:'Section 70B?',a:'CERT-In (National cyber incident response!).'},
+  {id:'c24',cat:'Authorities',q:'Section 79A?',a:'Examiner of Electronic Evidence.'},
+  {id:'c25',cat:'Full Forms',q:'CERT-In?',a:'Indian Computer Emergency Response Team.'},
+  {id:'c26',cat:'Full Forms',q:'NCIIPC?',a:'National Critical Information Infrastructure Protection Centre.'},
+  {id:'c27',cat:'Full Forms',q:'TDSAT?',a:'Telecom Disputes Settlement and Appellate Tribunal.'},
+  {id:'c28',cat:'Full Forms',q:'CCA?',a:'Controller of Certifying Authorities.'},
+  {id:'c29',cat:'Memory Tricks',q:'B-C-D-E-F under 66?',a:'Buy stolen · Credentials · Deception · Exposure · Fear (Terror).'},
+  {id:'c30',cat:'Key Facts',q:'Supreme Court case striking down 66A?',a:'Shreya Singhal v. Union of India (24 March 2015).'}
+];
+function renderCram(){
+  const cats=['All','Key Facts','Sections','Authorities','Full Forms','Memory Tricks'];
+  document.getElementById('cramCatFilters').innerHTML=cats.map(c=>`<button class="lab-chip ${cramCat===c?'active':''}" onclick="cramCat='${c}';renderCram()">${c}</button>`).join('');
+  document.getElementById('cramStats').textContent=`Mastered: ${state.masteredCram.length} / ${CRAM_CARDS.length}`;
+  document.getElementById('blurToggleBtn').textContent=`👁 Blur Mode: ${state.blurMode?'ON':'OFF'}`;
+  const g=document.getElementById('cramGrid'); g.className='cram-grid '+(state.blurMode?'blur-on':'');
+  g.innerHTML=CRAM_CARDS.filter(c=>cramCat==='All'||c.cat===cramCat).map(c=>{ const m=state.masteredCram.includes(c.id); return `<div class="cram-card ${m?'mastered':''}"><div><span class="tag" style="margin-bottom:6px;display:inline-block;">${c.cat}</span><div class="cram-q">${c.q}</div></div><div class="cram-a" onclick="this.classList.toggle('revealed')">${c.a}</div><div class="cram-foot"><span>1-Mark</span><label style="cursor:pointer;"><input type="checkbox" ${m?'checked':''} onchange="toggleCramMaster('${c.id}')" /> Mastered</label></div></div>`; }).join('');
+}
+function toggleBlurMode(){ state.blurMode=!state.blurMode; saveState(); renderCram(); }
+function toggleCramMaster(id){ const i=state.masteredCram.indexOf(id); if(i>=0)state.masteredCram.splice(i,1); else state.masteredCram.push(id); saveState(); renderCram(); }
+function switchArenaMode(m){ document.getElementById('arenaSR').style.display=m==='sr'?'block':'none'; document.getElementById('arenaMCQ').style.display=m==='mcq'?'block':'none'; document.getElementById('btnModeSR').className=m==='sr'?'btn-primary':'btn-sm'; document.getElementById('btnModeMCQ').className=m==='mcq'?'btn-primary':'btn-sm'; }
+function getSRDeck(){ let c=QUESTIONS.map(q=>({id:q.id,title:q.q,ans:q.ans,meta:`${q.marks} · ${q.pyqs.join(', ')}`})); if(srFilter==='starred') c=c.filter(x=>state.starredQs.includes(x.id)); else if(srFilter==='smart'){ const r=id=>state.srRatings[id]==='forgot'?0:!state.srRatings[id]?1:state.srRatings[id]==='shaky'?2:3; c.sort((a,b)=>r(a.id)-r(b.id)); } return c; }
+function renderSR(){ const d=getSRDeck(), h=document.getElementById('arenaSR'); const top=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="lab-chip ${srFilter==='smart'?'active':''}" onclick="srFilter='smart';srCurrentIdx=0;srRevealed=false;renderSR()">⚡ Smart Queue</button><button class="lab-chip ${srFilter==='all'?'active':''}" onclick="srFilter='all';srCurrentIdx=0;srRevealed=false;renderSR()">All (${QUESTIONS.length})</button><button class="lab-chip ${srFilter==='starred'?'active':''}" onclick="srFilter='starred';srCurrentIdx=0;srRevealed=false;renderSR()">★ Review (${state.starredQs.length})</button></div><span class="pill">${d.length?(srCurrentIdx%d.length)+1:0}/${d.length}</span></div>`; if(!d.length){ h.innerHTML=top+'<div class="box">No cards!</div>'; return; } const c=d[srCurrentIdx%d.length]; h.innerHTML=top+`<div class="box fp"><span class="tag pyq">${c.meta}</span><h3 style="margin:8px 0;">${c.title}</h3><textarea class="scratchpad" placeholder="Write Section + Offence + Penalty..."></textarea>${!srRevealed?`<button class="btn-primary" onclick="srRevealed=true;renderSR()">👁 Reveal Answer</button>`:`<div style="margin-top:12px;padding:12px;background:#0a0f1f;border-radius:10px;">${c.ans}</div><div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"><button class="btn-primary btn-danger" onclick="rateSR('${c.id}','forgot')">😵 Forgot</button><button class="btn-primary btn-warn" onclick="rateSR('${c.id}','shaky')">🤔 Shaky</button><button class="btn-primary btn-success" onclick="rateSR('${c.id}','known')">🔥 Mastered</button></div>`}</div>`; }
+function rateSR(id,r){ state.srRatings[id]=r; saveState(); srRevealed=false; srCurrentIdx++; renderSR(); }
+
+const MCQS = [
+  {q:'Which section deals with tampering with computer source documents?',opts:['Section 43','Section 65','Section 66C','Section 72'],ans:1,exp:'Section 65: up to 3 yrs / ₹2L / both.'},
+  {q:'Which section deals with Identity Theft?',opts:['Section 66B','Section 66C','Section 66D','Section 66E'],ans:1,exp:'Section 66C covers fraudulent use of password/ID/e-sig.'},
+  {q:'Which section deals with Cheating by Personation?',opts:['Section 66B','Section 66C','Section 66D','Section 66E'],ans:2,exp:'Section 66D: pretending to be someone else online.'},
+  {q:'Which section deals with Cyber Terrorism?',opts:['Section 66F','Section 67','Section 72','Section 65'],ans:0,exp:'Section 66F carries imprisonment for LIFE.'},
+  {q:'Which section deals with Breach of Confidentiality and Privacy?',opts:['Section 66E','Section 67A','Section 72','Section 43'],ans:2,exp:'Section 72 (penalty up to ₹5L after Jan Vishwas 2023).'},
+  {q:'Which authority handles national cyber incident response?',opts:['CCA','TDSAT','CERT-In','NCIIPC'],ans:2,exp:'CERT-In (Section 70B).'},
+  {q:'Current legal status of Section 66A:',opts:['Fully enforceable','Replaced by 65','Struck down & omitted','Companies only'],ans:2,exp:'Struck down in Shreya Singhal (2015) & omitted.'},
+  {q:'Which section deals with obscene material in electronic form?',opts:['Section 66F','Section 67','Section 67B','Section 72'],ans:1,exp:'Section 67: 1st conv up to 3 yrs + ₹5L.'},
+  {q:'Which section deals with sexually explicit material (non-child)?',opts:['67','67A','67B','72'],ans:1,exp:'Section 67A: 1st conv up to 5 yrs + ₹10L.'},
+  {q:'Which section deals with child sexual exploitation material (CSAM)?',opts:['66E','67','67B','43'],ans:2,exp:'Section 67B: 1st conv up to 5 yrs + ₹10L.'},
+  {q:'Which section covers Violation of Privacy (private images)?',opts:['66C','66D','66E','66F'],ans:2,exp:'Section 66E: up to 3 yrs / ₹2L / both.'},
+  {q:'Which section covers dishonestly receiving stolen computer resources?',opts:['66B','66C','66D','65'],ans:0,exp:'Section 66B: up to 3 yrs / ₹1L / both.'},
+  {q:'IT Act, 2000 Act Number is:',opts:['Act 10 of 2000','Act 21 of 2000','Act 45 of 2000','Act 99 of 2000'],ans:1,exp:'Act No. 21 of 2000.'},
+  {q:'IT Act, 2000 commenced on:',opts:['1 January 2000','17 October 2000','26 January 2001','15 August 2000'],ans:1,exp:'17 October 2000.'},
+  {q:'Section 4 gives legal recognition to:',opts:['Electronic records','Cyber terrorism','Source code','Obscenity'],ans:0,exp:'Section 4 recognizes electronic records.'},
+  {q:'Section 5 gives legal recognition to:',opts:['Electronic signatures','Firewalls','Cookies','Spam'],ans:0,exp:'Section 5 recognizes electronic signatures.'},
+  {q:'Section 10A gives validity to:',opts:['Electronic contracts','Worms','DMZ','IP Spoofing'],ans:0,exp:'Section 10A validates e-contracts.'},
+  {q:'Maximum imprisonment under Section 66F (Cyber Terrorism):',opts:['1 year','3 years','7 years','Imprisonment for life'],ans:3,exp:'66F carries life imprisonment.'},
+  {q:'Punishment for Section 66 (Computer-Related Offences):',opts:['3 yrs or ₹5L or both','1 yr only','₹500 fine','Life'],ans:0,exp:'Dishonest/fraudulent Sec 43 acts.'},
+  {q:'NCIIPC is established under which section?',opts:['46','48','70A','70B'],ans:2,exp:'Section 70A protects Critical Information Infrastructure.'},
+  {q:'CERT-In is established under which section?',opts:['17','46','70A','70B'],ans:3,exp:'Section 70B.'},
+  {q:'Adjudicating Officer is appointed under:',opts:['Section 46','Section 65','Section 67','Section 72'],ans:0,exp:'Section 46 handles civil adjudication.'},
+  {q:'Appellate Tribunal (TDSAT) falls under:',opts:['Section 17','Section 48','Section 66','Section 70B'],ans:1,exp:'Section 48.'},
+  {q:'Examiner of Electronic Evidence falls under:',opts:['Section 43','Section 65','Section 72','Section 79A'],ans:3,exp:'Section 79A.'},
+  {q:'Which Supreme Court judgment struck down Section 66A?',opts:['Shreya Singhal v. Union of India (2015)','Kesavananda Bharati','Maneka Gandhi','Putta Swamy'],ans:0,exp:'24 March 2015.'},
+  {q:'Jan Vishwas Amendment Act 2023 updated Section 72 penalty to:',opts:['₹500','₹10,000','₹5 lakh','Life'],ans:2,exp:'Up to ₹5 lakh penalty.'},
+  {q:'Difference between Sec 43 and Sec 66:',opts:['43 = civil damage; 66 = dishonest/criminal','Identical','66 is older','43 is life sentence'],ans:0,exp:'Intent (dishonest/fraudulent) distinguishes 66.'},
+  {q:'Major amendment adding 66A–66F and 67A–67B was enacted in:',opts:['2002','2008','2012','2018'],ans:1,exp:'IT Amendment Act, 2008.'},
+  {q:'First conviction fine under Section 67A / 67B:',opts:['₹1 lakh','₹2 lakh','₹5 lakh','₹10 lakh'],ans:3,exp:'5 yrs and fine up to ₹10 lakh.'},
+  {q:'Controller of Certifying Authorities (CCA) is under:',opts:['Section 17 & 18','Section 65','Section 66F','Section 79A'],ans:0,exp:'17 = appointment, 18 = functions.'}
+];
+function renderMCQ(){
+  const host=document.getElementById('arenaMCQ'), indices=mcqSubset||MCQS.map((_,i)=>i); let score=0, missed=[]; if(mcqGraded){ indices.forEach(i=>{ if(mcqAnswers[i]===MCQS[i].ans)score++; else missed.push(i); }); }
+  host.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><h3>${mcqSubset?`Retaking Missed (${indices.length})`:'Unit 5 — 30-Q Mock MCQ Exam'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">${!mcqGraded?`<button class="btn-primary btn-success" onclick="mcqGraded=true;renderMCQ();window.scrollTo({top:0,behavior:'smooth'})">✅ Grade (${Object.keys(mcqAnswers).filter(k=>indices.includes(+k)).length}/${indices.length})</button>`:`<span class="pill" style="color:#6ee7b7;">Score: ${score}/${indices.length} (${Math.round(score/indices.length*100)}%)</span>${missed.length?`<button class="btn-primary btn-warn" onclick="retakeMissed()">🔁 Retake Missed (${missed.length})</button>`:''}<button class="btn-sm" onclick="mcqSubset=null;mcqAnswers={};mcqGraded=false;renderMCQ()">↺ Reset</button>`}</div></div>` +
+  indices.map((qi,p)=>{ const it=MCQS[qi], ch=mcqAnswers[qi]; return `<div class="mcq-item"><div style="font-weight:700;margin-bottom:6px;">${p+1}. ${it.q}</div>${it.opts.map((o,oi)=>{ let cl='mcq-opt'; if(mcqGraded){ if(oi===it.ans)cl+=' correct'; else if(ch===oi)cl+=' wrong'; } else if(ch===oi)cl+=' selected'; return `<button class="${cl}" ${mcqGraded?'disabled':''} onclick="mcqAnswers[${qi}]=${oi};renderMCQ()">${String.fromCharCode(65+oi)}. ${o}</button>`; }).join('')}${mcqGraded?`<div class="mcq-exp"><strong>${ch===it.ans?'✓ Correct':'✗ Incorrect'}</strong> — ${it.exp}</div>`:''}</div>`; }).join('');
+}
+function retakeMissed(){ const idx=mcqSubset||MCQS.map((_,i)=>i), m=idx.filter(i=>mcqAnswers[i]!==MCQS[i].ans); mcqSubset=m; m.forEach(i=>delete mcqAnswers[i]); mcqGraded=false; renderMCQ(); }
+function renderAll(){ updateTopStats(); renderCourse(); renderQBank(); renderCram(); }
+renderAll();
+</script>
+</body>
+</html>

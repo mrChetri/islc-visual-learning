@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Master Learning App — Connected Dashboard &amp; All 5 Units</title>
+<style>
+  :root {
+    --bg: #070d1b;
+    --sidebar: #0c1528;
+    --panel: #101b33;
+    --panel-2: #162442;
+    --panel-3: #1d2f56;
+    --border: #263861;
+    --text: #eef3ff;
+    --muted: #93a5cc;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --radius: 15px;
+    --side-w: 274px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #14254c, var(--bg) 55%);
+    color: var(--text);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--side-w);
+    min-width: var(--side-w);
+    height: 100vh;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: width .22s ease, min-width .22s ease, opacity .2s;
+    z-index: 30;
+  }
+  .sidebar.collapsed { width: 0; min-width: 0; overflow: hidden; border-right: none; opacity: 0; }
+  .side-brand {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .side-brand .kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .side-brand h1 { font-size: 17px; margin-top: 2px; letter-spacing: -0.01em; }
+  .side-brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .side-overall {
+    margin: 12px 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56,189,248,.16), rgba(52,211,153,.10));
+    border: 1px solid rgba(56,189,248,.32);
+  }
+  .side-overall-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .mini-bar { height: 7px; border-radius: 999px; background: #070e1f; overflow: hidden; }
+  .mini-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width .35s ease; }
+
+  .side-nav { flex: 1; overflow-y: auto; padding: 6px 10px 14px; }
+  .nav-section-lbl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 10px 8px 6px; }
+  .nav-item {
+    width: 100%; text-align: left; cursor: pointer;
+    background: transparent; border: 1px solid transparent; color: var(--text);
+    border-radius: 11px; padding: 10px 11px; margin-bottom: 5px;
+    display: flex; flex-direction: column; gap: 4px; transition: all .15s;
+  }
+  .nav-item:hover { background: var(--panel-2); }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(56,189,248,.22), rgba(167,139,250,.14));
+    border-color: var(--accent);
+  }
+  .nav-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .nav-sub { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .nav-pct { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #091224; border: 1px solid var(--border); color: #bae6fd; }
+  .nav-pct.done { background: rgba(52,211,153,.2); border-color: var(--green); color: #6ee7b7; }
+  .prio-dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; margin-right: 5px; }
+  .prio-dot.vh { background: var(--rose); } .prio-dot.h { background: var(--amber); } .prio-dot.m { background: var(--green); }
+
+  .side-footer { padding: 12px 14px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-sm {
+    cursor: pointer; font-size: 11.5px; font-weight: 600; padding: 7px 9px; border-radius: 9px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border); transition: all .15s;
+  }
+  .btn-sm:hover { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .btn-primary {
+    cursor: pointer; font-size: 12.5px; font-weight: 700; padding: 9px 14px; border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; transition: transform .15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-danger:hover { border-color: var(--rose); color: #fecdd3; }
+
+  /* Main Area */
+  .main { flex: 1; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    height: 54px; min-height: 54px; padding: 0 18px;
+    background: rgba(10,18,36,.92); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .top-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1; white-space: nowrap; }
+
+  /* Dashboard Scroll Pane */
+  .dash-pane { flex: 1; overflow-y: auto; padding: 22px 24px 60px; }
+  .dash-inner { max-width: 1160px; margin: 0 auto; }
+  .hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 22px 24px; border-radius: 18px; margin-bottom: 18px;
+    background: linear-gradient(135deg, rgba(56,189,248,.16), rgba(167,139,250,.12), rgba(52,211,153,.09));
+    border: 1px solid var(--border);
+  }
+  .hero h2 { font-size: clamp(20px, 2.5vw, 27px); letter-spacing: -0.02em; }
+  .hero p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px;
+    position: relative; overflow: hidden;
+  }
+  .kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+  .kpi.g::before { background: var(--green); } .kpi.a::before { background: var(--amber); }
+  .kpi.p::before { background: var(--purple); } .kpi.r::before { background: var(--rose); }
+  .kpi .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 3px; line-height: 1.1; }
+  .kpi .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  .charts-grid { display: grid; grid-template-columns: 310px 1fr; gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 960px) { .charts-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .panel-head h3 { font-size: 14.5px; font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+  .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+  .sr-strip { display: flex; height: 22px; border-radius: 999px; overflow: hidden; background: #081020; border: 1px solid var(--border); margin: 10px 0; }
+  .sr-seg { height: 100%; transition: width .35s ease; }
+
+  .units-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .u-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 17px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    transition: border-color .15s, transform .15s;
+  }
+  .u-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .u-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .u-tag { font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .prio-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .prio-badge.vh { background: rgba(251,113,133,.16); color: #fecdd3; border: 1px solid rgba(251,113,133,.4); }
+  .prio-badge.h { background: rgba(251,191,36,.16); color: #fde68a; border: 1px solid rgba(251,191,36,.4); }
+  .prio-badge.m { background: rgba(52,211,153,.14); color: #a7f3d0; border: 1px solid rgba(52,211,153,.35); }
+  .u-title { font-size: 16px; font-weight: 700; margin-top: 3px; }
+  .u-hot { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .metric-row { margin-top: 7px; }
+  .metric-row .m-lbl { display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd5e1; margin-bottom: 3px; }
+  .u-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #1e2f55; }
+
+  .tab-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-pill { cursor: pointer; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+  .tab-pill.active { background: var(--accent); color: #061221; border-color: var(--accent); }
+  .q-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .q-table th, .q-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #1f3057; vertical-align: middle; }
+  .q-table th { color: #bae6fd; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; background: #0d1730; }
+  .status-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-right: 4px; }
+  .status-chip.done { background: rgba(52,211,153,.18); color: #6ee7b7; }
+  .status-chip.star { background: rgba(251,191,36,.18); color: #fde68a; }
+  .status-chip.forgot { background: rgba(244,63,94,.2); color: #fda4af; }
+  .status-chip.shaky { background: rgba(251,191,36,.18); color: #fde68a; }
+  .status-chip.known { background: rgba(52,211,153,.18); color: #6ee7b7; }
+  .status-chip.pend { background: rgba(148,163,184,.14); color: #cbd5e1; }
+
+  /* Embedded Chapter Frame */
+  .frame-wrap { flex: 1; display: none; background: #080f1f; }
+  .frame-wrap.active { display: flex; }
+  .frame-wrap iframe { width: 100%; height: 100%; border: none; background: #080f1f; }
+  .empty-box { padding: 22px; text-align: center; color: var(--muted); font-size: 13.5px; background: #0b1429; border-radius: 12px; border: 1px dashed var(--border); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="side-brand">
+    <div class="kicker">CIT0500404 · FYUGP</div>
+    <h1>ISLC Master Hub</h1>
+    <p>All 5 Chapters Connected · Live Analytics</p>
+  </div>
+
+  <div class="side-overall">
+    <div class="side-overall-row"><span>Overall Readiness</span><span id="sideOverallPct">0%</span></div>
+    <div class="mini-bar"><span id="sideOverallBar" style="width:0%"></span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;" id="sideOverallMeta">0/31 Modules · 0/83 Qs · 0/142 Cram</div>
+  </div>
+
+  <nav class="side-nav" id="sideNav"></nav>
+
+  <div class="side-footer">
+    <button class="btn-sm" onclick="exportAll()">⬇ Export All</button>
+    <button class="btn-sm" onclick="document.getElementById('importAllFile').click()">⬆ Import All</button>
+    <button class="btn-sm" style="grid-column:1/3;" onclick="refreshLiveData()">🔄 Refresh Live Charts</button>
+    <button class="btn-sm btn-danger" style="grid-column:1/3;" onclick="resetAll()">↺ Reset All Progress</button>
+    <input type="file" id="importAllFile" accept=".json" style="display:none" onchange="importAll(event)" />
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="btn-sm" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+      <span class="top-title" id="topTitle">📊 Analytics Dashboard — All 5 ISLC Chapters</span>
+    </div>
+    <div class="top-right" id="topRight">
+      <span class="pill" id="liveSyncPill">● Live Synced</span>
+    </div>
+  </header>
+
+  <!-- DASHBOARD VIEW -->
+  <section class="dash-pane" id="dashPane">
+    <div class="dash-inner">
+      <div class="hero">
+        <div>
+          <h2>Information Security &amp; Cyber Laws — Command Center</h2>
+          <p>Switch seamlessly between all 5 chapters from the sidebar without opening separate files. Progress, completed questions, cram cards &amp; spaced repetition sync automatically.</p>
+        </div>
+        <button class="btn-primary" id="continueBtn" onclick="continueStudying()">▶ Start Unit 1 →</button>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>🎯 Overall Mastery Ring</h3><span class="pill" id="ringRatio">0 / 256</span></div>
+          <div id="donutChart" style="display:flex;justify-content:center;align-items:center;padding:8px 0;"></div>
+          <div style="display:flex;justify-content:space-around;font-size:11.5px;color:var(--muted);margin-top:6px;" id="donutSub"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>📈 Chapter-by-Chapter Progress Chart</h3>
+            <div class="legend">
+              <span><i class="leg-dot" style="background:#38bdf8"></i>Modules</span>
+              <span><i class="leg-dot" style="background:#34d399"></i>Questions</span>
+              <span><i class="leg-dot" style="background:#fbbf24"></i>Cram Cards</span>
+            </div>
+          </div>
+          <div id="barChart"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <h3>🧠 Spaced Repetition Health (Across All 83 Exam Questions)</h3>
+          <span class="pill" id="srSummaryPill">0 Rated</span>
+        </div>
+        <div class="sr-strip" id="srStrip"></div>
+        <div class="legend" id="srLegend" style="gap:16px;"></div>
+      </div>
+
+      <div class="panel-head" style="margin:6px 0 10px;">
+        <h3 style="font-size:16px;">📚 Connected Chapters (Click any card to study inside this app)</h3>
+        <span class="pill">Gauhati Univ · 60M Pattern</span>
+      </div>
+      <div class="units-grid" id="unitsGrid"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>✅ Question Tracker — Completed, ★ Review &amp; Pending Questions</h3>
+          <div class="tab-pills" id="qTabPills"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <input id="dashQSearch" oninput="renderQTable()" placeholder="Search any question across all 5 units (e.g., DES, 66C, firewall, TOCTTOU)..." style="flex:1;min-width:220px;background:#081020;color:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px;" />
+          <select id="dashQUnit" onchange="renderQTable()" style="background:#081020;color:#fff;border:1px solid var(--border);border-radius:9px;padding:8px 12px;font-size:13px;">
+            <option value="all">All 5 Units</option>
+            <option value="1">Unit 1: Intro &amp; Crypto</option>
+            <option value="2">Unit 2: Program Security</option>
+            <option value="3">Unit 3: Database Security</option>
+            <option value="4">Unit 4: Network Security</option>
+            <option value="5">Unit 5: Cyber Laws</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;" id="qTableHost"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMBEDDED CHAPTER VIEW -->
+  <section class="frame-wrap" id="frameWrap">
+    <iframe id="unitFrame" src="about:blank" title="ISLC Unit"></iframe>
+  </section>
+</div>
+
+<script>
+const UNITS = [
+  { id:1, key:'islc_unit1', file:'unit1_introduction.html', lectures:'15L', prio:'Very High', prioClass:'vh',
+    short:'Unit 1: Intro & Crypto', title:'Unit 1: Introduction & Cryptography',
+    modules:7, totalCram:28,
+    hotspots:'CIA Triad, InfoSec vs CyberSec (2024), Rail Fence (2026), Confusion vs Diffusion (2026), DES 16 Rounds (2026 5M), Hash (2026 5M), DigSig vs Cert (2026).',
+    questions:[
+      ['q1','5M','High','Explain the three basic components of the CIA Triad.'],
+      ['q2','2–5M','Very High','Differentiate between Information Security and Cyber Security.'],
+      ['q3','2M','Very High','Differentiate between Threat and Vulnerability.'],
+      ['q4','5M','High','Explain Passive and Active Attacks with examples.'],
+      ['q5','5M','High','Explain Security Services and their types.'],
+      ['q6','5M','Medium','Explain Security Mechanisms and differentiate from Security Services.'],
+      ['q7','5M','High','Define Computer Crime and Cyber Crime. Explain types of Cyber Crimes.'],
+      ['q8','5M','Very High','Differentiate between Symmetric (Private Key) and Asymmetric (Public Key) Cryptography.'],
+      ['q9','5M','Very High','Explain Substitution Cipher with examples (Caesar, Monoalphabetic, Playfair, Vigenère).'],
+      ['q10','2M','Very High','What is Rail Fence Cipher? Give an example.'],
+      ['q11','2–5M','High','Differentiate between Substitution and Transposition Cipher.'],
+      ['q12','2–5M','High','Differentiate between Block Cipher and Stream Cipher.'],
+      ['q13','2–5M','Very High','Differentiate between Confusion and Diffusion.'],
+      ['q14','5–10M','Very High','What is DES? Explain the working of DES Algorithm with diagram, pros & cons.'],
+      ['q15','5M','Very High','What is a Hash Function? Explain its characteristics and any three hash algorithms.'],
+      ['q16','5M','Very High','What is a Digital Signature? Explain its working steps.'],
+      ['q17','2–5M','Very High','What is a Digital Certificate? List its contents.'],
+      ['q18','2M','Very High','Differentiate between Digital Signature and Digital Certificate.'],
+      ['q19','2M','Medium','Define Plaintext, Ciphertext, Encryption, Decryption, Key, and Cipher.']
+    ]
+  },
+  { id:2, key:'islc_unit2', file:'unit2_program_security.html', lectures:'10L', prio:'High', prioClass:'h',
+    short:'Unit 2: Program Security', title:'Unit 2: Program Security',
+    modules:6, totalCram:28,
+    hotspots:'Program Errors (2026 5M), Buffer Overflow, Incomplete Mediation, TOCTTOU, Malware/Ransomware (2026 10M!), Memory & Address Protection (2026 10M!).',
+    questions:[
+      ['q1','5M','Very High','What are Program Errors? Explain three classic types (Buffer Overflow, Incomplete Mediation, TOCTTOU).'],
+      ['q2','10M','Very High','Explain the Memory and Address Protection Scheme of an Operating System with diagram.'],
+      ['q3','5–10M','Very High','What is Malicious Code (Malware)? Explain its 7 types.'],
+      ['q4','5M','Very High','Define Worm, Trojan Horse, and Spyware with examples.'],
+      ['q5','5M','Very High','Differentiate between Virus, Worm, and Trojan Horse.'],
+      ['q6','3–5M','High','What is Buffer Overflow? List its causes and prevention.'],
+      ['q7','2–3M','High','Explain Incomplete Mediation and its prevention.'],
+      ['q8','2–3M','High','What is TOCTTOU error? How is it prevented?'],
+      ['q9','5M','High','Explain the controls against malicious programs.'],
+      ['q10','5M','High','Explain the 5 types of Computer Viruses.'],
+      ['q11','2–5M','Very High','What is Ransomware? Explain its effects and prevention.'],
+      ['q12','5M','High','Explain Access Control and its types (DAC, MAC, RBAC).'],
+      ['q13','5M','High','Explain File Protection methods.'],
+      ['q14','5M','High','Explain User Authentication and Multi-Factor Authentication (MFA).'],
+      ['q15','3–5M','Medium','List the major Program Security Issues.'],
+      ['q16','2M','Medium','Differentiate between Authentication and Authorization.']
+    ]
+  },
+  { id:3, key:'islc_unit3', file:'unit3_database_security.html', lectures:'10L', prio:'Important', prioClass:'m',
+    short:'Unit 3: Database Security', title:'Unit 3: Database Security',
+    modules:5, totalCram:26,
+    hotspots:'Database Security & 4 Integrity Types (2026 10M!), Reliability, Sensitive Data, Inference & Flow Control, Multilevel Security, CIA Losses.',
+    questions:[
+      ['q1','5–10M','Very High','What is Database Security? Explain its objectives and major threats.'],
+      ['q2','10M','Very High','What is Database Integrity? Explain Entity, Referential, Domain, and User-Defined Integrity with examples.'],
+      ['q3','3–5M','High','What is Database Reliability? How can it be maintained?'],
+      ['q4','2–3M','Medium','Differentiate between Database Reliability and Database Integrity.'],
+      ['q5','2–3M','High','What is Sensitive Data? Give examples.'],
+      ['q6','3–5M','High','What is Inference and Inference Attack in Database Security?'],
+      ['q7','5M','High','What is Inference Control? Explain its 4 methods.'],
+      ['q8','5M','High','What is Multilevel Security? Explain its 4 classification levels.'],
+      ['q9','5M','High','Explain categorization of data and users in Multilevel Security.'],
+      ['q10','5M','High','Explain the 7 methods of Protecting Data.'],
+      ['q11','5M','Very High','Differentiate between Loss of Integrity, Availability, and Confidentiality.'],
+      ['q12','5M','High','Explain Access Control and its types (DAC, MAC, RBAC) in Database Security.'],
+      ['q13','2–3M','High','What is Flow Control? Differentiate between Access Control and Flow Control.'],
+      ['q14','5M','High','What is Data Encryption? Differentiate Symmetric and Asymmetric Encryption.']
+    ]
+  },
+  { id:4, key:'islc_unit4', file:'unit4_network_security.html', lectures:'15L', prio:'Very High', prioClass:'vh',
+    short:'Unit 4: Network Security', title:'Unit 4: Security in Networks (Cyber Attack)',
+    modules:7, totalCram:30,
+    hotspots:'Firewalls (2026 5M), IDS (2026 5M), DoS & MITM, Phishing vs Spoofing (2026), SQLi, XSS, SSL/SET, SMTP/POP/IMAP/ICMP (2026 10M!), PGP & S/MIME.',
+    questions:[
+      ['q1','5–10M','Very High','What is a Firewall? Explain its design, types, and Hardware vs Software Firewall.'],
+      ['q2','5–10M','Very High','What is IDS? Explain NIDS vs HIDS and differentiate Firewall vs IDS vs IPS.'],
+      ['q3','5M','Very High','Explain Denial-of-Service (DoS) and DDoS attacks.'],
+      ['q4','5M','Very High','Explain Man-in-the-Middle (MITM) attack and its prevention.'],
+      ['q5','5M','Very High','What is Phishing? Differentiate between Phishing and Spoofing (2026 2M).'],
+      ['q6','2M','Very High','What is IP Spoofing? What is SPAM?'],
+      ['q7','5M','Very High','Explain Brute-Force Attack and Password Cracking Techniques.'],
+      ['q8','5M','High','Explain SQL Injection (SQLi) and its prevention.'],
+      ['q9','5M','High','Explain Cross-Site Scripting (XSS) and its 3 types.'],
+      ['q10','2–3M','High','What is a Birthday Attack?'],
+      ['q11','5M','High','Explain Social Engineering, Drive-by Attack, and Malware Attack.'],
+      ['q12','5M','High','Explain Security Planning, Risk Analysis, and Organizational Security Policy.'],
+      ['q13','2–5M','Very High','Differentiate between HTTP and HTTPS. Explain Cookies and Caching.'],
+      ['q14','5M','High','Explain SSL/TLS and SET (Secure Electronic Transaction).'],
+      ['q15','5–10M','Very High','Explain SMTP, POP3, and IMAP protocols with port numbers.'],
+      ['q16','2–3M','Very High','What is ICMP? Clarify the syllabus error!'],
+      ['q17','5M','Very High','Explain PGP (Pretty Good Privacy) and S/MIME. Compare them.'],
+      ['q18','2M','Medium','What is a DMZ (Demilitarized Zone)?']
+    ]
+  },
+  { id:5, key:'islc_unit5', file:'unit5_cyber_laws.html', lectures:'10L', prio:'Very High', prioClass:'vh',
+    short:'Unit 5: Cyber Laws', title:'Unit 5: Cyber Laws (IT Act 2000)',
+    modules:6, totalCram:30,
+    hotspots:'IT Act 2000 & Authorities, Sections 43, 65 (2026), 66, 66A (struck down 2015!), 66B–66F, 67 (2026), 67A, 67B, 72, 2008 & 2023 Amendments.',
+    questions:[
+      ['q1','10M','Very High','Mention relevant sections with their penal provisions under the IT Act, 2000.'],
+      ['q2','5–10M','Very High','Define the IT Act, 2000 and explain its salient features.'],
+      ['q3','5M','Very High','What is Digital / Cyber Crime? Explain its types.'],
+      ['q4','5–10M','High','Explain the various authorities under the IT Act and their powers.'],
+      ['q5','3–5M','High','Explain Section 43 and differentiate Section 43 vs Section 66.'],
+      ['q6','2–5M','Very High','Explain Section 65 (Tampering with source documents) with penalty.'],
+      ['q7','2–3M','Very High','What was Section 66A? Explain its current legal status.'],
+      ['q8','2–3M','High','Explain Section 66B (Receiving stolen computer resources).'],
+      ['q9','2–3M','Very High','Explain Section 66C (Identity Theft) and Section 66D (Cheating by Personation).'],
+      ['q10','3–5M','Very High','Explain Section 66E (Violation of Privacy).'],
+      ['q11','3–5M','Very High','Explain Section 66F (Cyber Terrorism).'],
+      ['q12','3–5M','Very High','Explain Section 67 (Obscene electronic material).'],
+      ['q13','5M','Very High','Differentiate between Sections 67, 67A, and 67B.'],
+      ['q14','2–3M','High','Explain Section 72 (Breach of Confidentiality & Privacy).'],
+      ['q15','5M','High','Explain the IT Amendment Act, 2008.'],
+      ['q16','3–5M','Medium','Explain key changes introduced by the Jan Vishwas Amendment, 2023.']
+    ]
+  }
+];
+
+let activeView = 'dashboard'; // 'dashboard' | 1..5
+let qTab = 'done'; // 'done' | 'starred' | 'weak' | 'vh_pending' | 'all'
+let lastSnap = '';
+
+function readUnitData(u) {
+  let d = { completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{} };
+  try {
+    const raw = localStorage.getItem(u.key);
+    if (raw) {
+      const p = JSON.parse(raw);
+      d = {
+        completedModules: Array.isArray(p.completedModules) ? p.completedModules : [],
+        completedQs: Array.isArray(p.completedQs) ? p.completedQs : [],
+        starredQs: Array.isArray(p.starredQs) ? p.starredQs : [],
+        masteredCram: Array.isArray(p.masteredCram) ? p.masteredCram : [],
+        srRatings: (p.srRatings && typeof p.srRatings === 'object') ? p.srRatings : {}
+      };
+    }
+  } catch (e) {}
+  return d;
+}
+
+function getAllStats() {
+  let totM = 0, doneM = 0, totQ = 0, doneQ = 0, totC = 0, doneC = 0, starQ = 0;
+  let srKnown = 0, srShaky = 0, srForgot = 0;
+  const rows = UNITS.map(u => {
+    const d = readUnitData(u);
+    const m = d.completedModules.length;
+    const q = d.completedQs.length;
+    const c = d.masteredCram.length;
+    const s = d.starredQs.length;
+    const qt = u.questions.length;
+    Object.values(d.srRatings).forEach(r => {
+      if (r === 'known') srKnown++;
+      else if (r === 'shaky') srShaky++;
+      else if (r === 'forgot') srForgot++;
+    });
+    const mPct = Math.min(100, Math.round((m / u.modules) * 100));
+    const qPct = Math.min(100, Math.round((q / qt) * 100));
+    const cPct = Math.min(100, Math.round((c / u.totalCram) * 100));
+    const allPct = Math.min(100, Math.round(((m + q + c) / (u.modules + qt + u.totalCram)) * 100));
+    totM += u.modules; doneM += m;
+    totQ += qt; doneQ += q;
+    totC += u.totalCram; doneC += c;
+    starQ += s;
+    return { u, d, m, q, c, s, qt, mPct, qPct, cPct, allPct };
+  });
+  const totalItems = totM + totQ + totC;
+  const doneItems = doneM + doneQ + doneC;
+  const overallPct = Math.round((doneItems / totalItems) * 100);
+  const srRated = srKnown + srShaky + srForgot;
+  return { rows, totM, doneM, totQ, doneQ, totC, doneC, starQ, totalItems, doneItems, overallPct, srKnown, srShaky, srForgot, srRated };
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+
+function openView(target) {
+  activeView = target;
+  const dash = document.getElementById('dashPane');
+  const wrap = document.getElementById('frameWrap');
+  const frame = document.getElementById('unitFrame');
+  const topTitle = document.getElementById('topTitle');
+  const topRight = document.getElementById('topRight');
+
+  if (target === 'dashboard') {
+    dash.style.display = 'block';
+    wrap.classList.remove('active');
+    topTitle.textContent = '📊 Analytics Dashboard — All 5 ISLC Chapters';
+    topRight.innerHTML = `<span class="pill" id="liveSyncPill">● Live Synced</span>`;
+    renderAll();
+  } else {
+    const u = UNITS.find(x => x.id === target);
+    if (!u) return;
+    dash.style.display = 'none';
+    wrap.classList.add('active');
+    if (frame.getAttribute('data-unit') !== String(u.id)) {
+      frame.setAttribute('data-unit', String(u.id));
+      frame.src = u.file;
+    }
+    const prev = u.id > 1 ? `<button class="btn-sm" onclick="openView(${u.id - 1})">← U${u.id - 1}</button>` : '';
+    const next = u.id < 5 ? `<button class="btn-sm" onclick="openView(${u.id + 1})">U${u.id + 1} →</button>` : '';
+    topTitle.textContent = `${u.title} (${u.lectures})`;
+    topRight.innerHTML = `
+      <button class="btn-sm" onclick="openView('dashboard')">📊 Dashboard</button>
+      ${prev}${next}
+      <a class="btn-sm" href="${u.file}" target="_blank" style="text-decoration:none;" title="Open standalone">↗</a>`;
+    renderSidebar(getAllStats());
+  }
+}
+
+function continueStudying() {
+  const st = getAllStats();
+  const next = st.rows.find(r => r.allPct < 100 && r.u.prio === 'Very High') || st.rows.find(r => r.allPct < 100) || st.rows[0];
+  openView(next.u.id);
+}
+
+function renderSidebar(st) {
+  document.getElementById('sideOverallPct').textContent = st.overallPct + '%';
+  document.getElementById('sideOverallBar').style.width = st.overallPct + '%';
+  document.getElementById('sideOverallMeta').textContent = `${st.doneM}/${st.totM} Modules · ${st.doneQ}/${st.totQ} Qs · ${st.doneC}/${st.totC} Cram`;
+
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = `
+    <div class="nav-section-lbl">Overview</div>
+    <button class="nav-item ${activeView==='dashboard'?'active':''}" onclick="openView('dashboard')">
+      <div class="nav-top"><span>📊 Analytics Dashboard</span><span class="nav-pct ${st.overallPct===100?'done':''}">${st.overallPct}%</span></div>
+      <div class="nav-sub"><span>Charts · Completed Qs · SR</span><span>${st.starQ} ★</span></div>
+    </button>
+    <div class="nav-section-lbl">Connected Chapters (5)</div>
+    ${st.rows.map(r => `
+      <button class="nav-item ${activeView===r.u.id?'active':''}" onclick="openView(${r.u.id})">
+        <div class="nav-top">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i class="prio-dot ${r.u.prioClass}"></i>${r.u.short}</span>
+          <span class="nav-pct ${r.allPct===100?'done':''}">${r.allPct}%</span>
+        </div>
+        <div class="mini-bar"><span style="width:${r.allPct}%"></span></div>
+        <div class="nav-sub"><span>${r.m}/${r.u.modules}M · ${r.q}/${r.qt}Q · ${r.c}/${r.u.totalCram}C</span><span>${r.s ? r.s+'★' : r.u.lectures}</span></div>
+      </button>
+    `).join('')}
+  `;
+}
+
+function renderDashboard(st) {
+  const next = st.rows.find(r => r.allPct < 100 && r.u.prio === 'Very High') || st.rows.find(r => r.allPct < 100) || st.rows[0];
+  document.getElementById('continueBtn').textContent = st.doneItems === 0 ? `▶ Start Unit ${next.u.id} →` : st.overallPct === 100 ? '🏆 Review Dashboard' : `▶ Continue Unit ${next.u.id} (${next.allPct}%) →`;
+
+  // KPIs
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="lbl">Overall Mastery</div><div class="val">${st.overallPct}%</div><div class="hint">${st.doneItems} / ${st.totalItems} total study items</div></div>
+    <div class="kpi g"><div class="lbl">Modules Completed</div><div class="val">${st.doneM} / ${st.totM}</div><div class="hint">${Math.round(st.doneM/st.totM*100)}% course lessons done</div></div>
+    <div class="kpi p"><div class="lbl">Exam Qs Completed</div><div class="val">${st.doneQ} / ${st.totQ}</div><div class="hint">${Math.round(st.doneQ/st.totQ*100)}% PYQ &amp; notes questions</div></div>
+    <div class="kpi a"><div class="lbl">1-Mark Cram Mastered</div><div class="val">${st.doneC} / ${st.totC}</div><div class="hint">${Math.round(st.doneC/st.totC*100)}% rapid-fire facts</div></div>
+    <div class="kpi r"><div class="lbl">★ Marked for Review</div><div class="val">${st.starQ}</div><div class="hint">${st.srForgot} forgot · ${st.srShaky} shaky in SR</div></div>
+  `;
+
+  // Donut Ring Chart
+  const R = 68, C = 2 * Math.PI * R;
+  const dash = (st.overallPct / 100) * C;
+  document.getElementById('ringRatio').textContent = `${st.doneItems} / ${st.totalItems}`;
+  document.getElementById('donutChart').innerHTML = `
+    <svg viewBox="0 0 180 180" width="176" height="176">
+      <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs>
+      <circle cx="90" cy="90" r="${R}" fill="none" stroke="#182647" stroke-width="18"/>
+      <circle cx="90" cy="90" r="${R}" fill="none" stroke="url(#ringGrad)" stroke-width="18" stroke-linecap="round"
+        stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 90 90)" style="transition:stroke-dasharray .45s ease;"/>
+      <text x="90" y="86" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${st.overallPct}%</text>
+      <text x="90" y="109" text-anchor="middle" fill="#93a5cc" font-size="11.5" font-weight="700">EXAM READY</text>
+    </svg>`;
+  document.getElementById('donutSub').innerHTML = `
+    <span><strong style="color:#38bdf8">${Math.round(st.doneM/st.totM*100)}%</strong> Mod</span>
+    <span><strong style="color:#34d399">${Math.round(st.doneQ/st.totQ*100)}%</strong> Qs</span>
+    <span><strong style="color:#fbbf24">${Math.round(st.doneC/st.totC*100)}%</strong> Cram</span>`;
+
+  // Grouped Bar Chart (SVG)
+  const chartW = 680, chartH = 225, left = 42, bottom = 186, plotH = 148, colW = (chartW - left - 20) / 5;
+  document.getElementById('barChart').innerHTML = `
+    <svg viewBox="0 0 ${chartW} ${chartH}" width="100%" style="display:block;max-height:230px;">
+      ${[0,25,50,75,100].map(v => {
+        const y = bottom - (v/100)*plotH;
+        return `<line x1="${left}" y1="${y}" x2="${chartW-12}" y2="${y}" stroke="#1c2c52" stroke-dasharray="${v===0?'':'4 4'}"/><text x="${left-8}" y="${y+4}" text-anchor="end" fill="#7c90bc" font-size="10.5">${v}%</text>`;
+      }).join('')}
+      ${st.rows.map((r, i) => {
+        const gx = left + i * colW + 18;
+        const bars = [
+          { val:r.mPct, col:'#38bdf8', lbl:'M' },
+          { val:r.qPct, col:'#34d399', lbl:'Q' },
+          { val:r.cPct, col:'#fbbf24', lbl:'C' }
+        ];
+        return bars.map((b, j) => {
+          const bh = Math.max(3, (b.val / 100) * plotH);
+          const bx = gx + j * 24;
+          const by = bottom - bh;
+          return `<rect x="${bx}" y="${by}" width="18" height="${bh}" rx="5" fill="${b.col}" opacity="${b.val===0?.28:1}" style="cursor:pointer;" onclick="openView(${r.u.id})"><title>Unit ${r.u.id} ${b.lbl}: ${b.val}%</title></rect>
+          <text x="${bx+9}" y="${by-4}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="700">${b.val>0?b.val:''}</text>`;
+        }).join('') + `<text x="${gx+33}" y="${bottom+18}" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="800" style="cursor:pointer;" onclick="openView(${r.u.id})">Unit ${r.u.id}</text><text x="${gx+33}" y="${bottom+32}" text-anchor="middle" fill="#93a5cc" font-size="9.5">${r.allPct}% total</text>`;
+      }).join('')}
+    </svg>`;
+
+  // Spaced Repetition Strip
+  const unrated = Math.max(0, st.totQ - st.srRated);
+  document.getElementById('srSummaryPill').textContent = `${st.srRated} / ${st.totQ} Rated`;
+  const pK = st.srKnown / st.totQ * 100, pS = st.srShaky / st.totQ * 100, pF = st.srForgot / st.totQ * 100, pU = unrated / st.totQ * 100;
+  document.getElementById('srStrip').innerHTML = `
+    <div class="sr-seg" style="width:${pK}%;background:#34d399" title="Mastered: ${st.srKnown}"></div>
+    <div class="sr-seg" style="width:${pS}%;background:#fbbf24" title="Shaky: ${st.srShaky}"></div>
+    <div class="sr-seg" style="width:${pF}%;background:#fb7185" title="Forgot: ${st.srForgot}"></div>
+    <div class="sr-seg" style="width:${pU}%;background:#1f3056" title="Unrated: ${unrated}"></div>`;
+  document.getElementById('srLegend').innerHTML = `
+    <span><i class="leg-dot" style="background:#34d399"></i>🔥 Mastered: <strong>${st.srKnown}</strong></span>
+    <span><i class="leg-dot" style="background:#fbbf24"></i>🤔 Shaky: <strong>${st.srShaky}</strong></span>
+    <span><i class="leg-dot" style="background:#fb7185"></i>😵 Forgot: <strong>${st.srForgot}</strong></span>
+    <span><i class="leg-dot" style="background:#1f3056"></i>○ Unrated: <strong>${unrated}</strong></span>`;
+
+  // Unit Cards
+  document.getElementById('unitsGrid').innerHTML = st.rows.map(r => `
+    <article class="u-card">
+      <div>
+        <div class="u-head">
+          <div>
+            <div class="u-tag">Unit ${r.u.id} · ${r.u.lectures}</div>
+            <div class="u-title">${r.u.short.replace(/^Unit \d+:\s*/, '')}</div>
+          </div>
+          <span class="prio-badge ${r.u.prioClass}">${r.u.prio}</span>
+        </div>
+        <p class="u-hot" style="margin-top:6px;"><strong style="color:#cbd5e1;">PYQs:</strong> ${r.u.hotspots}</p>
+        <div class="metric-row"><div class="m-lbl"><span>Modules</span><span>${r.m} / ${r.u.modules} (${r.mPct}%)</span></div><div class="mini-bar"><span style="width:${r.mPct}%;background:#38bdf8"></span></div></div>
+        <div class="metric-row"><div class="m-lbl"><span>Questions</span><span>${r.q} / ${r.qt} (${r.qPct}%)</span></div><div class="mini-bar"><span style="width:${r.qPct}%;background:#34d399"></span></div></div>
+        <div class="metric-row"><div class="m-lbl"><span>Cram Cards</span><span>${r.c} / ${r.u.totalCram} (${r.cPct}%)</span></div><div class="mini-bar"><span style="width:${r.cPct}%;background:#fbbf24"></span></div></div>
+      </div>
+      <div class="u-foot">
+        <span style="font-size:12px;color:var(--muted);">★ ${r.s} review · <strong style="color:#fff;">${r.allPct}%</strong></span>
+        <button class="btn-primary" style="padding:7px 12px;font-size:12px;" onclick="openView(${r.u.id})">Open Chapter →</button>
+      </div>
+    </article>
+  `).join('');
+
+  renderQTable(st);
+}
+
+function renderQTable(stObj) {
+  const st = stObj || getAllStats();
+  const pills = [
+    ['done', `✓ Completed (${st.doneQ})`],
+    ['starred', `★ Marked for Review (${st.starQ})`],
+    ['weak', `😵 Weak / Shaky (${st.srForgot + st.srShaky})`],
+    ['vh_pending', `🔥 Very High Pending`],
+    ['all', `All Questions (${st.totQ})`]
+  ];
+  document.getElementById('qTabPills').innerHTML = pills.map(([k,v]) =>
+    `<button class="tab-pill ${qTab===k?'active':''}" onclick="qTab='${k}';renderQTable()">${v}</button>`
+  ).join('');
+
+  const qSearch = (document.getElementById('dashQSearch').value || '').toLowerCase();
+  const uFilter = document.getElementById('dashQUnit').value;
+  let items = [];
+  st.rows.forEach(r => {
+    if (uFilter !== 'all' && String(r.u.id) !== uFilter) return;
+    r.u.questions.forEach(([id, marks, prio, text]) => {
+      const done = r.d.completedQs.includes(id);
+      const star = r.d.starredQs.includes(id);
+      const sr = r.d.srRatings[id] || '';
+      if (qTab === 'done' && !done) return;
+      if (qTab === 'starred' && !star) return;
+      if (qTab === 'weak' && sr !== 'forgot' && sr !== 'shaky') return;
+      if (qTab === 'vh_pending' && (done || prio !== 'Very High')) return;
+      if (qSearch && !(text + ' ' + r.u.title + ' ' + marks).toLowerCase().includes(qSearch)) return;
+      items.push({ uid: r.u.id, id, marks, prio, text, done, star, sr });
+    });
+  });
+
+  const host = document.getElementById('qTableHost');
+  if (!items.length) {
+    const emptyMsg = qTab === 'done'
+      ? 'No questions marked completed yet! Open any chapter from the sidebar and click "Mark Completed" — they will appear right here live!'
+      : qTab === 'starred'
+      ? 'No questions marked ★ for Review yet.'
+      : qTab === 'weak'
+      ? 'No Forgot / Shaky spaced repetition cards yet.'
+      : 'No questions match your current filter.';
+    host.innerHTML = `<div class="empty-box">${emptyMsg}</div>`;
+    return;
+  }
+
+  host.innerHTML = `<table class="q-table">
+    <thead><tr><th>Unit</th><th>Question</th><th>Marks</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      ${items.slice(0, 60).map(it => `
+        <tr>
+          <td><strong>U${it.uid}</strong></td>
+          <td>${it.text}</td>
+          <td>${it.marks}</td>
+          <td><span class="prio-badge ${it.prio==='Very High'?'vh':it.prio==='High'?'h':'m'}">${it.prio}</span></td>
+          <td>
+            ${it.done ? '<span class="status-chip done">✓ Done</span>' : '<span class="status-chip pend">○ Pending</span>'}
+            ${it.star ? '<span class="status-chip star">★ Review</span>' : ''}
+            ${it.sr ? `<span class="status-chip ${it.sr}">${it.sr}</span>` : ''}
+          </td>
+          <td><button class="btn-sm" onclick="openView(${it.uid})">Study →</button></td>
+        </tr>`).join('')}
+    </tbody>
+  </table>${items.length > 60 ? `<div style="font-size:12px;color:var(--muted);margin-top:8px;">Showing first 60 of ${items.length} matching questions. Narrow down by unit or search.</div>` : ''}`;
+}
+
+function exportAll() {
+  const bundle = { app:'ISLC_Master_Backup', exportedAt:new Date().toISOString(), units:{} };
+  UNITS.forEach(u => {
+    try { const raw = localStorage.getItem(u.key); if (raw) bundle.units[u.key] = JSON.parse(raw); } catch(e){}
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type:'application/json' }));
+  a.download = 'islc_all_5_units_backup.json';
+  a.click();
+}
+
+function importAll(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const map = parsed.units || parsed;
+      let count = 0;
+      UNITS.forEach(u => {
+        if (map[u.key]) { localStorage.setItem(u.key, JSON.stringify(map[u.key])); count++; }
+      });
+      renderAll();
+      if (activeView !== 'dashboard') document.getElementById('unitFrame').src = UNITS[activeView - 1].file;
+      alert(`Restored progress for ${count} unit(s)!`);
+    } catch (err) { alert('Invalid backup JSON file.'); }
+  };
+  r.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL saved progress across all 5 ISLC units? (Export a backup first if needed.)')) return;
+  UNITS.forEach(u => { try { localStorage.removeItem(u.key); } catch(e){} });
+  renderAll();
+  if (activeView !== 'dashboard') document.getElementById('unitFrame').src = UNITS[activeView - 1].file;
+}
+
+function getSnapshot() {
+  return UNITS.map(u => localStorage.getItem(u.key) || '').join('||');
+}
+
+function refreshLiveData() {
+  lastSnap = getSnapshot();
+  renderAll();
+  const pill = document.getElementById('liveSyncPill');
+  if (pill) { pill.textContent = '✓ Refreshed Just Now'; setTimeout(() => { if(pill) pill.textContent = '● Live Synced'; }, 1500); }
+}
+
+function renderAll() {
+  const st = getAllStats();
+  renderSidebar(st);
+  if (activeView === 'dashboard') renderDashboard(st);
+}
+
+// Live sync whenever localStorage changes (works across iframe + sibling tabs!)
+window.addEventListener('storage', () => refreshLiveData());
+setInterval(() => {
+  const snap = getSnapshot();
+  if (snap !== lastSnap) { lastSnap = snap; renderAll(); }
+}, 1400);
+
+lastSnap = getSnapshot();
+renderAll();
+</script>
+</body>
+</html>

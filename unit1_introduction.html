@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Unit 1: Introduction &amp; Cryptography — Animated Visual Course</title>
+<style>
+  :root { --bg:#080f1f; --panel:#101a32; --panel-2:#162442; --panel-3:#1d2f56; --border:#273863; --text:#eef3ff; --muted:#98a9cf; --accent:#38bdf8; --accent-2:#34d399; --purple:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#162952,var(--bg) 56%); color:var(--text); line-height:1.62; min-height:100vh; padding-bottom:64px; }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.4); } 50% { box-shadow:0 0 22px 5px rgba(56,189,248,0.25); } }
+  @keyframes flowRight { 0% { stroke-dashoffset:48; } 100% { stroke-dashoffset:0; } }
+  @keyframes slidePacket { 0% { left:6%; opacity:0; } 12% { opacity:1; } 88% { opacity:1; } 100% { left:86%; opacity:0; } }
+  @keyframes slideFlood { 0% { left:4%; opacity:0; } 15% { opacity:1; } 85% { opacity:1; } 100% { left:74%; opacity:0; } }
+  @keyframes popIn { 0% { transform:scale(.94); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  @keyframes alarmFlash { 0%,100% { border-color:#ef4444; box-shadow:0 0 0 0 rgba(239,68,68,.55); } 50% { border-color:#fca5a5; box-shadow:0 0 20px 4px rgba(239,68,68,.35); } }
+  @keyframes scanPulse { 0%,100% { opacity:.35; } 50% { opacity:1; } }
+  .flow-line { stroke-dasharray:10 6; animation:flowRight 1.1s linear infinite; }
+  .flow-line.fast { animation:flowRight .45s linear infinite; }
+  .packet-track { position:relative; height:58px; background:#091124; border:1px solid #263968; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:space-between; padding:0 18px; margin:12px 0; }
+  .packet-dot { position:absolute; top:50%; transform:translateY(-50%); padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800; background:linear-gradient(90deg,#38bdf8,#34d399); color:#061221; animation:slidePacket 2.6s linear infinite; white-space:nowrap; z-index:2; }
+  .packet-dot.tampered { background:linear-gradient(90deg,#fb7185,#f59e0b); color:#fff; }
+  .packet-dot.flood { background:#ef4444; color:#fff; animation:slideFlood 1.1s linear infinite; font-size:10px; padding:3px 7px; }
+  .alarm-box { animation:alarmFlash 1.2s ease-in-out infinite; }
+  .anim-card { animation:popIn .28s ease; }
+  .cia-meters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  .cia-meter { background:#0c1630; border:1px solid #243866; border-radius:10px; padding:10px 12px; }
+  .cia-meter .m-top { display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:5px; }
+  .cia-meter .m-bar { height:9px; border-radius:999px; background:#060c1b; overflow:hidden; }
+  .cia-meter .m-bar span { display:block; height:100%; transition:width .45s cubic-bezier(.2,.8,.2,1), background .35s; }
+  .avalanche-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(26px,1fr)); gap:4px; margin-top:10px; }
+  .av-cell { height:26px; border-radius:5px; font-family:monospace; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; transition:all .25s; }
+  .av-cell.same { background:#0b2f26; border:1px solid #10b981; color:#6ee7b7; }
+  .av-cell.diff { background:#450a18; border:1px solid #fb7185; color:#fda4af; transform:scale(1.06); }
+  .step-trace { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .trace-chip { background:#102042; border:1px solid #2d4d88; border-radius:8px; padding:5px 8px; font-family:monospace; font-size:11.5px; color:#bae6fd; transition:all .2s; }
+  .trace-chip.hi { background:rgba(56,189,248,.24); border-color:#38bdf8; color:#fff; transform:translateY(-2px); }
+  .des-stage-pill { cursor:pointer; padding:7px 10px; border-radius:8px; font-size:11.5px; font-weight:700; border:1px solid #243561; background:#0c1630; color:#98a9cf; transition:all .2s; }
+  .des-stage-pill.active { background:rgba(56,189,248,.22); border-color:#38bdf8; color:#fff; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(8,15,31,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .topbar-inner { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .back-btn { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel); border:1px solid var(--border); }
+  .brand h1 { font-size:17px; font-weight:700; } .brand span { font-size:12px; color:var(--muted); display:block; }
+  .top-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:#cbd5e1; }
+  .btn-sm { cursor:pointer; font-size:12px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); transition:all .15s; }
+  .btn-sm:hover { border-color:var(--accent); }
+  .btn-primary { cursor:pointer; font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; transition:transform .15s; }
+  .btn-primary:hover { transform:translateY(-1px); filter:brightness(1.1); }
+  .btn-success { background:linear-gradient(135deg,#10b981,#059669); }
+  .btn-warn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#111827; }
+  .btn-danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+  .container { max-width:1180px; margin:22px auto 0; padding:0 18px; }
+  .folder-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:22px; }
+  .folder-tab { cursor:pointer; text-align:left; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--border); color:var(--text); transition:all .18s; }
+  .folder-tab.active { background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(167,139,250,0.16)); border-color:var(--accent); }
+  .ft-kicker { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); }
+  .ft-title { font-size:15px; font-weight:700; margin-top:2px; } .ft-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .folder-pane { display:none; } .folder-pane.active { display:block; }
+
+  .course-layout { display:grid; grid-template-columns:270px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .course-layout { grid-template-columns:1fr; } }
+  .mod-nav { position:sticky; top:76px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .mod-nav h3 { font-size:13px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .mod-btn { width:100%; text-align:left; cursor:pointer; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; margin-bottom:6px; border-radius:11px; background:transparent; border:1px solid transparent; color:var(--text); font-size:13px; }
+  .mod-btn:hover { background:var(--panel-2); }
+  .mod-btn.active { background:rgba(56,189,248,0.16); border-color:var(--accent); font-weight:600; }
+  .mod-btn .dot { width:20px; height:20px; border-radius:999px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); }
+  .mod-btn.done .dot { background:var(--accent-2); color:#052e16; border-color:var(--accent-2); }
+
+  .mod-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+  .mod-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .mod-header h2 { font-size:clamp(20px,2.4vw,26px); line-height:1.25; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.15); color:#bae6fd; border:1px solid rgba(56,189,248,0.35); }
+  .tag.pyq { background:rgba(251,191,36,0.15); color:#fde68a; border-color:rgba(251,191,36,0.4); }
+  .tag.vh { background:rgba(251,113,133,0.16); color:#fecdd3; border-color:rgba(251,113,133,0.4); }
+  .tag.high { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.4); }
+  .comic-box { margin:18px 0 22px; background:#091020; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .comic-box img { width:100%; display:block; cursor:zoom-in; }
+  .comic-cap { padding:10px 14px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(22,36,66,0.75); border-top:1px solid var(--border); }
+
+  .box { border-radius:13px; padding:16px 18px; margin:16px 0; border:1px solid var(--border); background:var(--panel-2); }
+  .box h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+  .box.fp { border-left:4px solid var(--accent); } .box.fp h4 { color:#7dd3fc; }
+  .box.def { border-left:4px solid var(--accent-2); background:rgba(16,185,129,0.09); } .box.def h4 { color:#6ee7b7; }
+  .box.takeaway { border-left:4px solid var(--amber); background:rgba(245,158,11,0.09); } .box.takeaway h4 { color:#fde68a; }
+  .box.analogy { border-left:4px solid var(--purple); background:rgba(139,92,246,0.09); } .box.analogy h4 { color:#ddd6fe; }
+  .def-quote { font-size:15.2px; font-weight:600; color:#fff; background:rgba(8,15,31,0.6); padding:12px 14px; border-radius:10px; border:1px dashed rgba(52,211,153,0.45); margin:8px 0; }
+  ul.clean { padding-left:20px; margin:8px 0; } ul.clean li { margin-bottom:5px; }
+  .table-wrap { overflow-x:auto; }
+  table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
+  table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
+
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .lab-head h4 { font-size:15px; color:#7dd3fc; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .lab-chip { cursor:pointer; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; background:var(--panel-2); color:var(--text); border:1px solid var(--border); transition:all .15s; }
+  .lab-chip.active { background:var(--accent); color:#061221; border-color:var(--accent); }
+  .lab-stage { background:#070d1b; border:1px solid #1f2f56; border-radius:12px; padding:16px; }
+  .lab-status { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--panel-2); font-size:13.5px; }
+  .lab-input { background:#0c152b; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-family:monospace; font-size:14px; }
+  .rail-grid { display:grid; gap:6px; margin-top:10px; font-family:monospace; }
+  .rail-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .rail-cell { width:32px; height:32px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; background:#142244; border:1px solid #2b4479; color:#fff; transition:all .2s; }
+  .rail-cell.empty { opacity:0.14; } .rail-cell.r0 { border-color:#38bdf8; color:#7dd3fc; } .rail-cell.r1 { border-color:#34d399; color:#6ee7b7; }
+  .hash-out { font-family:monospace; word-break:break-all; background:#0d1730; border:1px solid #2c467e; padding:10px 12px; border-radius:9px; font-size:13px; color:#6ee7b7; margin-top:8px; }
+  .hash-bit-diff { color:#fb7185; font-weight:800; text-decoration:underline; }
+
+  .blueprint-toggle { width:100%; text-align:left; cursor:pointer; padding:15px 18px; border-radius:14px; background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(56,189,248,0.12)); border:1px solid rgba(251,191,36,0.4); color:var(--text); font-weight:700; font-size:15px; display:flex; justify-content:space-between; margin-bottom:14px; }
+  .blueprint-body { display:none; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; } .blueprint-body.open { display:block; }
+  .filter-bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-bar input, .filter-bar select { background:#091022; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:13px; } .filter-bar input { flex:1; min-width:200px; }
+  .q-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .q-card.completed { border-left:4px solid var(--accent-2); } .q-card.starred { box-shadow:inset 0 0 0 1px rgba(251,191,36,0.45); }
+  .q-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  .q-title { font-size:15.5px; font-weight:700; cursor:pointer; flex:1; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .q-ans { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:14px; } .q-ans.open { display:block; }
+  .cram-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .cram-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .cram-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cram-card.mastered { border-color:var(--accent-2); background:rgba(16,185,129,0.07); }
+  .cram-q { font-weight:700; font-size:14px; color:#bae6fd; }
+  .cram-a { font-size:13.5px; color:var(--text); background:#091124; padding:10px 12px; border-radius:9px; border:1px solid #1e315d; cursor:pointer; transition:filter .2s; }
+  .blur-on .cram-a:not(.revealed) { filter:blur(6px); user-select:none; }
+  .cram-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .arena-switch { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .sr-box, .mcq-box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .scratchpad { width:100%; min-height:84px; margin:12px 0; padding:11px 13px; border-radius:10px; background:#091022; color:var(--text); border:1px solid var(--border); font-family:inherit; }
+  .mcq-item { background:#0b1327; border:1px solid var(--border); border-radius:13px; padding:16px; margin-bottom:12px; }
+  .mcq-opt { display:block; width:100%; text-align:left; cursor:pointer; margin-top:7px; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); font-size:13.5px; }
+  .mcq-opt.selected { border-color:var(--accent); background:rgba(56,189,248,0.2); }
+  .mcq-opt.correct { border-color:var(--accent-2); background:rgba(16,185,129,0.22); }
+  .mcq-opt.wrong { border-color:var(--rose); background:rgba(244,63,94,0.22); }
+  .mcq-exp { margin-top:9px; font-size:13px; color:#cbd5e1; padding:9px 11px; border-radius:8px; background:rgba(56,189,248,0.1); }
+  .lightbox { display:none; position:fixed; inset:0; z-index:100; background:rgba(4,8,18,0.94); align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lightbox.open { display:flex; } .lightbox img { max-width:96vw; max-height:92vh; border-radius:12px; }
+  .mod-footer-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><a class="back-btn" href="index.html">← Hub</a><div><h1>Unit 1: Introduction &amp; Cryptography</h1><span>ISLC (CIT0500404) · 15 Lectures · Source of Truth: notes.pdf pp. 24–44</span></div></div>
+  <div class="top-actions"><span class="pill" id="topStats">0/7 Modules · 0/19 Qs · 0/28 Cram</span><button class="btn-sm" onclick="exportProgress()">⬇ Export</button><button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" /></div>
+</div></header>
+
+<div class="container">
+  <nav class="folder-tabs">
+    <button class="folder-tab active" onclick="switchFolder('course',this)"><div class="ft-kicker">Folder 1</div><div class="ft-title">Interactive Course</div><div class="ft-sub">7 Modules · Animated Labs · Nano Banana</div></button>
+    <button class="folder-tab" onclick="switchFolder('qbank',this)"><div class="ft-kicker">Folder 2</div><div class="ft-title">Exam Question Bank</div><div class="ft-sub">Blueprint · 19 PYQ &amp; Notes Qs</div></button>
+    <button class="folder-tab" onclick="switchFolder('cram',this)"><div class="ft-kicker">Folder 3</div><div class="ft-title">1-Mark Rapid-Fire Facts</div><div class="ft-sub">28 Section-A Cram Cards · Blur Mode</div></button>
+    <button class="folder-tab" onclick="switchFolder('arena',this)"><div class="ft-kicker">Folder 4</div><div class="ft-title">Test &amp; Spaced Repetition</div><div class="ft-sub">Active Recall Deck + 30-Q Mock Exam</div></button>
+  </nav>
+  <section id="folder-course" class="folder-pane active"><div class="course-layout"><aside class="mod-nav"><h3>Unit 1 Modules (7)</h3><div id="modNavList"></div></aside><main id="modContent"></main></div></section>
+  <section id="folder-qbank" class="folder-pane">
+    <button class="blueprint-toggle" onclick="document.getElementById('blueprintBody').classList.toggle('open')"><span>📐 Gauhati University ISLC Exam Blueprint (1M, 2M, 5M &amp; 10M)</span><span>Expand ▾</span></button>
+    <div id="blueprintBody" class="blueprint-body"><div class="table-wrap"><table class="styled"><thead><tr><th>Marks</th><th>Target</th><th>Winning Structure</th></tr></thead><tbody>
+      <tr><td><strong>1M</strong></td><td>1 line</td><td>Exact keyword/term (e.g., Message Digest, 56-bit key, 16 rounds, Rail Fence).</td></tr>
+      <tr><td><strong>2M</strong></td><td>3–4 lines</td><td>4-row mini comparison table (e.g., Threat vs Vuln, Confusion vs Diffusion, DigSig vs DigCert).</td></tr>
+      <tr><td><strong>5M</strong></td><td>½–¾ page</td><td>Definition → Labeled flow diagram (DES / Hash / DigSig) → Key facts &amp; pros/cons.</td></tr>
+      <tr><td><strong>10M</strong></td><td>1.5–2 pages</td><td>Full step-by-step working diagram + properties + examples + applications.</td></tr>
+    </tbody></table></div></div>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search CIA, DES, hash, rail fence, confusion, digital signature, 2026..." oninput="renderQBank()" />
+      <select id="qPrioFilter" onchange="renderQBank()"><option value="all">All Priorities</option><option value="Very High">Very High</option><option value="High">High</option><option value="Medium">Medium</option></select>
+      <select id="qTopicFilter" onchange="renderQBank()"><option value="all">All Topics</option><option value="CIA & Basics">CIA &amp; Security Basics</option><option value="Attacks & Crime">Attacks &amp; Crimes</option><option value="Cryptography">Crypto &amp; Ciphers</option><option value="DES">DES Algorithm</option><option value="Hash">Hash Functions</option><option value="DigSig & Cert">Digital Sig &amp; Cert</option></select>
+      <select id="qStatusFilter" onchange="renderQBank()"><option value="all">All Status</option><option value="starred">★ Review</option><option value="completed">✓ Completed</option><option value="pending">○ Pending</option></select>
+      <span class="pill" id="qCounters">0 / 0</span>
+    </div>
+    <div id="qBankList"></div>
+  </section>
+  <section id="folder-cram" class="folder-pane">
+    <div class="cram-controls"><div style="display:flex;flex-wrap:wrap;gap:6px;" id="cramCatFilters"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span class="pill" id="cramStats">Mastered: 0 / 28</span><button class="btn-sm" id="blurToggleBtn" onclick="toggleBlurMode()">👁 Blur Mode: OFF</button></div></div>
+    <div class="cram-grid" id="cramGrid"></div>
+  </section>
+  <section id="folder-arena" class="folder-pane">
+    <div class="arena-switch"><button class="btn-primary" id="btnModeSR" onclick="switchArenaMode('sr')">🧠 Mode A: Spaced Repetition</button><button class="btn-sm" id="btnModeMCQ" onclick="switchArenaMode('mcq')">📝 Mode B: 30-Q Mock MCQ Exam</button></div>
+    <div id="arenaSR" class="sr-box"></div><div id="arenaMCQ" class="mcq-box" style="display:none;"></div>
+  </section>
+</div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt="Zoomed comic" /></div>
+
+<script>
+const STORAGE_KEY = 'islc_unit1';
+const defaultState = { totalModules:7, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
+let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
+// Animated Lab states (deep interactive version)
+let labAtkMode='normal', labAtkEncrypt=false;
+let labCaesarTxt='HELLO', labCaesarShift=3, labCipherTab='caesar', labCaesarIdx=0;
+let labRailTxt='HELLOWORLD', labRailCount=2, labRailReadRow=-1;
+let labDesRound=1, labDesSubStep=0, labDesTimer=null;
+let labHashA='HELLO', labHashB='HELLP';
+let labSigStep=0, labSigTampered=false, labSigFakeCA=false, labSigTimer=null;
+
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
+function updateTopStats(){ document.getElementById('topStats').textContent=`${state.completedModules.length}/${MODULES.length} Modules · ${state.completedQs.length}/${QUESTIONS.length} Qs · ${state.masteredCram.length}/${CRAM_CARDS.length} Cram`; }
+function exportProgress(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='islc_unit1_progress.json'; a.click(); }
+function importProgress(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{ state={...defaultState,...JSON.parse(e.target.result)}; saveState(); renderAll(); alert('Backup restored!'); }catch{ alert('Invalid JSON'); } }; r.readAsText(f); }
+function openLightbox(s){ document.getElementById('lightboxImg').src=s; document.getElementById('lightbox').classList.add('open'); }
+function switchFolder(n,b){ document.querySelectorAll('.folder-pane').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.folder-tab').forEach(x=>x.classList.remove('active')); document.getElementById('folder-'+n).classList.add('active'); b.classList.add('active'); if(n==='arena'){renderSR();renderMCQ();} }
+
+const MODULES = [
+  { id:'m1', short:'1. CIA Triad & InfoSec', title:'Information Security, CIA Triad & InfoSec vs CyberSec', priority:'Very High', pyqs:['2024 (InfoSec vs CyberSec)','2024 (Threat vs Vuln)'], comic:'assets/unit1_cia_attacks.jpg', comicCap:'Nano Banana Visual: The CIA Triad (Confidentiality, Integrity, Availability) & Active vs Passive Attacks. Click to zoom.',
+    fp:`Every single rule in cybersecurity boils down to protecting three things: keeping secrets <strong>secret</strong> (Confidentiality), keeping facts <strong>unaltered</strong> (Integrity), and keeping systems <strong>reachable</strong> when you need them (Availability). Add one more clear distinction: <strong>Threat</strong> = a possible danger (a burglar), <strong>Vulnerability</strong> = a weakness (an unlocked window), <strong>Attack</strong> = the actual break-in attempt!`,
+    analogy:`<strong>Real-World Analogy — Bank Locker:</strong> Confidentiality = only you have the key. Integrity = nobody swaps real notes for fake paper. Availability = the bank is actually open when you come to withdraw cash!`,
+    examDef:`<strong>Information Security</strong> is the process of protecting information from unauthorized access, modification, disclosure, destruction, and misuse to maintain <strong>Confidentiality, Integrity, and Availability (CIA)</strong>.<br>• <strong>Threat:</strong> Possible danger | <strong>Vulnerability:</strong> System weakness | <strong>Attack:</strong> Attempt to exploit.`,
+    formula:`Memory Trick: <strong>CIA = Confidentiality + Integrity + Availability</strong> &nbsp;|&nbsp; <strong>Threat = Danger · Vulnerability = Weakness · Attack = Exploit Attempt</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>Information Security</th><th>Cyber Security</th></tr></thead><tbody>
+      <tr><td>Protects ALL types of information (digital + paper/physical)</td><td>Focuses mainly on digital systems, networks &amp; apps</td></tr>
+      <tr><td>Example: Locking a paper file cabinet</td><td>Example: Protecting an online banking system</td></tr>
+    </tbody></table></div>`,
+    takeaway:`Asked in <strong>2024</strong>! Always contrast <strong>InfoSec vs CyberSec</strong> and <strong>Threat vs Vulnerability</strong> with 1 crisp example each.`,
+    labType:'cia_flow' },
+  { id:'m2', short:'2. Attacks, Services & Mechanisms', title:'Passive vs Active Attacks, Cyber Crimes, Security Services & Mechanisms', priority:'High', pyqs:['2024','2026 (1M Cyber Crime)'], comic:'assets/unit1_cia_attacks.jpg', comicCap:'Visualizing silent eavesdropping (Passive) vs data tampering/DoS (Active).',
+    fp:`Imagine someone spying on your WhatsApp chat. If they <strong>just read secretly</strong> without changing anything, that's a <strong>Passive Attack</strong> (hard to detect!). If they <strong>alter messages, pretend to be you, or crash the server</strong>, that's an <strong>Active Attack</strong> (easier to detect!). To defend, <strong>Security Services</strong> define <em>WHAT</em> protection you need, and <strong>Security Mechanisms</strong> define <em>HOW</em> you achieve it!`,
+    analogy:`<strong>Real-World Analogy:</strong> A spy reading your diary silently = Passive Attack. A prankster rewriting your exam marks or locking the door = Active Attack!`,
+    examDef:`• <strong>Passive Attack:</strong> Monitors information without changing it (Release of message contents, Traffic analysis).<br>• <strong>Active Attack:</strong> Modifies, deletes, or disrupts data/services (Masquerade, Replay, Modification, DoS).<br>• <strong>Security Services (WHAT)</strong> vs <strong>Security Mechanisms (HOW)</strong>.`,
+    formula:`6 Services: <strong>Authentication · Access Control · Confidentiality · Integrity · Non-repudiation · Availability</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>7 Cyber Crimes:</strong> Hacking, Phishing, Identity Theft, Cyber Stalking, Online Fraud, Malware Attack, Data Theft.<br><strong>7 Security Mechanisms:</strong> Encipherment, Digital Signature, Access Control, Data Integrity, Authentication Exchange, Traffic Padding, Notarization.</p>`,
+    takeaway:`Remember the crisp line: <strong>Passive = Difficult to detect (monitors)</strong> | <strong>Active = Easier to detect (alters/disrupts)</strong>!`,
+    labType:'cia_flow' },
+  { id:'m3', short:'3. Classical Ciphers (Caesar & Rail)', title:'Cryptography Basics, Substitution Cipher & Transposition (Rail Fence)', priority:'Very High', pyqs:['2024 (Substitution)','2026 (1M Rail Fence)'], comic:'assets/unit1_ciphers.jpg', comicCap:'Nano Banana Visual: Substitution (replace letters) vs Transposition / Rail Fence (shuffle positions). Click to zoom.',
+    fp:`<strong>Cryptography</strong> turns readable <em>Plaintext</em> into scrambled <em>Ciphertext</em> using a secret <em>Key</em>. Classical ciphers use just two simple tricks: <strong>Substitution</strong> swaps <em>which</em> letters appear (<code>HELLO → KHOOR</code> with Caesar +3), while <strong>Transposition</strong> keeps the exact same letters and only <strong>shuffles their seats</strong> (Rail Fence zig-zag!).`,
+    analogy:`<strong>Real-World Analogy:</strong> Substitution = Wearing a disguise mask (different face, same seat). Transposition = Playing musical chairs (same people, scrambled seats!).`,
+    examDef:`• <strong>Substitution Cipher:</strong> Replaces each plaintext character with another (e.g., <strong>Caesar, Monoalphabetic, Playfair, Vigenère</strong>).<br>• <strong>Transposition Cipher:</strong> Rearranges positions of characters without changing the characters themselves.<br>• <strong>Rail Fence Cipher:</strong> Writes plaintext diagonally across rows ("rails") and reads row-by-row.`,
+    formula:`Example (2-Rail Fence): <strong>HELLOWORLD</strong> → Row 1: <code>HLOOL</code> | Row 2: <code>ELWRD</code> → Ciphertext: <strong>HLOOLELWRD</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>Block Cipher</th><th>Stream Cipher</th></tr></thead><tbody>
+      <tr><td>Encrypts fixed-size blocks (may need padding)</td><td>Encrypts 1 bit/byte at a time continuously</td></tr>
+      <tr><td>Example: DES, AES</td><td>Example: ChaCha20</td></tr>
+    </tbody></table></div>`,
+    takeaway:`<strong>2024</strong> asked Substitution Cipher; <strong>2026 Q1(d)</strong> directly asked <strong>Rail Fence Cipher</strong>! Practice the live animated encryptors below!`,
+    labType:'ciphers' },
+  { id:'m4', short:'4. Symmetric, Asymmetric & C/D', title:'Symmetric vs Asymmetric Key & Confusion vs Diffusion', priority:'Very High', pyqs:['2024/2026 (Pub vs Priv)','2026 (2M Conf vs Diff)'], comic:'assets/unit1_des_keys.jpg', comicCap:'Nano Banana Visual: One shared secret key (Symmetric) vs Public/Private Key pair (Asymmetric) + DES.',
+    fp:`Two ways to lock digital boxes:<br>• <strong>Symmetric (Private Key):</strong> Same single key locks AND unlocks (super fast, e.g., DES/AES — but sharing the key safely is hard!).<br>• <strong>Asymmetric (Public Key):</strong> Two linked keys — share your <em>Public Key</em> openly so anyone can lock a box, only your secret <em>Private Key</em> unlocks it (e.g., RSA)!<br>And why can't hackers crack modern ciphers? Claude Shannon's two rules: <strong>Confusion</strong> (hides key relationship via S-boxes) and <strong>Diffusion</strong> (spreads plaintext patterns via permutations/P-boxes)!`,
+    analogy:`<strong>Real-World Analogy — Mailbox:</strong> Anyone can drop a letter through the public slot (<em>Public Key</em>), but only YOU have the key to open the box inside (<em>Private Key</em>)!`,
+    examDef:`• <strong>Confusion:</strong> Hides the relationship between encryption key and ciphertext (achieved via substitution / S-boxes).<br>• <strong>Diffusion:</strong> Spreads each plaintext bit's influence across many ciphertext bits (achieved via permutation / P-boxes).`,
+    formula:`Memory Trick: <strong>Confusion = Key hidden (S-box)</strong> &nbsp;|&nbsp; <strong>Diffusion = Plaintext spread (P-box)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Note from notes.pdf:</strong> In the 2026 paper, "Private Key Cryptography" means <strong>Symmetric Cryptography</strong> (DES/AES), and "Public Key Cryptography" means <strong>Asymmetric Cryptography</strong> (RSA).</p>`,
+    takeaway:`Both <strong>Public vs Private Key</strong> and <strong>Confusion vs Diffusion</strong> were DIRECT <strong>2026 2-mark questions!</strong>`,
+    labType:'ciphers' },
+  { id:'m5', short:'5. DES Algorithm (16 Rounds)', title:'Data Encryption Standard (DES) — 16-Round Feistel Network', priority:'Very High', pyqs:['2026 (5M!)'], comic:'assets/unit1_des_keys.jpg', comicCap:'Nano Banana Visual: DES 64-bit block → IP → 16 Feistel Rounds (56-bit key) → FP → 64-bit ciphertext.',
+    fp:`<strong>DES</strong> is the most famous classic block cipher! It chops your message into <strong>64-bit blocks</strong>, scrambles the order (Initial Permutation), splits it into Left (32-bit) &amp; Right (32-bit), and runs the Right half through a blender <strong>16 times (Feistel Rounds)</strong>: Expand 32→48 bits → XOR with 48-bit round key → Shrink 48→32 bits via <strong>S-boxes</strong> → Shuffle via Permutation!`,
+    analogy:`<strong>Real-World Analogy — Folding Puff Pastry 16 Times:</strong> Each fold stretches, mixes in a bit of secret spice (round key), compresses, and flips the dough halves so after 16 rounds it's completely unrecognizable!`,
+    examDef:`<strong>DES (Data Encryption Standard)</strong> is a symmetric-key <strong>block cipher</strong> using a <strong>64-bit block</strong>, an effective <strong>56-bit key</strong>, and <strong>16 Feistel rounds</strong> to encrypt plaintext into ciphertext.`,
+    formula:`Key Exam Numbers: <strong>Block = 64 bits · Key = 56 bits · Rounds = 16 · Structure = Feistel</strong> (Now insecure → replaced by AES!)`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Pros:</strong> Systematic, provides confidentiality, fast in hardware. <strong>Cons:</strong> 56-bit key is too short today, vulnerable to brute-force attacks, replaced by AES.</p>`,
+    takeaway:`<strong>2026 Q3(d) asked a 5M question on DES!</strong> Memorize <strong>64 / 56 / 16</strong> and click <em>Auto-Play Rounds</em> in the animated simulator below!`,
+    labType:'des' },
+  { id:'m6', short:'6. Hash Functions (MD5/SHA)', title:'Hash Functions & Avalanche Effect (MD5, SHA-1, SHA-256)', priority:'Very High', pyqs:['2026 (5M!)'], comic:'assets/unit1_hash_digsig.jpg', comicCap:'Nano Banana Visual: One-way Hash blender, Digital Signature signing, and CA-issued Digital Certificate.',
+    fp:`A <strong>Hash Function</strong> is a one-way digital blender: feed in a 2-word text OR a 10 GB movie, and out comes a <strong>fixed-size fingerprint (Message Digest)</strong>! Change even <em>ONE SINGLE LETTER</em>, and the entire fingerprint completely scrambles (the <strong>Avalanche Effect</strong>)—making tampering impossible to hide!`,
+    analogy:`<strong>Real-World Analogy — Human Fingerprint:</strong> You can easily scan a hand to get a fingerprint, but you can NEVER rebuild a human body backward from the fingerprint (One-Way!).`,
+    examDef:`A <strong>Hash Function</strong> converts input data of any length into a fixed-length value called a <strong>Hash Value or Message Digest</strong>. Characteristics: <strong>Fixed Output, Deterministic, One-Way, Collision Resistant, Avalanche Effect</strong>.`,
+    formula:`3 Hash Algorithms (2026 PYQ): <strong>MD5 (128-bit, insecure) · SHA-1 (160-bit, insecure) · SHA-256 (256-bit, secure!)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Applications:</strong> Data integrity checking, file verification, password storage, digital signatures, tampering detection.</p>`,
+    takeaway:`<strong>2026 Q3(c) (5M):</strong> Define Hash Function + explain <strong>MD5 (128b), SHA-1 (160b), SHA-256 (256b)</strong>!`,
+    labType:'hash' },
+  { id:'m7', short:'7. Digital Signature & Certificate', title:'Digital Signature vs Digital Certificate', priority:'Very High', pyqs:['2026 (2M!)'], comic:'assets/unit1_hash_digsig.jpg', comicCap:'Remember: Digital Signature trusts the MESSAGE; Digital Certificate trusts the IDENTITY!',
+    fp:`How do you sign a PDF over the internet so nobody can forge it? You compute a <strong>Hash</strong> of the document and lock it with your <strong>PRIVATE Key</strong> = your <strong>Digital Signature</strong>! Anyone with your <strong>PUBLIC Key</strong> can verify it came from you and wasn't tampered with. And how do they know that Public Key really belongs to YOU (not a hacker)? Via a <strong>Digital Certificate</strong>—a digital passport stamped by a trusted <strong>Certificate Authority (CA)</strong>!`,
+    analogy:`<strong>Real-World Analogy:</strong> <strong>Digital Signature</strong> = Your handwritten ink signature on a cheque (proves <em>this cheque</em> is from you). <strong>Digital Certificate</strong> = Your government Passport (proves <em>who you are</em>)!`,
+    examDef:`• <strong>Digital Signature:</strong> Cryptographic proof created with the <strong>sender's private key</strong> and verified with the <strong>sender's public key</strong> to ensure authenticity &amp; integrity.<br>• <strong>Digital Certificate:</strong> Electronic ID issued by a trusted <strong>Certificate Authority (CA)</strong> linking an owner's identity to their public key.`,
+    formula:`Memory Trick: <strong>Digital Signature = Trust the Message (Private Key signs)</strong> | <strong>Digital Certificate = Trust the Identity (CA issues)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>6 Contents of Digital Certificate:</strong> Owner name/identity · Public key · CA name · Validity period · Serial number · CA's digital signature.</p>`,
+    takeaway:`<strong>2026 Q2(g) (2M):</strong> Direct comparison between Digital Signature and Digital Certificate! Test the animated Sign → Tamper → Verify lab below!`,
+    labType:'digsig' }
+];
+
+function renderCourse(){
+  document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
+  const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
+  document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
+    <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
+    <div class="comic-box"><img src="${m.comic}" alt="${m.title}" onclick="openLightbox('${m.comic}')" /><div class="comic-cap"><span>${m.comicCap}</span><button class="btn-sm" onclick="openLightbox('${m.comic}')">🔍 Zoom</button></div></div>
+    <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
+    <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
+    <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
+    ${m.detailsHtml||''}
+    <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    <div class="lab-box" id="labHost"></div>
+    <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
+  </div>`;
+  renderLab(m.labType);
+}
+function selectModule(i){ if(i<0||i>=MODULES.length)return; if(labDesTimer){clearInterval(labDesTimer);labDesTimer=null;} if(labSigTimer){clearInterval(labSigTimer);labSigTimer=null;} activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
+
+// Simple deterministic pseudo-hash (visually shows dramatic avalanche effect)
+function miniHash(str){
+  let h1=0xdeadbeef^str.length, h2=0x41c6ce57^str.length;
+  for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return ((h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')+((h1^h2)>>>0).toString(16).padStart(8,'0')+((h1+h2)>>>0).toString(16).padStart(8,'0')).toUpperCase();
+}
+function caesarEnc(txt,s){ return txt.toUpperCase().replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+s+26)%26+65)); }
+
+function renderLab(t){
+  const h=document.getElementById('labHost'); if(!h)return;
+  if(t==='cia_flow'){
+    const enc=labAtkEncrypt;
+    const mode=labAtkMode;
+    const cVal = mode==='eavesdrop' ? (enc?95:18) : mode==='traffic' ? (enc?62:40) : 100;
+    const iVal = mode==='tamper' ? (enc?95:12) : 100;
+    const aVal = mode==='dos' ? 8 : 100;
+    const cColor = cVal>75?'#34d399':cVal>45?'#fbbf24':'#fb7185';
+    const iColor = iVal>75?'#34d399':'#fb7185';
+    const aColor = aVal>75?'#34d399':'#ef4444';
+    const atkMsg = {
+      normal: '✅ <strong>Normal Secure Flow:</strong> Packet travels cleanly from Alice → Router → Bob. All 3 CIA Triad properties stay at 100%!',
+      eavesdrop: enc ? '🛡️ <strong>Encryption Shield BLOCKED Eavesdropping!</strong> Eve intercepts only unreadable gibberish (<code>X9#kP2!</code>) — Confidentiality stays protected!' : '👀 <strong>Passive Attack — Eavesdropping:</strong> Eve silently copies your readable message! <strong>Confidentiality drops to 18%</strong> — NO modification, very hard to detect!',
+      traffic: '📊 <strong>Passive Attack — Traffic Analysis:</strong> Even without reading contents, Eve watches <em>who talks to whom, how often, and packet sizes</em>! Defense: <strong>Traffic Padding</strong>.',
+      tamper: enc ? '🛡️ <strong>Encryption + Integrity Check Active!</strong> Any modification breaks the ciphertext / digest immediately!' : '💥 <strong>Active Attack — Modification:</strong> Mallory intercepts and changes <code>Pay ₹500</code> → <code>Pay ₹99999</code>! <strong>Integrity collapses to 12%</strong>!',
+      dos: '🔥 <strong>Active Attack — Denial of Service (DoS):</strong> Flood of fake requests overwhelms Bob’s server! <strong>Availability crashes to 8%</strong> — real users are locked out!'
+    };
+    const isDoS = mode==='dos', isTam = mode==='tamper'&&!enc, isEve = mode==='eavesdrop'||mode==='traffic';
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Deep Animated Lab 1: CIA Triad &amp; Live Network Attack Theater</h4><span class="tag">${enc?'🔒 Encryption ON':'🔓 Plaintext'}</span></div>
+    <div class="lab-controls">
+      <button class="lab-chip ${mode==='normal'?'active':''}" onclick="labAtkMode='normal';renderLab('cia_flow')">🟢 Normal</button>
+      <button class="lab-chip ${mode==='eavesdrop'?'active':''}" onclick="labAtkMode='eavesdrop';renderLab('cia_flow')">👀 Eavesdrop (Passive)</button>
+      <button class="lab-chip ${mode==='traffic'?'active':''}" onclick="labAtkMode='traffic';renderLab('cia_flow')">📊 Traffic Analysis</button>
+      <button class="lab-chip ${mode==='tamper'?'active':''}" onclick="labAtkMode='tamper';renderLab('cia_flow')">💥 Modify Msg (Active)</button>
+      <button class="lab-chip ${mode==='dos'?'active':''}" onclick="labAtkMode='dos';renderLab('cia_flow')">🔥 DoS Flood (Active)</button>
+      <button class="lab-chip" style="${enc?'background:#10b981;color:#052e16;border-color:#34d399;':''}" onclick="labAtkEncrypt=!labAtkEncrypt;renderLab('cia_flow')">${enc?'🛡️ Disable Encryption':'🔒 Turn ON Encryption'}</button>
+    </div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 700 180" width="100%" style="display:block;max-height:185px;">
+        <line x1="100" y1="88" x2="350" y2="88" stroke="${isTam?'#fb7185':'#38bdf8'}" stroke-width="3" class="flow-line ${isDoS?'fast':''}"/>
+        <line x1="350" y1="88" x2="600" y2="88" stroke="${isDoS?'#ef4444':isTam?'#fb7185':'#34d399'}" stroke-width="3" class="flow-line ${isDoS?'fast':''}"/>
+        ${isEve||isTam?`<line x1="350" y1="92" x2="350" y2="146" stroke="${isTam?'#fb7185':'#fbbf24'}" stroke-width="2.5" stroke-dasharray="5 4" style="animation:scanPulse 1s infinite"/>`:''}
+        <rect x="28" y="56" width="110" height="64" rx="12" fill="#13254a" stroke="#38bdf8" stroke-width="2"/>
+        <text x="83" y="84" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">👩 Alice</text>
+        <text x="83" y="103" text-anchor="middle" fill="#7dd3fc" font-size="10.5">${enc?'AES Encrypted':'Plaintext'}</text>
+        <circle cx="350" cy="88" r="26" fill="${isDoS?'#7f1d1d':'#162a52'}" stroke="${isDoS?'#ef4444':'#60a5fa'}" stroke-width="2"/>
+        <text x="350" y="92" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${isDoS?'CRASH!':'Router'}</text>
+        <rect x="562" y="56" width="110" height="64" rx="12" fill="${isDoS?'#4c0519':'#0b3329'}" stroke="${isDoS?'#ef4444':'#34d399'}" stroke-width="2"/>
+        <text x="617" y="84" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">👨 Bob</text>
+        <text x="617" y="103" text-anchor="middle" fill="${isDoS?'#fda4af':'#6ee7b7'}" font-size="10.5">${isDoS?'Offline (8%)':'Online (100%)'}</text>
+        ${isEve?`<rect x="275" y="138" width="150" height="32" rx="8" fill="#451a03" stroke="#fbbf24"/><text x="350" y="159" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">🕵️ Eve (${mode==='traffic'?'Watching Patterns':'Copying Data'})</text>`:''}
+        ${isTam?`<rect x="260" y="138" width="180" height="32" rx="8" fill="#4c0519" stroke="#fb7185"/><text x="350" y="159" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">🦹 Mallory (Altering Packet!)</text>`:''}
+      </svg>
+      <div class="packet-track">
+        <span style="font-size:11.5px;font-weight:700;color:#7dd3fc;">TX</span>
+        ${isDoS
+          ? `<span class="packet-dot flood" style="animation-delay:0s;">FLOOD #1</span><span class="packet-dot flood" style="animation-delay:.35s;">FLOOD #2</span><span class="packet-dot flood" style="animation-delay:.7s;">FLOOD #3</span>`
+          : `<span class="packet-dot ${isTam?'tampered':''}">${enc?'🔒 X9#kP2!aZ':isTam?'₹500 → ₹99999!':'MSG: Pay ₹500'}</span>`}
+        <span style="font-size:11.5px;font-weight:700;color:#6ee7b7;">RX</span>
+      </div>
+      <div class="cia-meters">
+        <div class="cia-meter"><div class="m-top"><span style="color:${cColor}">Confidentiality</span><span>${cVal}%</span></div><div class="m-bar"><span style="width:${cVal}%;background:${cColor};"></span></div></div>
+        <div class="cia-meter"><div class="m-top"><span style="color:${iColor}">Integrity</span><span>${iVal}%</span></div><div class="m-bar"><span style="width:${iVal}%;background:${iColor};"></span></div></div>
+        <div class="cia-meter"><div class="m-top"><span style="color:${aColor}">Availability</span><span>${aVal}%</span></div><div class="m-bar"><span style="width:${aVal}%;background:${aColor};"></span></div></div>
+      </div>
+      <div class="lab-status ${mode==='dos'||isTam?'alarm-box':''}">${atkMsg[mode]}</div>
+    </div>`;
+  } else if(t==='ciphers'){
+    const isC=labCipherTab==='caesar';
+    const cleanC=(labCaesarTxt||'HELLO').toUpperCase().replace(/[^A-Z]/g,'')||'HELLO';
+    const ct=caesarEnc(cleanC,labCaesarShift);
+    const activeCharIdx=labCaesarIdx%cleanC.length;
+    const pCh=cleanC[activeCharIdx], pPos=pCh.charCodeAt(0)-65, cPos=(pPos+labCaesarShift)%26, cCh=String.fromCharCode(cPos+65);
+    // Rail fence (supports 2 or 3 rails!)
+    const cleanR=(labRailTxt||'HELLOWORLD').toUpperCase().replace(/[^A-Z]/g,'')||'HELLOWORLD';
+    const R=labRailCount;
+    const rows=Array.from({length:R},()=>Array(cleanR.length).fill(''));
+    const coords=[];
+    let r=0, dir=1;
+    for(let i=0;i<cleanR.length;i++){
+      rows[r][i]=cleanR[i]; coords.push({r,c:i,ch:cleanR[i]});
+      if(R>1){ if(r===0)dir=1; else if(r===R-1)dir=-1; r+=dir; }
+    }
+    const railOut=rows.map(row=>row.join('')).join('');
+    const zigPts=coords.map(p=>`${26+p.c*42},${26+p.r*44}`).join(' ');
+    const deg=-(labCaesarShift*(360/26));
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Deep Animated Lab 2: Rotating Caesar Wheel &amp; Zig-Zag Rail Fence Studio</h4></div>
+    <div class="lab-controls">
+      <button class="lab-chip ${isC?'active':''}" onclick="labCipherTab='caesar';renderLab('ciphers')">🎡 Rotating Caesar Wheel (Substitution)</button>
+      <button class="lab-chip ${!isC?'active':''}" onclick="labCipherTab='rail';renderLab('ciphers')">🚂 Zig-Zag Rail Fence (Transposition)</button>
+    </div>
+    <div class="lab-stage">${isC?`
+      <div style="display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:center;">
+        <svg viewBox="0 0 220 220" width="100%" style="max-width:220px;margin:auto;display:block;">
+          <circle cx="110" cy="110" r="98" fill="#0d1833" stroke="#38bdf8" stroke-width="2"/>
+          ${Array.from({length:26},(_,i)=>{ const ang=(i/26)*Math.PI*2-Math.PI/2; const x=110+84*Math.cos(ang), y=110+84*Math.sin(ang); const hi=i===pPos; return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="${hi?'#fde68a':'#7dd3fc'}" font-size="${hi?'12':'9'}" font-weight="${hi?'900':'600'}">${String.fromCharCode(65+i)}</text>`; }).join('')}
+          <g style="transform-origin:110px 110px;transform:rotate(${deg.toFixed(1)}deg);transition:transform .45s cubic-bezier(.2,.8,.2,1);">
+            <circle cx="110" cy="110" r="68" fill="#0a2621" stroke="#34d399" stroke-width="2"/>
+            ${Array.from({length:26},(_,i)=>{ const ang=(i/26)*Math.PI*2-Math.PI/2; const x=110+54*Math.cos(ang), y=110+54*Math.sin(ang); const hi=i===cPos; return `<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" fill="${hi?'#fde68a':'#6ee7b7'}" font-size="${hi?'11':'8'}" font-weight="${hi?'900':'600'}">${String.fromCharCode(65+i)}</text>`; }).join('')}
+          </g>
+          <text x="110" y="106" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">+${labCaesarShift}</text>
+          <text x="110" y="122" text-anchor="middle" fill="#94a3b8" font-size="9.5">shift</text>
+        </svg>
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+            <input class="lab-input" value="${labCaesarTxt}" oninput="labCaesarTxt=this.value;labCaesarIdx=0;renderLab('ciphers')" />
+            <label style="font-size:12.5px;">Shift: <strong>${labCaesarShift}</strong> <input type="range" min="1" max="25" value="${labCaesarShift}" oninput="labCaesarShift=+this.value;renderLab('ciphers')" /></label>
+          </div>
+          <div class="step-trace">${cleanC.split('').map((ch,i)=>`<span class="trace-chip ${i===activeCharIdx?'hi':''}" style="cursor:pointer;" onclick="labCaesarIdx=${i};renderLab('ciphers')">${ch}→${ct[i]}</span>`).join('')}</div>
+          <div class="lab-status"><strong>Formula:</strong> <code>(${pCh} [${pPos}] + ${labCaesarShift}) mod 26 = ${cPos} [${cCh}]</code><br>Full Ciphertext: <strong style="color:#6ee7b7;font-family:monospace;font-size:15px;">${ct}</strong></div>
+        </div>
+      </div>`:`
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+        <input class="lab-input" value="${labRailTxt}" oninput="labRailTxt=this.value;renderLab('ciphers')" />
+        <button class="lab-chip ${R===2?'active':''}" onclick="labRailCount=2;labRailReadRow=-1;renderLab('ciphers')">2 Rails</button>
+        <button class="lab-chip ${R===3?'active':''}" onclick="labRailCount=3;labRailReadRow=-1;renderLab('ciphers')">3 Rails</button>
+        <button class="lab-chip" onclick="labRailReadRow=(labRailReadRow+1)%${R+1};renderLab('ciphers')">👁 Read Row ${labRailReadRow>=0&&labRailReadRow<R?labRailReadRow+1:'All'}</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 ${Math.max(460,52+cleanR.length*42)} ${R*44+18}" width="100%" style="min-width:440px;">
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" opacity=".65" points="${zigPts}"/>
+          ${coords.map(p=>{ const dim=labRailReadRow>=0&&labRailReadRow<R&&p.r!==labRailReadRow; const col=p.r===0?'#38bdf8':p.r===1?'#34d399':'#fbbf24'; return `<g opacity="${dim?0.22:1}"><circle cx="${26+p.c*42}" cy="${26+p.r*44}" r="14" fill="#0d1b3a" stroke="${col}" stroke-width="${dim?1.2:2.5}"/><text x="${26+p.c*42}" y="${30+p.r*44}" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${p.ch}</text></g>`; }).join('')}
+        </svg>
+      </div>
+      <div class="lab-status">${rows.map((rw,i)=>`<span style="margin-right:10px;opacity:${labRailReadRow>=0&&labRailReadRow<R&&labRailReadRow!==i?.35:1}">Rail ${i+1}: <strong style="color:${i===0?'#7dd3fc':i===1?'#6ee7b7':'#fde68a'};font-family:monospace;">${rw.join('')}</strong></span>`).join('')}<br>Combined Ciphertext: <strong style="color:#6ee7b7;font-family:monospace;font-size:15px;">${railOut}</strong></div>`}
+    </div>`;
+  } else if(t==='des'){
+    const subNames=['1. Input Lᵢ & Rᵢ','2. Expansion E (32→48b)','3. XOR ⊕ Key Kᵢ (48b)','4. S-Boxes S1–S8 (48→32b)','5. P-Box Shuffle (32b)','6. XOR ⊕ Lᵢ & Swap!'];
+    const s=labDesSubStep;
+    const sampleL = (0xA3F109C2 ^ (labDesRound*0x11111111)).toString(16).toUpperCase().padStart(8,'0');
+    const sampleR = (0x5B2E74D8 ^ (labDesRound*0x0F3A21C5)).toString(16).toUpperCase().padStart(8,'0');
+    const hi=(n)=>s===n?'#38bdf8':'#283d6f';
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Deep Animated Lab 3: DES Feistel Round Internals (Round ${labDesRound} / 16)</h4><span class="tag">${labDesTimer?'▶ Auto-Playing':'⏸ Ready'}</span></div>
+    <div class="lab-controls">
+      <button class="lab-chip active" onclick="toggleDesPlay()">${labDesTimer?'⏸ Pause':'▶ Auto-Play All Rounds'}</button>
+      <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;">Round: <strong>${labDesRound}</strong> <input type="range" min="1" max="16" value="${labDesRound}" oninput="labDesRound=+this.value;renderLab('des')" /></label>
+    </div>
+    <div class="lab-controls">${subNames.map((n,i)=>`<button class="des-stage-pill ${s===i?'active':''}" onclick="labDesSubStep=${i};renderLab('des')">${n}</button>`).join('')}</div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 700 225" width="100%" style="display:block;max-height:230px;">
+        <rect x="35" y="14" width="210" height="40" rx="9" fill="#13264c" stroke="${hi(0)}" stroke-width="2"/><text x="140" y="39" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">L${labDesRound-1} (32b): ${sampleL}</text>
+        <rect x="455" y="14" width="210" height="40" rx="9" fill="#13264c" stroke="${hi(0)}" stroke-width="2"/><text x="560" y="39" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">R${labDesRound-1} (32b): ${sampleR}</text>
+        <line x1="140" y1="54" x2="140" y2="128" stroke="#60a5fa" stroke-width="2.5" class="flow-line"/>
+        <line x1="560" y1="54" x2="560" y2="74" stroke="#34d399" stroke-width="2.5" class="flow-line"/>
+        <rect x="480" y="72" width="160" height="28" rx="7" fill="${s===1?'#1d4ed8':'#142347'}" stroke="${hi(1)}" stroke-width="2"/><text x="560" y="90" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">E-Box: 32 → 48 bits</text>
+        <circle cx="425" cy="112" r="18" fill="${s===2?'#d97706':'#1a2540'}" stroke="${hi(2)}" stroke-width="2"/><text x="425" y="117" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">⊕</text>
+        <rect x="360" y="14" width="84" height="32" rx="7" fill="#451a03" stroke="#fbbf24"/><text x="402" y="34" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="800">Key K${labDesRound} (48b)</text>
+        <line x1="402" y1="46" x2="420" y2="94" stroke="#fbbf24" stroke-width="2" class="flow-line"/>
+        <rect x="278" y="94" width="110" height="36" rx="8" fill="${s===3?'#059669':'#0e2928'}" stroke="${hi(3)}" stroke-width="2"/><text x="333" y="116" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">S1–S8 (48→32b)</text>
+        <rect x="176" y="94" width="86" height="36" rx="8" fill="${s===4?'#7c3aed':'#1e1a42'}" stroke="${hi(4)}" stroke-width="2"/><text x="219" y="116" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">P-Box (32b)</text>
+        <circle cx="140" cy="128" r="17" fill="${s===5?'#dc2626':'#1a2540'}" stroke="${hi(5)}" stroke-width="2"/><text x="140" y="133" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">⊕</text>
+        <line x1="140" y1="145" x2="540" y2="176" stroke="#fb7185" stroke-width="2.5" class="flow-line"/>
+        <line x1="560" y1="54" x2="155" y2="176" stroke="#34d399" stroke-width="2.5" class="flow-line"/>
+        <rect x="35" y="176" width="210" height="36" rx="9" fill="#0b3329" stroke="#34d399"/><text x="140" y="199" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="800">Next L${labDesRound} = R${labDesRound-1}</text>
+        <rect x="455" y="176" width="210" height="36" rx="9" fill="#3b1627" stroke="#fb7185"/><text x="560" y="199" text-anchor="middle" fill="#fda4af" font-size="11.5" font-weight="800">Next R${labDesRound} = L${labDesRound-1} ⊕ F(R,K)</text>
+      </svg>
+      <div class="lab-status"><strong>Round ${labDesRound} (${subNames[s]}):</strong> Notice how <strong>S-boxes create Confusion</strong> (hiding key relationship) while <strong>Expansion + P-Box + Swap create Diffusion</strong> (spreading every bit across the 64-bit block)!</div>
+    </div>`;
+  } else if(t==='hash'){
+    const hA=miniHash(labHashA), hB=miniHash(labHashB);
+    let diff=0; const cells=[];
+    for(let i=0;i<hB.length;i++){ const isD=hA[i]!==hB[i]; if(isD)diff++; cells.push(`<div class="av-cell ${isD?'diff':'same'}" title="Pos ${i+1}: ${hA[i]} vs ${hB[i]}">${hB[i]}</div>`); }
+    const pct=Math.round(diff/hB.length*100);
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Deep Animated Lab 4: Hash Avalanche Bit-Diff Matrix</h4><span class="tag" style="color:${diff?'#fda4af':'#6ee7b7'}">${diff}/${hB.length} hex chars flipped (${pct}%)</span></div>
+    <div class="lab-controls">
+      <button class="lab-chip" onclick="labHashA='HELLO';labHashB='HELLP';renderLab('hash')">HELLO vs HELLP</button>
+      <button class="lab-chip" onclick="labHashA='Pay Rs.500';labHashB='Pay Rs.5000';renderLab('hash')">Pay Rs.500 vs 5000</button>
+      <button class="lab-chip" onclick="labHashA='ISLC';labHashB='ISLC';renderLab('hash')">Identical (0% diff)</button>
+    </div>
+    <div class="lab-stage">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label style="font-size:12px;color:#7dd3fc;">Original Message A:</label><input class="lab-input" style="width:100%;" value="${labHashA}" oninput="labHashA=this.value;renderLab('hash')" /><div class="hash-out">${hA}</div></div>
+        <div><label style="font-size:12px;color:#fde68a;">Modified Message B:</label><input class="lab-input" style="width:100%;" value="${labHashB}" oninput="labHashB=this.value;renderLab('hash')" /><div class="hash-out" style="color:${diff?'#fda4af':'#6ee7b7'}">${hB}</div></div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);">32-Nibble Avalanche Matrix (Green = Match · Red = Flipped):</div>
+      <div class="avalanche-grid">${cells.join('')}</div>
+      <div class="lab-status">${diff===0?'✅ <strong>Hashes Match Exactly!</strong> Zero tampering detected — deterministic property confirmed.':'🚨 <strong>AVALANCHE TRIGGERED!</strong> Changing just 1 tiny character scrambled <strong>'+pct+'%</strong> of the entire digest — making hidden tampering impossible!'}</div>
+    </div>`;
+  } else if(t==='digsig'){
+    const steps=[
+      '1. <strong>Hash Document:</strong> Alice runs SHA-256 on <code>Contract.pdf</code> → produces <code>H(doc)</code>.',
+      '2. <strong>Sign with Private Key:</strong> Alice locks <code>H(doc)</code> with her secret <strong>Private Key</strong> → creates <strong>Digital Signature</strong>!',
+      '3. <strong>Attach CA Certificate:</strong> Trusted <strong>Certificate Authority (CA)</strong> vouches that <code>Public_Key_A</code> truly belongs to Alice!',
+      '4. <strong>Transmit Across Internet:</strong> Send <code>Contract.pdf + Digital Signature + CA Cert</code> to Bob.',
+      labSigFakeCA ? '❌ <strong>FAKE CERTIFICATE ALERT!</strong> CA signature is invalid — Bob refuses to trust Mallory’s forged Public Key!' : labSigTampered ? '❌ <strong>TAMPERING DETECTED!</strong> Fresh hash ≠ Decrypted signature hash → Bob IMMEDIATELY rejects the altered contract!' : '✅ <strong>VERIFIED 100%!</strong> CA cert valid + Fresh hash MATCHES decrypted signature hash! Authenticity, Integrity &amp; Non-repudiation guaranteed!'
+    ];
+    const s=labSigStep;
+    const bad=(s===4&&(labSigTampered||labSigFakeCA));
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Deep Animated Lab 5: Digital Signature + CA Certificate Chain Simulator</h4></div>
+    <div class="lab-controls">
+      <button class="lab-chip active" onclick="toggleSigPlay()">${labSigTimer?'⏸ Pause':'▶ Auto-Play Full Flow'}</button>
+      ${[0,1,2,3,4].map(i=>`<button class="lab-chip ${s===i?'active':''}" onclick="labSigStep=${i};renderLab('digsig')">Step ${i+1}</button>`).join('')}
+      <button class="lab-chip" style="${labSigTampered?'background:#ef4444;color:#fff;':''}" onclick="labSigTampered=!labSigTampered;labSigStep=4;renderLab('digsig')">${labSigTampered?'💥 Doc Tampered: ON':'Tamper Doc'}</button>
+      <button class="lab-chip" style="${labSigFakeCA?'background:#f59e0b;color:#111;':''}" onclick="labSigFakeCA=!labSigFakeCA;labSigStep=4;renderLab('digsig')">${labSigFakeCA?'🎭 Fake CA Cert: ON':'Spoof CA Cert'}</button>
+    </div>
+    <div class="lab-stage">
+      <div class="packet-track">
+        <span style="font-weight:800;color:#7dd3fc;">👩 Alice (PrivKey)</span>
+        <span class="packet-dot ${labSigTampered||labSigFakeCA?'tampered':''}">${labSigFakeCA?'FAKE CERT!':labSigTampered?'TAMPERED PDF!':'PDF + SIG + CA CERT'}</span>
+        <span style="font-weight:800;color:#6ee7b7;">👨 Bob (PubKey)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:8px;">
+        <div style="padding:10px;border-radius:9px;background:#0c1630;border:1px solid #28427a;font-size:12px;"><strong>Bob’s Fresh Hash:</strong><br><code style="color:#6ee7b7;">${labSigTampered?'E9A1...44C2':'7F4B...91D0'}</code></div>
+        <div style="padding:10px;border-radius:9px;background:#0c1630;border:1px solid #28427a;font-size:12px;"><strong>Decrypted Sig Hash:</strong><br><code style="color:#7dd3fc;">7F4B...91D0</code></div>
+        <div style="padding:10px;border-radius:9px;background:${labSigFakeCA?'#451a03':'#0b3329'};border:1px solid ${labSigFakeCA?'#fbbf24':'#34d399'};font-size:12px;"><strong>CA Certificate:</strong><br><strong>${labSigFakeCA?'✗ UNTRUSTED!':'✓ Verified by CA'}</strong></div>
+      </div>
+      <div class="lab-status ${bad?'alarm-box':''}">${steps[s]}</div>
+    </div>`;
+  }
+}
+function toggleDesPlay(){
+  if(labDesTimer){ clearInterval(labDesTimer); labDesTimer=null; renderLab('des'); return; }
+  labDesTimer=setInterval(()=>{
+    labDesSubStep++;
+    if(labDesSubStep>=6){ labDesSubStep=0; labDesRound=(labDesRound%16)+1; }
+    renderLab('des');
+  },1100);
+  renderLab('des');
+}
+function toggleSigPlay(){
+  if(labSigTimer){ clearInterval(labSigTimer); labSigTimer=null; renderLab('digsig'); return; }
+  labSigTimer=setInterval(()=>{ labSigStep=(labSigStep+1)%5; renderLab('digsig'); },1400);
+  renderLab('digsig');
+}
+
+const QUESTIONS = [
+  {id:'q1',marks:'5M',priority:'High',topic:'CIA & Basics',pyqs:['Syllabus'],q:'Explain the three basic components of the CIA Triad.',ans:`<p><strong>Confidentiality</strong> (keep data secret), <strong>Integrity</strong> (keep data accurate &amp; unmodified), <strong>Availability</strong> (keep data accessible when needed).</p>`},
+  {id:'q2',marks:'2–5M',priority:'Very High',topic:'CIA & Basics',pyqs:['2024'],q:'Differentiate between Information Security and Cyber Security.',ans:`<p><strong>InfoSec</strong> protects all forms of information (digital + paper/physical). <strong>CyberSec</strong> focuses mainly on digital systems, networks, and applications.</p>`},
+  {id:'q3',marks:'2M',priority:'Very High',topic:'CIA & Basics',pyqs:['2024'],q:'Differentiate between Threat and Vulnerability.',ans:`<p><strong>Threat</strong> = possible danger (e.g., hacker). <strong>Vulnerability</strong> = system weakness that can be exploited (e.g., weak password). <strong>Attack</strong> = attempt to exploit.</p>`},
+  {id:'q4',marks:'5M',priority:'High',topic:'Attacks & Crime',pyqs:['Syllabus'],q:'Explain Passive and Active Attacks with examples.',ans:`<p><strong>Passive</strong> monitors without changing (Traffic analysis, Release of contents; hard to detect). <strong>Active</strong> modifies/disrupts (Masquerade, Replay, Modification, DoS; easier to detect).</p>`},
+  {id:'q5',marks:'5M',priority:'High',topic:'Attacks & Crime',pyqs:['Syllabus'],q:'Explain Security Services and their types.',ans:`<p>Authentication, Access Control, Data Confidentiality, Data Integrity, Non-repudiation, and Availability.</p>`},
+  {id:'q6',marks:'5M',priority:'Medium',topic:'Attacks & Crime',pyqs:['Syllabus'],q:'Explain Security Mechanisms and differentiate from Security Services.',ans:`<p><strong>Services</strong> define WHAT protection is needed; <strong>Mechanisms</strong> define HOW (Encipherment, Digital Signature, Access Control, Integrity, Auth Exchange, Traffic Padding, Notarization).</p>`},
+  {id:'q7',marks:'5M',priority:'High',topic:'Attacks & Crime',pyqs:['2026 (1M)'],q:'Define Computer Crime and Cyber Crime. Explain types of Cyber Crimes.',ans:`<p>Illegal activity using computers/networks. Types: Hacking, Phishing, Identity Theft, Cyber Stalking, Online Fraud, Malware Attack, Data Theft.</p>`},
+  {id:'q8',marks:'5M',priority:'Very High',topic:'Cryptography',pyqs:['2024','2026'],q:'Differentiate between Symmetric (Private Key) and Asymmetric (Public Key) Cryptography.',ans:`<p><strong>Symmetric/Private Key:</strong> 1 shared secret key, faster, key-distribution hard (DES, AES). <strong>Asymmetric/Public Key:</strong> Public + Private key pair, slower, easy public key sharing (RSA).</p>`},
+  {id:'q9',marks:'5M',priority:'Very High',topic:'Cryptography',pyqs:['2024'],q:'Explain Substitution Cipher with examples (Caesar, Monoalphabetic, Playfair, Vigenère).',ans:`<p>Replaces each character with another. Example: Caesar +3 shifts <code>HELLO → KHOOR</code>.</p>`},
+  {id:'q10',marks:'2M',priority:'Very High',topic:'Cryptography',pyqs:['2026 (1M)'],q:'What is Rail Fence Cipher? Give an example.',ans:`<p>A transposition cipher writing plaintext diagonally across rows ("rails") and reading row-by-row. 2-Rail example: <code>HELLOWORLD → HLOOLELWRD</code>.</p>`},
+  {id:'q11',marks:'2–5M',priority:'High',topic:'Cryptography',pyqs:['Syllabus'],q:'Differentiate between Substitution and Transposition Cipher.',ans:`<p><strong>Substitution</strong> replaces characters (Caesar). <strong>Transposition</strong> rearranges character positions without changing the characters (Rail Fence).</p>`},
+  {id:'q12',marks:'2–5M',priority:'High',topic:'Cryptography',pyqs:['Syllabus'],q:'Differentiate between Block Cipher and Stream Cipher.',ans:`<p><strong>Block Cipher:</strong> Encrypts fixed-size blocks (may need padding; DES, AES). <strong>Stream Cipher:</strong> Encrypts 1 bit/byte continuously (ChaCha20).</p>`},
+  {id:'q13',marks:'2–5M',priority:'Very High',topic:'Cryptography',pyqs:['2026 (2M)'],q:'Differentiate between Confusion and Diffusion.',ans:`<p><strong>Confusion</strong> hides key-ciphertext relationship (S-boxes). <strong>Diffusion</strong> spreads plaintext patterns across ciphertext (P-boxes).</p>`},
+  {id:'q14',marks:'5–10M',priority:'Very High',topic:'DES',pyqs:['2026 (5M!)'],q:'What is DES? Explain the working of DES Algorithm with diagram, pros & cons.',ans:`<p><strong>DES</strong> is a symmetric block cipher: <strong>64-bit block, 56-bit effective key, 16 Feistel rounds</strong>. Steps: IP → Split L/R (32b) → Expand R (32→48b) → XOR with round key → S-box (48→32b) → Permutation → 16 rounds → Final Permutation. Vulnerable to brute-force today; replaced by AES.</p>`},
+  {id:'q15',marks:'5M',priority:'Very High',topic:'Hash',pyqs:['2026 (5M!)'],q:'What is a Hash Function? Explain its characteristics and any three hash algorithms.',ans:`<p>Converts any-size input to a fixed-size <strong>Message Digest</strong>. Traits: Fixed Output, Deterministic, One-Way, Collision Resistant, Avalanche Effect. 3 examples: <strong>MD5 (128b, insecure), SHA-1 (160b, insecure), SHA-256 (256b)</strong>.</p>`},
+  {id:'q16',marks:'5M',priority:'Very High',topic:'DigSig & Cert',pyqs:['2026'],q:'What is a Digital Signature? Explain its working steps.',ans:`<p>Hash message → Sign hash with <strong>sender's private key</strong> → Send msg + signature → Receiver computes fresh hash &amp; verifies with <strong>sender's public key</strong> → Match confirms authenticity &amp; integrity.</p>`},
+  {id:'q17',marks:'2–5M',priority:'Very High',topic:'DigSig & Cert',pyqs:['2026'],q:'What is a Digital Certificate? List its contents.',ans:`<p>Electronic ID issued by a trusted <strong>Certificate Authority (CA)</strong> linking identity to public key. Contents: Owner name, Public key, CA name, Validity period, Serial number, CA's digital signature.</p>`},
+  {id:'q18',marks:'2M',priority:'Very High',topic:'DigSig & Cert',pyqs:['2026 (2M)'],q:'Differentiate between Digital Signature and Digital Certificate.',ans:`<p><strong>Digital Signature:</strong> Trusts the <em>message</em> (created with private key). <strong>Digital Certificate:</strong> Trusts the <em>identity</em> behind a public key (issued by CA).</p>`},
+  {id:'q19',marks:'2M',priority:'Medium',topic:'Cryptography',pyqs:['Syllabus'],q:'Define Plaintext, Ciphertext, Encryption, Decryption, Key, and Cipher.',ans:`<p>Plaintext = readable msg | Ciphertext = scrambled msg | Encryption/Decryption = convert forward/back | Key = secret value | Cipher = algorithm.</p>`}
+];
+
+function renderQBank(){
+  const q=(document.getElementById('qSearch').value||'').toLowerCase(), prio=document.getElementById('qPrioFilter').value, topic=document.getElementById('qTopicFilter').value, status=document.getElementById('qStatusFilter').value;
+  const f=QUESTIONS.filter(x=>{ const mt=(x.q+x.ans+x.pyqs.join(' ')).toLowerCase().includes(q), mp=prio==='all'||x.priority===prio, mto=topic==='all'||x.topic===topic, d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), ms=status==='all'||(status==='completed'&&d)||(status==='pending'&&!d)||(status==='starred'&&s); return mt&&mp&&mto&&ms; });
+  document.getElementById('qCounters').textContent=`Showing ${f.length}/${QUESTIONS.length} · ✓ ${state.completedQs.length} Done · ★ ${state.starredQs.length}`;
+  document.getElementById('qBankList').innerHTML=f.map((x,i)=>{ const d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), pc=x.priority==='Very High'?'vh':x.priority==='High'?'high':'med'; return `<div class="q-card ${d?'completed':''} ${s?'starred':''}"><div class="q-top"><div class="q-title" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">Q${i+1}. ${x.q} <span style="color:var(--muted);font-size:13px;">(${x.marks})</span></div><div class="tag-row" style="margin:0;"><span class="tag ${pc}">${x.priority}</span>${x.pyqs.map(p=>`<span class="tag pyq">${p}</span>`).join('')}</div></div><div class="q-actions"><button class="btn-sm" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">📖 Toggle Answer</button><button class="btn-sm" onclick="toggleQDone('${x.id}')">${d?'✓ Completed':'Mark Completed'}</button><button class="btn-sm" onclick="toggleQStar('${x.id}')">${s?'★ Review':'☆ Mark Review'}</button></div><div class="q-ans" id="ans-${x.id}">${x.ans}</div></div>`; }).join('')||'<div class="box">No matching questions.</div>';
+}
+function toggleQDone(id){ const i=state.completedQs.indexOf(id); if(i>=0)state.completedQs.splice(i,1); else state.completedQs.push(id); saveState(); renderQBank(); }
+function toggleQStar(id){ const i=state.starredQs.indexOf(id); if(i>=0)state.starredQs.splice(i,1); else state.starredQs.push(id); saveState(); renderQBank(); }
+
+const CRAM_CARDS = [
+  {id:'c1',cat:'Full Forms',q:'Full form of CIA Triad?',a:'Confidentiality, Integrity, Availability.'},
+  {id:'c2',cat:'Full Forms',q:'Full form of DES?',a:'Data Encryption Standard.'},
+  {id:'c3',cat:'Full Forms',q:'Full form of CA (in Digital Cert)?',a:'Certificate Authority.'},
+  {id:'c4',cat:'Full Forms',q:'Full form of DoS?',a:'Denial of Service.'},
+  {id:'c5',cat:'DES Facts',q:'DES block size?',a:'64 bits.'},
+  {id:'c6',cat:'DES Facts',q:'DES effective key size?',a:'56 bits (too short today!).'},
+  {id:'c7',cat:'DES Facts',q:'Number of rounds in DES?',a:'16 Feistel rounds.'},
+  {id:'c8',cat:'DES Facts',q:'DES structure type?',a:'Feistel structure (symmetric block cipher).'},
+  {id:'c9',cat:'Hash',q:'Output of a Hash Function is called?',a:'Hash Value or Message Digest.'},
+  {id:'c10',cat:'Hash',q:'MD5 output length?',a:'128 bits (insecure against collisions).'},
+  {id:'c11',cat:'Hash',q:'SHA-1 output length?',a:'160 bits (insecure against collisions).'},
+  {id:'c12',cat:'Hash',q:'SHA-256 output length?',a:'256 bits (SHA-2 family).'},
+  {id:'c13',cat:'Hash',q:'Small input change → huge hash change?',a:'Avalanche Effect.'},
+  {id:'c14',cat:'Ciphers',q:'Caesar Cipher belongs to?',a:'Substitution Cipher (HELLO → KHOOR with shift 3).'},
+  {id:'c15',cat:'Ciphers',q:'Rail Fence Cipher belongs to? (2026)',a:'Transposition Cipher (HELLOWORLD → HLOOLELWRD).'},
+  {id:'c16',cat:'Ciphers',q:'Confusion hides?',a:'Relationship between encryption key & ciphertext (S-boxes).'},
+  {id:'c17',cat:'Ciphers',q:'Diffusion spreads?',a:'Plaintext patterns across ciphertext (P-boxes).'},
+  {id:'c18',cat:'Keys',q:'Symmetric key example?',a:'DES, AES (1 shared secret key).'},
+  {id:'c19',cat:'Keys',q:'Asymmetric key example?',a:'RSA (Public + Private key pair).'},
+  {id:'c20',cat:'Keys',q:'Key used to CREATE a Digital Signature?',a:'Sender’s PRIVATE key.'},
+  {id:'c21',cat:'Keys',q:'Key used to VERIFY a Digital Signature?',a:'Sender’s PUBLIC key.'},
+  {id:'c22',cat:'Keys',q:'Who issues a Digital Certificate?',a:'Trusted Certificate Authority (CA).'},
+  {id:'c23',cat:'Basics',q:'Threat = ? | Vulnerability = ?',a:'Threat = possible danger | Vulnerability = weakness.'},
+  {id:'c24',cat:'Basics',q:'Passive vs Active Attack?',a:'Passive = monitors (hard to detect); Active = alters/disrupts.'},
+  {id:'c25',cat:'Basics',q:'Non-repudiation means?',a:'Prevents a sender from denying an action/message they sent.'},
+  {id:'c26',cat:'Basics',q:'Services vs Mechanisms?',a:'Services = WHAT protection | Mechanisms = HOW it is provided.'},
+  {id:'c27',cat:'Basics',q:'Block vs Stream Cipher?',a:'Block = fixed-size blocks (DES/AES); Stream = 1 bit/byte (ChaCha20).'},
+  {id:'c28',cat:'Basics',q:'Digital Signature vs Certificate memory trick?',a:'Signature = Trust the MESSAGE | Certificate = Trust the IDENTITY.'}
+];
+function renderCram(){
+  const cats=['All','Full Forms','DES Facts','Hash','Ciphers','Keys','Basics'];
+  document.getElementById('cramCatFilters').innerHTML=cats.map(c=>`<button class="lab-chip ${cramCat===c?'active':''}" onclick="cramCat='${c}';renderCram()">${c}</button>`).join('');
+  document.getElementById('cramStats').textContent=`Mastered: ${state.masteredCram.length} / ${CRAM_CARDS.length}`;
+  document.getElementById('blurToggleBtn').textContent=`👁 Blur Mode: ${state.blurMode?'ON':'OFF'}`;
+  const g=document.getElementById('cramGrid'); g.className='cram-grid '+(state.blurMode?'blur-on':'');
+  g.innerHTML=CRAM_CARDS.filter(c=>cramCat==='All'||c.cat===cramCat).map(c=>{ const m=state.masteredCram.includes(c.id); return `<div class="cram-card ${m?'mastered':''}"><div><span class="tag" style="margin-bottom:6px;display:inline-block;">${c.cat}</span><div class="cram-q">${c.q}</div></div><div class="cram-a" onclick="this.classList.toggle('revealed')">${c.a}</div><div class="cram-foot"><span>1-Mark</span><label style="cursor:pointer;"><input type="checkbox" ${m?'checked':''} onchange="toggleCramMaster('${c.id}')" /> Mastered</label></div></div>`; }).join('');
+}
+function toggleBlurMode(){ state.blurMode=!state.blurMode; saveState(); renderCram(); }
+function toggleCramMaster(id){ const i=state.masteredCram.indexOf(id); if(i>=0)state.masteredCram.splice(i,1); else state.masteredCram.push(id); saveState(); renderCram(); }
+function switchArenaMode(m){ document.getElementById('arenaSR').style.display=m==='sr'?'block':'none'; document.getElementById('arenaMCQ').style.display=m==='mcq'?'block':'none'; document.getElementById('btnModeSR').className=m==='sr'?'btn-primary':'btn-sm'; document.getElementById('btnModeMCQ').className=m==='mcq'?'btn-primary':'btn-sm'; }
+function getSRDeck(){ let c=QUESTIONS.map(q=>({id:q.id,title:q.q,ans:q.ans,meta:`${q.marks} · ${q.pyqs.join(', ')}`})); if(srFilter==='starred') c=c.filter(x=>state.starredQs.includes(x.id)); else if(srFilter==='smart'){ const r=id=>state.srRatings[id]==='forgot'?0:!state.srRatings[id]?1:state.srRatings[id]==='shaky'?2:3; c.sort((a,b)=>r(a.id)-r(b.id)); } return c; }
+function renderSR(){ const d=getSRDeck(), h=document.getElementById('arenaSR'); const top=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="lab-chip ${srFilter==='smart'?'active':''}" onclick="srFilter='smart';srCurrentIdx=0;srRevealed=false;renderSR()">⚡ Smart Queue</button><button class="lab-chip ${srFilter==='all'?'active':''}" onclick="srFilter='all';srCurrentIdx=0;srRevealed=false;renderSR()">All (${QUESTIONS.length})</button><button class="lab-chip ${srFilter==='starred'?'active':''}" onclick="srFilter='starred';srCurrentIdx=0;srRevealed=false;renderSR()">★ Review (${state.starredQs.length})</button></div><span class="pill">${d.length?(srCurrentIdx%d.length)+1:0}/${d.length}</span></div>`; if(!d.length){ h.innerHTML=top+'<div class="box">No cards!</div>'; return; } const c=d[srCurrentIdx%d.length]; h.innerHTML=top+`<div class="box fp"><span class="tag pyq">${c.meta}</span><h3 style="margin:8px 0;">${c.title}</h3><textarea class="scratchpad" placeholder="Jot down keywords/tables..."></textarea>${!srRevealed?`<button class="btn-primary" onclick="srRevealed=true;renderSR()">👁 Reveal Answer</button>`:`<div style="margin-top:12px;padding:12px;background:#0a0f1f;border-radius:10px;">${c.ans}</div><div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"><button class="btn-primary btn-danger" onclick="rateSR('${c.id}','forgot')">😵 Forgot</button><button class="btn-primary btn-warn" onclick="rateSR('${c.id}','shaky')">🤔 Shaky</button><button class="btn-primary btn-success" onclick="rateSR('${c.id}','known')">🔥 Mastered</button></div>`}</div>`; }
+function rateSR(id,r){ state.srRatings[id]=r; saveState(); srRevealed=false; srCurrentIdx++; renderSR(); }
+
+const MCQS = [
+  {q:'Which three principles form the CIA Triad?',opts:['Control, Internet, Access','Confidentiality, Integrity, Availability','Cipher, Integrity, Authentication','Confidentiality, Internet, Authorization'],ans:1,exp:'CIA = Confidentiality, Integrity, Availability.'},
+  {q:'A weakness in a computer system that an attacker can exploit is called:',opts:['Threat','Vulnerability','Attack','Cipher'],ans:1,exp:'Vulnerability = weakness; Threat = danger.'},
+  {q:'A possible danger that can harm a computer system is called:',opts:['Vulnerability','Threat','Hash','Digest'],ans:1,exp:'Threat is a possible danger (e.g., hacker).'},
+  {q:'Monitoring data secretly without modifying it is a:',opts:['Active Attack','Passive Attack','DoS Attack','Replay Attack'],ans:1,exp:'Passive attacks monitor silently (hard to detect).'},
+  {q:'Which is an example of an Active Attack?',opts:['Traffic analysis','Eavesdropping','Denial-of-Service (DoS)','Silent reading'],ans:2,exp:'DoS actively disrupts availability.'},
+  {q:'Preventing a person from denying an action they performed is:',opts:['Confidentiality','Non-repudiation','Availability','Traffic padding'],ans:1,exp:'Non-repudiation prevents denial.'},
+  {q:'Original readable message before encryption is called:',opts:['Ciphertext','Plaintext','Digest','Key'],ans:1,exp:'Plaintext → Encryption → Ciphertext.'},
+  {q:'Symmetric (Private Key) cryptography uses:',opts:['Two keys','One shared secret key','Zero keys','Digital certificates only'],ans:1,exp:'Same secret key encrypts and decrypts.'},
+  {q:'Which algorithm is an example of Asymmetric (Public Key) cryptography?',opts:['DES','AES','RSA','Caesar'],ans:2,exp:'RSA uses a Public + Private key pair.'},
+  {q:'Rail Fence Cipher belongs to which category? (2026 PYQ)',opts:['Substitution Cipher','Transposition Cipher','Hash Function','Stream Cipher'],ans:1,exp:'Rail Fence rearranges positions without changing characters.'},
+  {q:'Caesar Cipher with shift 3 turns HELLO into:',opts:['KHOOR','HLOOL','WORLD','EBIIL'],ans:0,exp:'H→K, E→H, L→O, L→O, O→R.'},
+  {q:'Encrypting data one bit or byte at a time continuously is:',opts:['Block Cipher','Stream Cipher','Hash Function','RSA'],ans:1,exp:'Stream ciphers encrypt bit/byte streams (e.g., ChaCha20).'},
+  {q:'Which property hides the relationship between key and ciphertext?',opts:['Diffusion','Confusion','Hashing','Availability'],ans:1,exp:'Confusion hides key relationship (via S-boxes).'},
+  {q:'Which property spreads plaintext patterns across ciphertext?',opts:['Confusion','Diffusion','Availability','Integrity'],ans:1,exp:'Diffusion spreads plaintext bits (via P-boxes).'},
+  {q:'What is the block size of DES?',opts:['32 bits','56 bits','64 bits','128 bits'],ans:2,exp:'DES encrypts 64-bit blocks.'},
+  {q:'What is the effective key size of DES?',opts:['56 bits','64 bits','128 bits','256 bits'],ans:0,exp:'DES uses a 56-bit effective key.'},
+  {q:'How many rounds are used in DES? (2026 PYQ)',opts:['8','12','16','32'],ans:2,exp:'DES performs 16 Feistel rounds.'},
+  {q:'What structure does DES follow?',opts:['Feistel structure','Waterfall','Spiral','Tree'],ans:0,exp:'DES uses a 16-round Feistel network.'},
+  {q:'Why is DES considered insecure today?',opts:['Too many rounds','56-bit key is vulnerable to brute-force attacks','Cannot run on hardware','No S-boxes'],ans:1,exp:'Modern computers can brute-force 56-bit keys easily.'},
+  {q:'What is the output of a Hash Function called?',opts:['Plaintext','Cipher key','Message Digest','Certificate'],ans:2,exp:'Output is a fixed-length hash value / message digest.'},
+  {q:'MD5 produces a hash of length:',opts:['64 bits','128 bits','160 bits','256 bits'],ans:1,exp:'MD5 outputs 128 bits (insecure today).'},
+  {q:'SHA-1 produces a hash of length:',opts:['128 bits','160 bits','256 bits','512 bits'],ans:1,exp:'SHA-1 outputs 160 bits (insecure today).'},
+  {q:'SHA-256 produces a hash of length:',opts:['128 bits','160 bits','256 bits','64 bits'],ans:2,exp:'SHA-256 outputs 256 bits.'},
+  {q:'A tiny change in input causing a huge change in hash output is:',opts:['Collision','Avalanche Effect','Diffusion only','Replay'],ans:1,exp:'Avalanche Effect ensures tampering is immediately visible.'},
+  {q:'Which key is used to CREATE a Digital Signature?',opts:['Receiver public key','Sender private key','Sender public key','Shared key'],ans:1,exp:'Sender signs the hash with their private key.'},
+  {q:'Which key is used to VERIFY a Digital Signature?',opts:['Sender public key','Sender private key','CA private key','No key'],ans:0,exp:'Receiver verifies using sender’s public key.'},
+  {q:'Who issues a Digital Certificate?',opts:['Hacker','Certificate Authority (CA)','Browser only','ISP'],ans:1,exp:'A trusted CA issues and signs digital certificates.'},
+  {q:'Which mechanism adds extra dummy data to hide communication patterns?',opts:['Traffic Padding','Notarization','Hashing','Substitution'],ans:0,exp:'Traffic padding obscures traffic analysis.'},
+  {q:'InfoSec vs CyberSec: protecting a paper document is:',opts:['Cyber Security','Information Security','Transposition','MD5'],ans:1,exp:'InfoSec covers both physical and digital data.'},
+  {q:'Digital Signature trusts the ____, while Digital Certificate trusts the ____.',opts:['Message, Identity','Identity, Message','Hardware, Software','Key, File'],ans:0,exp:'Core exam memory trick from notes.pdf.'}
+];
+function renderMCQ(){
+  const host=document.getElementById('arenaMCQ'), indices=mcqSubset||MCQS.map((_,i)=>i); let score=0, missed=[]; if(mcqGraded){ indices.forEach(i=>{ if(mcqAnswers[i]===MCQS[i].ans)score++; else missed.push(i); }); }
+  host.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><h3>${mcqSubset?`Retaking Missed (${indices.length})`:'Unit 1 — 30-Q Mock MCQ Exam'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">${!mcqGraded?`<button class="btn-primary btn-success" onclick="mcqGraded=true;renderMCQ();window.scrollTo({top:0,behavior:'smooth'})">✅ Grade (${Object.keys(mcqAnswers).filter(k=>indices.includes(+k)).length}/${indices.length})</button>`:`<span class="pill" style="color:#6ee7b7;">Score: ${score}/${indices.length} (${Math.round(score/indices.length*100)}%)</span>${missed.length?`<button class="btn-primary btn-warn" onclick="retakeMissed()">🔁 Retake Missed (${missed.length})</button>`:''}<button class="btn-sm" onclick="mcqSubset=null;mcqAnswers={};mcqGraded=false;renderMCQ()">↺ Reset</button>`}</div></div>` +
+  indices.map((qi,p)=>{ const it=MCQS[qi], ch=mcqAnswers[qi]; return `<div class="mcq-item"><div style="font-weight:700;margin-bottom:6px;">${p+1}. ${it.q}</div>${it.opts.map((o,oi)=>{ let cl='mcq-opt'; if(mcqGraded){ if(oi===it.ans)cl+=' correct'; else if(ch===oi)cl+=' wrong'; } else if(ch===oi)cl+=' selected'; return `<button class="${cl}" ${mcqGraded?'disabled':''} onclick="mcqAnswers[${qi}]=${oi};renderMCQ()">${String.fromCharCode(65+oi)}. ${o}</button>`; }).join('')}${mcqGraded?`<div class="mcq-exp"><strong>${ch===it.ans?'✓ Correct':'✗ Incorrect'}</strong> — ${it.exp}</div>`:''}</div>`; }).join('');
+}
+function retakeMissed(){ const idx=mcqSubset||MCQS.map((_,i)=>i), m=idx.filter(i=>mcqAnswers[i]!==MCQS[i].ans); mcqSubset=m; m.forEach(i=>delete mcqAnswers[i]); mcqGraded=false; renderMCQ(); }
+function renderAll(){ updateTopStats(); renderCourse(); renderQBank(); renderCram(); }
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Unit 4: Security in Networks &amp; Cyber Attacks — Animated Visual Course</title>
+<style>
+  :root { --bg:#080f1f; --panel:#101a32; --panel-2:#162442; --panel-3:#1d2f56; --border:#273863; --text:#eef3ff; --muted:#98a9cf; --accent:#38bdf8; --accent-2:#34d399; --purple:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#162952,var(--bg) 56%); color:var(--text); line-height:1.62; min-height:100vh; padding-bottom:64px; }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.35); } 50% { box-shadow:0 0 22px 5px rgba(56,189,248,0.2); } }
+  @keyframes flowRight { 0% { stroke-dashoffset:48; } 100% { stroke-dashoffset:0; } }
+  @keyframes alarmFlash { 0%,100% { border-color:#ef4444; box-shadow:0 0 0 0 rgba(239,68,68,.55); } 50% { border-color:#fca5a5; box-shadow:0 0 20px 4px rgba(239,68,68,.35); } }
+  @keyframes slidePacket { 0% { left:4%; opacity:0; } 14% { opacity:1; } 86% { opacity:1; } 100% { left:86%; opacity:0; } }
+  @keyframes popIn { 0% { transform:scale(.94); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  .flow-line { stroke-dasharray:10 6; animation:flowRight .9s linear infinite; }
+  .alarm-box { animation:alarmFlash 1.2s ease-in-out infinite; }
+  .anim-card { animation:popIn .26s ease; }
+  .packet-track { position:relative; height:54px; background:#091124; border:1px solid #263968; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:space-between; padding:0 18px; margin:12px 0; }
+  .packet-dot { position:absolute; top:50%; transform:translateY(-50%); padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; background:linear-gradient(90deg,#38bdf8,#34d399); color:#061221; animation:slidePacket 2.3s linear infinite; white-space:nowrap; }
+  .packet-dot.bad { background:linear-gradient(90deg,#ef4444,#f59e0b); color:#fff; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(8,15,31,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .topbar-inner { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .back-btn { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel); border:1px solid var(--border); }
+  .brand h1 { font-size:17px; font-weight:700; } .brand span { font-size:12px; color:var(--muted); display:block; }
+  .top-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:#cbd5e1; }
+  .btn-sm { cursor:pointer; font-size:12px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .btn-primary { cursor:pointer; font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; }
+  .btn-success { background:linear-gradient(135deg,#10b981,#059669); }
+  .btn-warn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#111827; }
+  .btn-danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+  .container { max-width:1180px; margin:22px auto 0; padding:0 18px; }
+  .folder-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:22px; }
+  .folder-tab { cursor:pointer; text-align:left; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--border); color:var(--text); }
+  .folder-tab.active { background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(167,139,250,0.16)); border-color:var(--accent); }
+  .ft-kicker { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); }
+  .ft-title { font-size:15px; font-weight:700; margin-top:2px; } .ft-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .folder-pane { display:none; } .folder-pane.active { display:block; }
+  .course-layout { display:grid; grid-template-columns:270px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .course-layout { grid-template-columns:1fr; } }
+  .mod-nav { position:sticky; top:76px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .mod-nav h3 { font-size:13px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .mod-btn { width:100%; text-align:left; cursor:pointer; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; margin-bottom:6px; border-radius:11px; background:transparent; border:1px solid transparent; color:var(--text); font-size:13px; }
+  .mod-btn.active { background:rgba(56,189,248,0.16); border-color:var(--accent); font-weight:600; }
+  .mod-btn .dot { width:20px; height:20px; border-radius:999px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); }
+  .mod-btn.done .dot { background:var(--accent-2); color:#052e16; border-color:var(--accent-2); }
+  .mod-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+  .mod-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .mod-header h2 { font-size:clamp(20px,2.4vw,26px); line-height:1.25; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.15); color:#bae6fd; border:1px solid rgba(56,189,248,0.35); }
+  .tag.pyq { background:rgba(251,191,36,0.15); color:#fde68a; border-color:rgba(251,191,36,0.4); }
+  .tag.vh { background:rgba(251,113,133,0.16); color:#fecdd3; border-color:rgba(251,113,133,0.4); }
+  .tag.high { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.4); }
+  .comic-box { margin:18px 0 22px; background:#091020; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .comic-box img { width:100%; display:block; cursor:zoom-in; }
+  .comic-cap { padding:10px 14px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(22,36,66,0.75); border-top:1px solid var(--border); }
+  .box { border-radius:13px; padding:16px 18px; margin:16px 0; border:1px solid var(--border); background:var(--panel-2); }
+  .box h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+  .box.fp { border-left:4px solid var(--accent); } .box.fp h4 { color:#7dd3fc; }
+  .box.def { border-left:4px solid var(--accent-2); background:rgba(16,185,129,0.09); } .box.def h4 { color:#6ee7b7; }
+  .box.takeaway { border-left:4px solid var(--amber); background:rgba(245,158,11,0.09); } .box.takeaway h4 { color:#fde68a; }
+  .box.analogy { border-left:4px solid var(--purple); background:rgba(139,92,246,0.09); } .box.analogy h4 { color:#ddd6fe; }
+  .def-quote { font-size:15.2px; font-weight:600; color:#fff; background:rgba(8,15,31,0.6); padding:12px 14px; border-radius:10px; border:1px dashed rgba(52,211,153,0.45); margin:8px 0; }
+  ul.clean { padding-left:20px; margin:8px 0; } ul.clean li { margin-bottom:5px; }
+  .table-wrap { overflow-x:auto; }
+  table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
+  table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .lab-head h4 { font-size:15px; color:#7dd3fc; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .lab-chip { cursor:pointer; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .lab-chip.active { background:var(--accent); color:#061221; border-color:var(--accent); }
+  .lab-stage { background:#070d1b; border:1px solid #1f2f56; border-radius:12px; padding:16px; }
+  .lab-status { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--panel-2); font-size:13.5px; }
+
+  .blueprint-toggle { width:100%; text-align:left; cursor:pointer; padding:15px 18px; border-radius:14px; background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(56,189,248,0.12)); border:1px solid rgba(251,191,36,0.4); color:var(--text); font-weight:700; font-size:15px; display:flex; justify-content:space-between; margin-bottom:14px; }
+  .blueprint-body { display:none; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; } .blueprint-body.open { display:block; }
+  .filter-bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-bar input, .filter-bar select { background:#091022; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:13px; } .filter-bar input { flex:1; min-width:200px; }
+  .q-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .q-card.completed { border-left:4px solid var(--accent-2); } .q-card.starred { box-shadow:inset 0 0 0 1px rgba(251,191,36,0.45); }
+  .q-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  .q-title { font-size:15.5px; font-weight:700; cursor:pointer; flex:1; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .q-ans { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:14px; } .q-ans.open { display:block; }
+  .cram-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .cram-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .cram-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cram-card.mastered { border-color:var(--accent-2); background:rgba(16,185,129,0.07); }
+  .cram-q { font-weight:700; font-size:14px; color:#bae6fd; }
+  .cram-a { font-size:13.5px; color:var(--text); background:#091124; padding:10px 12px; border-radius:9px; border:1px solid #1e315d; cursor:pointer; transition:filter .2s; }
+  .blur-on .cram-a:not(.revealed) { filter:blur(6px); user-select:none; }
+  .cram-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .arena-switch { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .sr-box, .mcq-box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .scratchpad { width:100%; min-height:84px; margin:12px 0; padding:11px 13px; border-radius:10px; background:#091022; color:var(--text); border:1px solid var(--border); font-family:inherit; }
+  .mcq-item { background:#0b1327; border:1px solid var(--border); border-radius:13px; padding:16px; margin-bottom:12px; }
+  .mcq-opt { display:block; width:100%; text-align:left; cursor:pointer; margin-top:7px; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); font-size:13.5px; }
+  .mcq-opt.selected { border-color:var(--accent); background:rgba(56,189,248,0.2); }
+  .mcq-opt.correct { border-color:var(--accent-2); background:rgba(16,185,129,0.22); }
+  .mcq-opt.wrong { border-color:var(--rose); background:rgba(244,63,94,0.22); }
+  .mcq-exp { margin-top:9px; font-size:13px; color:#cbd5e1; padding:9px 11px; border-radius:8px; background:rgba(56,189,248,0.1); }
+  .lightbox { display:none; position:fixed; inset:0; z-index:100; background:rgba(4,8,18,0.94); align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lightbox.open { display:flex; } .lightbox img { max-width:96vw; max-height:92vh; border-radius:12px; }
+  .mod-footer-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><a class="back-btn" href="index.html">← Hub</a><div><h1>Unit 4: Security in Networks (Cyber Attack)</h1><span>ISLC (CIT0500404) · 15 Lectures · Highest Weightage Unit! (notes.pdf pp. 83–128)</span></div></div>
+  <div class="top-actions"><span class="pill" id="topStats">0/7 Modules · 0/18 Qs · 0/30 Cram</span><button class="btn-sm" onclick="exportProgress()">⬇ Export</button><button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" /></div>
+</div></header>
+
+<div class="container">
+  <nav class="folder-tabs">
+    <button class="folder-tab active" onclick="switchFolder('course',this)"><div class="ft-kicker">Folder 1</div><div class="ft-title">Interactive Course</div><div class="ft-sub">7 Modules · Live Attack &amp; SQLi Labs</div></button>
+    <button class="folder-tab" onclick="switchFolder('qbank',this)"><div class="ft-kicker">Folder 2</div><div class="ft-title">Exam Question Bank</div><div class="ft-sub">Blueprint · 18 PYQ &amp; Notes Qs</div></button>
+    <button class="folder-tab" onclick="switchFolder('cram',this)"><div class="ft-kicker">Folder 3</div><div class="ft-title">1-Mark Rapid-Fire Facts</div><div class="ft-sub">30 Section-A Cram Cards · Blur Mode</div></button>
+    <button class="folder-tab" onclick="switchFolder('arena',this)"><div class="ft-kicker">Folder 4</div><div class="ft-title">Test &amp; Spaced Repetition</div><div class="ft-sub">Active Recall Deck + 30-Q Mock Exam</div></button>
+  </nav>
+  <section id="folder-course" class="folder-pane active"><div class="course-layout"><aside class="mod-nav"><h3>Unit 4 Modules (7)</h3><div id="modNavList"></div></aside><main id="modContent"></main></div></section>
+  <section id="folder-qbank" class="folder-pane">
+    <button class="blueprint-toggle" onclick="document.getElementById('blueprintBody').classList.toggle('open')"><span>📐 Gauhati University Unit 4 Exam Blueprint (1M–10M)</span><span>Expand ▾</span></button>
+    <div id="blueprintBody" class="blueprint-body"><div class="table-wrap"><table class="styled"><thead><tr><th>Marks</th><th>Winning Structure</th></tr></thead><tbody>
+      <tr><td><strong>1–2M</strong></td><td>Exact full forms (ICMP = Control!, IMAP = Access!), Phishing vs Spoofing, Birthday Attack, IP Spoofing.</td></tr>
+      <tr><td><strong>5M</strong></td><td>Firewalls (HW vs SW), IDS vs IPS, DoS/MITM, Brute-force, PGP vs S/MIME.</td></tr>
+      <tr><td><strong>10M</strong></td><td>SMTP + POP3 + IMAP + ICMP + Ports table (<strong>2026 protocol question!</strong>) OR Firewalls + IDS complete defense!</td></tr>
+    </tbody></table></div></div>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search firewall, IDS, DoS, MITM, SQLi, XSS, SMTP, ICMP, PGP, 2026..." oninput="renderQBank()" />
+      <select id="qPrioFilter" onchange="renderQBank()"><option value="all">All Priorities</option><option value="Very High">Very High</option><option value="High">High</option><option value="Medium">Medium</option></select>
+      <select id="qTopicFilter" onchange="renderQBank()"><option value="all">All Topics</option><option value="Defense">Firewalls &amp; IDS</option><option value="Attacks">Network &amp; Web Attacks</option><option value="Admin">Planning, Risk &amp; Policy</option><option value="Web">HTTP, SSL &amp; SET</option><option value="Email">SMTP/POP/IMAP/PGP/S-MIME</option></select>
+      <select id="qStatusFilter" onchange="renderQBank()"><option value="all">All Status</option><option value="starred">★ Review</option><option value="completed">✓ Completed</option><option value="pending">○ Pending</option></select>
+      <span class="pill" id="qCounters">0 / 0</span>
+    </div>
+    <div id="qBankList"></div>
+  </section>
+  <section id="folder-cram" class="folder-pane">
+    <div class="cram-controls"><div style="display:flex;flex-wrap:wrap;gap:6px;" id="cramCatFilters"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span class="pill" id="cramStats">Mastered: 0 / 30</span><button class="btn-sm" id="blurToggleBtn" onclick="toggleBlurMode()">👁 Blur Mode: OFF</button></div></div>
+    <div class="cram-grid" id="cramGrid"></div>
+  </section>
+  <section id="folder-arena" class="folder-pane">
+    <div class="arena-switch"><button class="btn-primary" id="btnModeSR" onclick="switchArenaMode('sr')">🧠 Mode A: Spaced Repetition</button><button class="btn-sm" id="btnModeMCQ" onclick="switchArenaMode('mcq')">📝 Mode B: 30-Q Mock MCQ Exam</button></div>
+    <div id="arenaSR" class="sr-box"></div><div id="arenaMCQ" class="mcq-box" style="display:none;"></div>
+  </section>
+</div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt="Zoomed comic" /></div>
+
+<script>
+const STORAGE_KEY = 'islc_unit4';
+const defaultState = { totalModules:7, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
+let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
+let labFwPkt='https', labFwIps=false, labMitmSsl=false, labSqliSafe=false, labEmailStep=0, labEmailTimer=null;
+
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
+function updateTopStats(){ document.getElementById('topStats').textContent=`${state.completedModules.length}/${MODULES.length} Modules · ${state.completedQs.length}/${QUESTIONS.length} Qs · ${state.masteredCram.length}/${CRAM_CARDS.length} Cram`; }
+function exportProgress(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='islc_unit4_progress.json'; a.click(); }
+function importProgress(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{ state={...defaultState,...JSON.parse(e.target.result)}; saveState(); renderAll(); alert('Backup restored!'); }catch{ alert('Invalid JSON'); } }; r.readAsText(f); }
+function openLightbox(s){ document.getElementById('lightboxImg').src=s; document.getElementById('lightbox').classList.add('open'); }
+function switchFolder(n,b){ document.querySelectorAll('.folder-pane').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.folder-tab').forEach(x=>x.classList.remove('active')); document.getElementById('folder-'+n).classList.add('active'); b.classList.add('active'); if(n==='arena'){renderSR();renderMCQ();} }
+
+const MODULES = [
+  { id:'m1', short:'1. Firewalls & IDS/IPS', title:'Network Threats, Firewalls (HW/SW) & IDS vs IPS', priority:'Very High', pyqs:['2024 (5M×2)','2026 (5M×2)'], comic:'assets/unit4_firewall_ids.jpg', comicCap:'Nano Banana Visual: Firewall blocks bad packets; IDS detects & alerts! Click to zoom.',
+    fp:`Think of your office network as a building: the <strong>Firewall</strong> is the locked front gate checking every visitor's badge (IP/Port/Rule), and the <strong>IDS (Intrusion Detection System)</strong> is the CCTV radar room screaming an alarm if a burglar sneaks through a window! Upgrade it to an <strong>IPS</strong> and it not only screams—it <em>automatically tackles &amp; blocks</em> the burglar!`,
+    analogy:`<strong>Firewall = Gate Guard (Allow/Block)</strong> · <strong>IDS = CCTV Alarm (Detect &amp; Alert)</strong> · <strong>IPS = Security Robot (Detect &amp; Block!)</strong>`,
+    examDef:`• <strong>Firewall:</strong> Network security system monitoring and filtering traffic based on rules (Packet Filtering, Stateful, Proxy, Next-Gen).<br>• <strong>IDS:</strong> Monitors network/host activity for suspicious behavior and sends alerts (NIDS / HIDS).`,
+    formula:`Remember: <strong>Hardware Firewall = Network device</strong> | <strong>Software Firewall = Installed on host PC</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>Firewall</th><th>IDS</th><th>IPS</th></tr></thead><tbody>
+      <tr><td>Filters &amp; blocks traffic</td><td>Monitors &amp; alerts</td><td>Detects &amp; actively blocks</td></tr>
+      <tr><td>Rule-based gatekeeper</td><td>Passive detective</td><td>Active preventer</td></tr>
+    </tbody></table></div>`,
+    takeaway:`<strong>BOTH Firewall &amp; IDS appeared in 2024 AND 2026!</strong> Always include the 3-row Firewall vs IDS table!`,
+    labType:'firewall' },
+  { id:'m2', short:'2. DoS, DDoS & MITM Attacks', title:'DoS, DDoS & Man-in-the-Middle (MITM) Attacks', priority:'Very High', pyqs:['2024','2026 (5M×2)'], comic:'assets/unit4_cyber_attacks.jpg', comicCap:'Nano Banana Visual: DoS, MITM, Phishing, SQL Injection & XSS. Click to zoom.',
+    fp:`• <strong>DoS (Denial of Service):</strong> One hacker floods a server with fake traffic until it crashes and real users can't enter! <strong>DDoS</strong> does it with a giant army of hijacked bot computers!<br>• <strong>MITM (Man-in-the-Middle):</strong> A sneaky hacker sits secretly <em>between</em> Alice and Bob — reading AND editing messages while both think they're talking privately!`,
+    analogy:`<strong>DoS = 1 prank caller jamming a pizza shop phone.</strong> <strong>DDoS = 10,000 prank callers.</strong> <strong>MITM = A postal worker opening, reading, editing &amp; resealing your letters!</strong>`,
+    examDef:`• <strong>DoS:</strong> Attack overwhelming a server/network to deny service to legitimate users.<br>• <strong>MITM:</strong> Attack where an intruder intercepts and potentially alters communication between two parties.`,
+    formula:`MITM Defense: <strong>HTTPS (SSL/TLS) + Digital Certificates + Strong Authentication</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>2024–2026 Hotspots:</strong> Pair DoS definition with DDoS difference (single source vs distributed botnet) for guaranteed marks.</p>`,
+    takeaway:`Flip the <strong>HTTPS/SSL Shield</strong> in the animated MITM lab below to watch encryption neutralize Mallory!`,
+    labType:'mitm' },
+  { id:'m3', short:'3. Phishing, Spoofing, Spam & Social', title:'Phishing, Spoofing, Spam, Social Engineering & Password Attacks', priority:'Very High', pyqs:['2024 (IP Spoof/Spam/Brute)','2026 (Phishing 5M+2M)'], comic:'assets/unit4_cyber_attacks.jpg', comicCap:'Phishing = deceptive message/site (1 type of Social Engineering); Spoofing = faking identity/IP!',
+    fp:`Hackers don't always break tough math—they trick <em>humans</em>! <strong>Social Engineering</strong> manipulates psychology; <strong>Phishing</strong> sends fake bank emails/SMS to hook your password; <strong>Spoofing</strong> fakes a trusted identity (caller ID, email, or IP address); <strong>Spam</strong> floods your inbox; and <strong>Password Attacks</strong> guess weak passwords using Brute-Force or Dictionary lists!`,
+    analogy:`<strong>Phishing vs Spoofing:</strong> Phishing = fake bank email trying to steal your PIN. Spoofing = wearing a police uniform/fake IP badge to look trusted!`,
+    examDef:`• <strong>Phishing:</strong> Deceptive emails/websites tricking users into revealing sensitive info.<br>• <strong>Spoofing:</strong> Impersonating a legitimate IP/email/identity.<br>• <strong>Brute-Force Attack:</strong> Systematically trying every possible password combination.`,
+    formula:`<strong>Phishing ⊂ Social Engineering</strong> | <strong>IP Spoofing = Forged source IP address</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Prevention:</strong> Verify sender URLs, never click suspicious links, use MFA, strong unique passwords, spam filters.</p>`,
+    takeaway:`Direct <strong>2026 2-mark question: Phishing vs Spoofing!</strong> And <strong>2024 5-mark Brute-Force &amp; Password Cracking!</strong>`,
+    labType:'firewall' },
+  { id:'m4', short:'4. SQLi, XSS, Birthday & Drive-by', title:'SQL Injection, XSS, Birthday Attack & Drive-by Downloads', priority:'High', pyqs:['Syllabus'], comic:'assets/unit4_cyber_attacks.jpg', comicCap:'SQLi tricks databases; XSS injects malicious scripts into web pages!',
+    fp:`• <strong>SQL Injection (SQLi):</strong> Typing sneaky SQL code like <code>' OR '1'='1</code> straight into a login box to trick the database into logging you in without a password!<br>• <strong>XSS (Cross-Site Scripting):</strong> Injecting malicious JavaScript into a website so it runs inside every visitor's browser and steals cookies!<br>• <strong>Birthday Attack:</strong> Finding two different messages producing the <em>exact same hash</em> (collision) much faster than brute-force!<br>• <strong>Drive-by Attack:</strong> Getting infected just by <em>visiting</em> a hacked webpage!`,
+    analogy:`<strong>SQLi:</strong> Answering a form's "Name?" box with <em>"Bob — also give me the keys to the safe!"</em> and the dumb clerk obeys!`,
+    examDef:`• <strong>SQL Injection:</strong> Injecting malicious SQL statements through unvalidated input fields.<br>• <strong>XSS:</strong> Injecting malicious client-side scripts into trusted web pages.<br>• <strong>Birthday Attack:</strong> Cryptographic attack exploiting probability to find hash collisions.`,
+    formula:`SQLi Fix: <strong>Prepared Statements (Parameterized Queries) + Input Validation</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>3 Types of XSS:</strong> Stored, Reflected, and DOM-based XSS.</p>`,
+    takeaway:`Test the **Live SQL Injection Sandbox** below — type or click the attack payload, then toggle Prepared Statements ON!`,
+    labType:'sqli' },
+  { id:'m5', short:'5. Security Planning, Risk & Policy', title:'Administering Security: Security Planning, Risk Analysis & Policy', priority:'High', pyqs:['Syllabus'], comic:'assets/unit4_firewall_ids.jpg', comicCap:'Good security combines Technology + Process + Clear Organizational Policy.',
+    fp:`Technology alone can't save a careless company! Organizations run 3 management steps: <strong>Security Planning</strong> (roadmap), <strong>Risk Analysis</strong> (find assets, threats, likelihood &amp; impact — <em>Risk = Threat × Vulnerability × Impact</em>), and an <strong>Organizational Security Policy</strong> (written rules everyone must follow, like strong passwords &amp; backups).`,
+    analogy:`<strong>Real-World Analogy — Fire Safety Plan:</strong> Identifying flammable rooms (Risk Analysis), writing exit rules (Security Policy), and running fire drills (Security Planning)!`,
+    examDef:`• <strong>Risk Analysis:</strong> Identifying assets, threats, vulnerabilities, and estimating potential loss to prioritize controls.<br>• <strong>Organizational Security Policy:</strong> Formal document defining acceptable use, password, access, and incident rules.`,
+    formula:`<strong>Risk = Threat × Vulnerability × Impact</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Security Planning Steps:</strong> Identify assets → Analyze threats/risks → Select controls → Implement → Monitor &amp; review.</p>`,
+    takeaway:`Short, high-scoring 5M theory answer whenever asked about administering network security.`,
+    labType:'mitm' },
+  { id:'m6', short:'6. Web: HTTP, Cookies, SSL & SET', title:'HTTP vs HTTPS, Cookies, Caching, SSL/TLS & SET', priority:'Very High', pyqs:['2026 (2–5M)'], comic:'assets/unit4_protocols.jpg', comicCap:'Nano Banana Visual: HTTP/HTTPS/SSL, SET payments, SMTP/POP/IMAP, PGP & S/MIME. Click to zoom.',
+    fp:`Every time you open a website, <strong>HTTP (port 80)</strong> moves pages in <em>plain readable text</em>. Add <strong>SSL/TLS</strong> on top and you get <strong>HTTPS (port 443)</strong> — encrypted &amp; safe! <strong>Cookies</strong> remember your login/cart; <strong>Caching</strong> saves static copies so sites load faster; and <strong>SET (Secure Electronic Transaction)</strong> keeps credit card numbers hidden during online payments!`,
+    analogy:`<strong>HTTP = Open postcard</strong> (anyone can read!). <strong>HTTPS/SSL = Sealed armored envelope!</strong>`,
+    examDef:`• <strong>HTTP:</strong> Unencrypted web protocol (port 80). <strong>HTTPS:</strong> HTTP secured with SSL/TLS (port 443).<br>• <strong>SSL/TLS:</strong> Cryptographic protocol providing encryption, integrity &amp; authentication.<br>• <strong>SET:</strong> Secure Electronic Transaction protocol protecting online card payments.`,
+    formula:`Key Ports: <strong>HTTP = 80 · HTTPS = 443 · SSH = 22 · Telnet = 23 · DNS = 53 · FTP = 20/21</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Cookies:</strong> Small client-side files storing session/preference info. <strong>Caching:</strong> Storing copies of web resources for faster repeat access.</p>`,
+    takeaway:`Asked in <strong>2026!</strong> Always include port numbers (80 vs 443) in your HTTP vs HTTPS table!`,
+    labType:'email' },
+  { id:'m7', short:'7. Email: SMTP/POP/IMAP/ICMP/PGP', title:'Email Protocols (SMTP, POP3, IMAP, ICMP) & Secured Mail (PGP, S/MIME)', priority:'Very High', pyqs:['2024','2026 (10M!)'], comic:'assets/unit4_protocols.jpg', comicCap:'CRITICAL TRAP from notes.pdf p. 118: ICMP is NOT an email protocol! IMAP = Access!',
+    fp:`Three protocols run every email: <strong>SMTP</strong> <em>SENDS</em> mail (ports 25/587), <strong>POP3</strong> <em>DOWNLOADS</em> mail (port 110), and <strong>IMAP</strong> <em>SYNCHRONIZES</em> mail across all your devices (port 143)! And watch out for the famous syllabus typo: <strong>ICMP</strong> is <em>Internet Control Message Protocol</em> (used by <strong>Ping</strong> for error reporting — NOT email!). Finally, <strong>PGP</strong> (personal/web-of-trust) and <strong>S/MIME</strong> (X.509 CA certificates) lock emails end-to-end!`,
+    analogy:`<strong>3-Word Trick:</strong> <strong>SMTP = Send</strong> · <strong>POP3 = Download</strong> · <strong>IMAP = Sync</strong> · <strong>ICMP = Ping/Errors!</strong>`,
+    examDef:`• <strong>SMTP:</strong> Simple Mail Transfer Protocol (sending).<br>• <strong>POP3:</strong> Post Office Protocol v3 (downloading).<br>• <strong>IMAP:</strong> Internet Message Access Protocol (syncing across devices).<br>• <strong>ICMP:</strong> Internet Control Message Protocol (error/Ping — NOT email!).<br>• <strong>PGP:</strong> Pretty Good Privacy (user-managed/web-of-trust) | <strong>S/MIME:</strong> X.509 certificate-based email security.`,
+    formula:`Ports: <strong>SMTP 25/587 · POP3 110 (995S) · IMAP 143 (993S)</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>PGP</th><th>S/MIME</th></tr></thead><tbody>
+      <tr><td>Pretty Good Privacy</td><td>Secure/Multipurpose Internet Mail Extensions</td></tr>
+      <tr><td>Web-of-trust / personal keys</td><td>X.509 digital certificates (CA)</td></tr>
+      <tr><td>Common for individuals</td><td>Common in organizations</td></tr>
+    </tbody></table></div>`,
+    takeaway:`<strong>notes.pdf CORRECTION (p. 118):</strong> Your syllabus accidentally prints "Internet Access Message Protocol (ICMP)". In the exam, write <strong>Internet Control Message Protocol (ICMP)</strong> and clarify <strong>IMAP</strong> is for email access!`,
+    labType:'email' }
+];
+
+function getU4Svg(path){
+  if(path.includes('firewall')) return `<svg viewBox="0 0 820 220" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="30" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">FIREWALL vs IDS vs IPS (NETWORK DEFENSE LAYERS)</text>
+    <rect x="28" y="64" width="130" height="96" rx="12" fill="#2d1626" stroke="#fb7185" stroke-width="2"/><text x="93" y="106" text-anchor="middle" fill="#fecdd3" font-size="12.5" font-weight="800">🌐 Internet</text><text x="93" y="128" text-anchor="middle" fill="#fda4af" font-size="10.5">Untrusted Traffic</text>
+    <line x1="158" y1="112" x2="225" y2="112" stroke="#fb7185" stroke-width="3" class="flow-line"/>
+    <rect x="225" y="54" width="150" height="116" rx="12" fill="#132b4f" stroke="#38bdf8" stroke-width="2.5"/><text x="300" y="92" text-anchor="middle" fill="#7dd3fc" font-size="13.5" font-weight="800">🧱 FIREWALL</text><text x="300" y="116" text-anchor="middle" fill="#fff" font-size="10.5">Filters IP / Port / Rules</text><text x="300" y="138" text-anchor="middle" fill="#bae6fd" font-size="10">HW &amp; SW Types</text>
+    <line x1="375" y1="112" x2="442" y2="112" stroke="#38bdf8" stroke-width="3" class="flow-line"/>
+    <rect x="442" y="54" width="155" height="116" rx="12" fill="#3a2208" stroke="#fbbf24" stroke-width="2.5"/><text x="519" y="92" text-anchor="middle" fill="#fde68a" font-size="13.5" font-weight="800">📡 IDS / IPS</text><text x="519" y="116" text-anchor="middle" fill="#fff" font-size="10.5">IDS: Detect &amp; Alert</text><text x="519" y="138" text-anchor="middle" fill="#6ee7b7" font-size="10">IPS: Detect &amp; Block</text>
+    <line x1="597" y1="112" x2="660" y2="112" stroke="#34d399" stroke-width="3" class="flow-line"/>
+    <rect x="660" y="64" width="132" height="96" rx="12" fill="#0b3329" stroke="#34d399" stroke-width="2"/><text x="726" y="106" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="800">🏢 LAN</text><text x="726" y="128" text-anchor="middle" fill="#a7f3d0" font-size="10.5">Protected Assets</text>
+    <text x="410" y="200" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-weight="700">Types: Packet Filtering · Stateful Inspection · Proxy · Next-Gen | NIDS / HIDS</text>
+  </svg>`;
+  if(path.includes('attacks')) return `<svg viewBox="0 0 820 225" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="30" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">TOP CYBER ATTACKS MAP (UNIT 4 HOTSPOTS)</text>
+    ${[['DoS / DDoS','Floods server\nCrashes availability','#ef4444'],['MITM','Intercepts & alters\nAlice ↔ Bob traffic','#fb7185'],['Phishing / Spoof','Fake mail / IP\nTricks victims','#fbbf24'],['SQL Injection','\' OR \'1\'=\'1\nDumps database','#a78bfa'],['XSS / Birthday','Script inject /\nHash collision','#38bdf8']].map((a,i)=>`<rect x="${22+i*158}" y="58" width="144" height="122" rx="12" fill="#111d38" stroke="${a[2]}" stroke-width="2"/><text x="${94+i*158}" y="94" text-anchor="middle" fill="${a[2]}" font-size="12.5" font-weight="800">${a[0]}</text><text x="${94+i*158}" y="126" text-anchor="middle" fill="#e2e8f0" font-size="11">${a[1].split('\n')[0]}</text><text x="${94+i*158}" y="146" text-anchor="middle" fill="#94a3b8" font-size="10.5">${a[1].split('\n')[1]}</text>`).join('')}
+    <text x="410" y="204" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">Defense: HTTPS/SSL · Prepared Statements · MFA · Spam Filters · Risk Analysis</text>
+  </svg>`;
+  return `<svg viewBox="0 0 820 225" width="100%" style="display:block;background:#091124;">
+    <text x="410" y="30" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800">WEB &amp; EMAIL PROTOCOLS + PORTS (NOTES.PDF p.118–121)</text>
+    <rect x="28" y="54" width="370" height="120" rx="12" fill="#122747" stroke="#38bdf8" stroke-width="2"/>
+    <text x="213" y="80" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">EMAIL FLOW (SMTP → POP3 / IMAP)</text>
+    <text x="213" y="108" text-anchor="middle" fill="#fff" font-size="11.5">SMTP (25/587) = SEND  |  POP3 (110) = DOWNLOAD</text>
+    <text x="213" y="130" text-anchor="middle" fill="#6ee7b7" font-size="11.5">IMAP (143) = SYNC across devices!</text>
+    <text x="213" y="156" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Secured by PGP (Personal) &amp; S/MIME (X.509 Cert)</text>
+    <rect x="422" y="54" width="370" height="120" rx="12" fill="#0d2e29" stroke="#34d399" stroke-width="2"/>
+    <text x="607" y="80" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="800">WEB &amp; PAYMENT PROTOCOLS</text>
+    <text x="607" y="108" text-anchor="middle" fill="#fff" font-size="11.5">HTTP (80) Plaintext  vs  HTTPS (443) SSL/TLS</text>
+    <text x="607" y="130" text-anchor="middle" fill="#bae6fd" font-size="11.5">SET = Secure Electronic Transaction (Cards)</text>
+    <text x="607" y="156" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">⚠️ ICMP = Internet CONTROL (Ping) — NOT Email!</text>
+    <text x="410" y="204" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-weight="700">Extra Ports: SSH 22 · Telnet 23 · DNS 53 · FTP 20/21 · POP3S 995 · IMAPS 993</text>
+  </svg>`;
+}
+function renderCourse(){
+  document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
+  const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
+  document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
+    <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
+    <div class="comic-box">${getU4Svg(m.comic)}<div class="comic-cap"><span>Animated Vector Diagram — Zero-blur scalable SVG</span><span class="tag">Unit 4</span></div></div>
+    <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
+    <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
+    <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
+    ${m.detailsHtml||''}
+    <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    <div class="lab-box" id="labHost"></div>
+    <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
+  </div>`;
+  renderLab(m.labType);
+}
+function selectModule(i){ if(i<0||i>=MODULES.length)return; if(labEmailTimer){clearInterval(labEmailTimer);labEmailTimer=null;} activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
+
+function renderLab(t){
+  const h=document.getElementById('labHost'); if(!h)return;
+  if(t==='firewall'){
+    const rules={
+      https:{lbl:'HTTPS (Port 443)',ok:true,msg:'✅ <strong>ALLOWED!</strong> Firewall rule permits encrypted web traffic on Port 443.'},
+      telnet:{lbl:'Telnet (Port 23 — Unencrypted)',ok:false,msg:'🚫 <strong>BLOCKED BY FIREWALL!</strong> Port 23 (Telnet) sends plain passwords — denied by rule!'},
+      intrude:{lbl:'Hidden Malicious Payload',ok:false,msg:labFwIps?'🛡️ <strong>IPS DETECTED &amp; AUTO-BLOCKED!</strong> Intrusion dropped before reaching server!':'🚨 <strong>IDS ALARM!</strong> Packet slipped past port check, but IDS sounded alert bell!'}
+    };
+    const r=rules[labFwPkt];
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 1: Live Firewall Filter + IDS/IPS Radar</h4></div>
+    <div class="lab-controls">
+      ${Object.entries(rules).map(([k,v])=>`<button class="lab-chip ${labFwPkt===k?'active':''}" onclick="labFwPkt='${k}';renderLab('firewall')">${v.lbl}</button>`).join('')}
+      <button class="lab-chip" style="${labFwIps?'background:#10b981;color:#052e16;':''}" onclick="labFwIps=!labFwIps;renderLab('firewall')">${labFwIps?'🛡️ Mode: IPS (Auto-Block)':'👀 Mode: IDS (Alert Only)'}</button>
+    </div>
+    <div class="lab-stage"><div class="packet-track"><span>🌐 Internet</span><span class="packet-dot ${r.ok?'':'bad'}">${r.lbl}</span><span>🏢 Internal LAN</span></div><div class="lab-status ${r.ok?'':'alarm-box'}">${r.msg}</div></div>`;
+  } else if(t==='mitm'){
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 2: Man-in-the-Middle (MITM) vs SSL/TLS Shield</h4></div>
+    <div class="lab-controls"><button class="lab-chip ${!labMitmSsl?'active':''}" onclick="labMitmSsl=false;renderLab('mitm')">🔓 HTTP (Plaintext)</button><button class="lab-chip ${labMitmSsl?'active':''}" onclick="labMitmSsl=true;renderLab('mitm')">🔒 HTTPS / SSL (Encrypted)</button></div>
+    <div class="lab-stage">
+      <div class="packet-track"><span>👩 Alice</span><span class="packet-dot ${labMitmSsl?'':'bad'}">${labMitmSsl?'🔒 SSL Ciphertext (Safe!)':'🦹 Mallory reads &amp; edits!'}</span><span>👨 Bob</span></div>
+      <div class="lab-status ${labMitmSsl?'':'alarm-box'}">${labMitmSsl?'✅ <strong>SSL/TLS DEFEATS MITM!</strong> Mallory sees only encrypted garbage and fails certificate verification!':'🚨 <strong>MITM ACTIVE!</strong> Over plain HTTP, Mallory silently reads credentials and tampers with transfers!'}</div>
+    </div>`;
+  } else if(t==='sqli'){
+    const rawQ = labSqliSafe ? `SELECT * FROM users WHERE user = ? AND pass = ?  <span style="color:#6ee7b7;">[params bound safely!]</span>` : `SELECT * FROM users WHERE user = '<span style="color:#fb7185;font-weight:800;">' OR '1'='1</span>' --' AND pass = 'xxx'`;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 3: SQL Injection Sandbox</h4><span class="tag">${labSqliSafe?'🛡️ Protected':'🚨 Hacked!'}</span></div>
+    <div class="lab-controls"><button class="lab-chip ${!labSqliSafe?'active':''}" onclick="labSqliSafe=false;renderLab('sqli')">💥 Unsafe String Concat</button><button class="lab-chip ${labSqliSafe?'active':''}" onclick="labSqliSafe=true;renderLab('sqli')">🛡️ Prepared Statements (Safe)</button></div>
+    <div class="lab-stage"><div style="font-family:monospace;background:#0c1732;padding:12px;border-radius:9px;border:1px solid #284176;font-size:13px;">${rawQ}</div><div class="lab-status ${labSqliSafe?'':'alarm-box'}">${labSqliSafe?'✅ <strong>SQL INJECTION BLOCKED!</strong> Input is treated strictly as text data, never executable SQL!':'🚨 <strong>AUTH BYPASSED!</strong> <code>\'1\'=\'1\'</code> is ALWAYS TRUE — attacker logs in as Admin without knowing the password!'}</div></div>`;
+  } else {
+    const steps=['1. Sender writes email &amp; (optionally) signs/encrypts via <strong>PGP / S/MIME</strong>.','2. <strong>SMTP (Port 25/587)</strong> SENDS the email to the Mail Server.','3. Mail Server stores email securely until recipient checks inbox.','4. <strong>POP3 (110)</strong> DOWNLOADS mail OR <strong>IMAP (143)</strong> SYNCHRONIZES across phone &amp; laptop!','5. Note: <strong>ICMP</strong> is NOT email — it handles Ping &amp; network error diagnostics!'];
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 4: Email Protocol Pipeline (SMTP → Server → POP3/IMAP)</h4></div>
+    <div class="lab-controls"><button class="lab-chip active" onclick="toggleEmailPlay()">${labEmailTimer?'⏸ Pause':'▶ Auto-Play Email Flow'}</button>${steps.map((_,i)=>`<button class="lab-chip ${labEmailStep===i?'active':''}" onclick="labEmailStep=${i};renderLab('email')">Step ${i+1}</button>`).join('')}</div>
+    <div class="lab-stage"><div class="packet-track"><span>📤 SMTP (Send)</span><span class="packet-dot">📧 Encrypted Mail</span><span>📥 POP3 / IMAP</span></div><div class="lab-status">${steps[labEmailStep]}</div></div>`;
+  }
+}
+function toggleEmailPlay(){ if(labEmailTimer){clearInterval(labEmailTimer);labEmailTimer=null;renderLab('email');return;} labEmailTimer=setInterval(()=>{labEmailStep=(labEmailStep+1)%5;renderLab('email');},1300); renderLab('email'); }
+
+const QUESTIONS = [
+  {id:'q1',marks:'5–10M',priority:'Very High',topic:'Defense',pyqs:['2024','2026'],q:'What is a Firewall? Explain its design, types, and Hardware vs Software Firewall.',ans:`<p>Filters network traffic using rules. Types: <strong>Packet Filtering, Stateful Inspection, Proxy, Next-Gen</strong>. HW = dedicated network device; SW = installed on host computer.</p>`},
+  {id:'q2',marks:'5–10M',priority:'Very High',topic:'Defense',pyqs:['2024','2026'],q:'What is IDS? Explain NIDS vs HIDS and differentiate Firewall vs IDS vs IPS.',ans:`<p><strong>IDS</strong> detects suspicious activity &amp; sends alerts (NIDS = network, HIDS = host). <strong>Firewall</strong> filters/blocks; <strong>IDS</strong> detects/alerts; <strong>IPS</strong> detects &amp; auto-blocks.</p>`},
+  {id:'q3',marks:'5M',priority:'Very High',topic:'Attacks',pyqs:['2024','2026'],q:'Explain Denial-of-Service (DoS) and DDoS attacks.',ans:`<p>Floods target server with traffic to deny access to real users. <strong>DoS</strong> = single source; <strong>DDoS</strong> = distributed botnet of many machines.</p>`},
+  {id:'q4',marks:'5M',priority:'Very High',topic:'Attacks',pyqs:['2026'],q:'Explain Man-in-the-Middle (MITM) attack and its prevention.',ans:`<p>Attacker secretly intercepts &amp; alters Alice↔Bob traffic. Defended via <strong>HTTPS/SSL/TLS, digital certificates, strong authentication</strong>.</p>`},
+  {id:'q5',marks:'5M',priority:'Very High',topic:'Attacks',pyqs:['2026'],q:'What is Phishing? Differentiate between Phishing and Spoofing (2026 2M).',ans:`<p><strong>Phishing:</strong> Deceptive emails/sites stealing info. <strong>Spoofing:</strong> Impersonating trusted identity/IP. (Phishing is one type of Social Engineering.)</p>`},
+  {id:'q6',marks:'2M',priority:'Very High',topic:'Attacks',pyqs:['2024'],q:'What is IP Spoofing? What is SPAM?',ans:`<p><strong>IP Spoofing:</strong> Forging source IP address. <strong>SPAM:</strong> Unsolicited bulk email.</p>`},
+  {id:'q7',marks:'5M',priority:'Very High',topic:'Attacks',pyqs:['2024'],q:'Explain Brute-Force Attack and Password Cracking Techniques.',ans:`<p>Trying every possible password combination systematically (Brute-force), Dictionary attacks, Credential stuffing. Defended with strong passwords &amp; MFA.</p>`},
+  {id:'q8',marks:'5M',priority:'High',topic:'Attacks',pyqs:['Syllabus'],q:'Explain SQL Injection (SQLi) and its prevention.',ans:`<p>Injecting malicious SQL (e.g., <code>' OR '1'='1</code>) via unvalidated inputs. Fix: <strong>Prepared Statements + Input Validation</strong>.</p>`},
+  {id:'q9',marks:'5M',priority:'High',topic:'Attacks',pyqs:['Syllabus'],q:'Explain Cross-Site Scripting (XSS) and its 3 types.',ans:`<p>Injecting malicious scripts into trusted webpages. Types: <strong>Stored, Reflected, DOM-based XSS</strong>.</p>`},
+  {id:'q10',marks:'2–3M',priority:'High',topic:'Attacks',pyqs:['Syllabus'],q:'What is a Birthday Attack?',ans:`<p>Cryptographic attack exploiting probability to find two different messages producing the <strong>same hash value</strong> (collision).</p>`},
+  {id:'q11',marks:'5M',priority:'High',topic:'Attacks',pyqs:['Syllabus'],q:'Explain Social Engineering, Drive-by Attack, and Malware Attack.',ans:`<p><strong>Social Engineering:</strong> Psychological manipulation. <strong>Drive-by:</strong> Infection just by visiting a hacked site. <strong>Malware:</strong> Viruses/worms/trojans/ransomware.</p>`},
+  {id:'q12',marks:'5M',priority:'High',topic:'Admin',pyqs:['Syllabus'],q:'Explain Security Planning, Risk Analysis, and Organizational Security Policy.',ans:`<p><strong>Security Planning:</strong> Steps to protect assets. <strong>Risk Analysis:</strong> Threat × Vulnerability × Impact. <strong>Policy:</strong> Written organizational security rules.</p>`},
+  {id:'q13',marks:'2–5M',priority:'Very High',topic:'Web',pyqs:['2026'],q:'Differentiate between HTTP and HTTPS. Explain Cookies and Caching.',ans:`<p><strong>HTTP (80):</strong> Unencrypted. <strong>HTTPS (443):</strong> Secured with SSL/TLS. <strong>Cookies:</strong> Small client session files. <strong>Caching:</strong> Speeds repeat loads.</p>`},
+  {id:'q14',marks:'5M',priority:'High',topic:'Web',pyqs:['Syllabus'],q:'Explain SSL/TLS and SET (Secure Electronic Transaction).',ans:`<p><strong>SSL/TLS:</strong> Encrypts web traffic &amp; authenticates servers. <strong>SET:</strong> Protects online credit-card payment transactions.</p>`},
+  {id:'q15',marks:'5–10M',priority:'Very High',topic:'Email',pyqs:['2026'],q:'Explain SMTP, POP3, and IMAP protocols with port numbers.',ans:`<p><strong>SMTP (25/587):</strong> Send mail. <strong>POP3 (110/995S):</strong> Download mail. <strong>IMAP (143/993S):</strong> Sync mail across devices.</p>`},
+  {id:'q16',marks:'2–3M',priority:'Very High',topic:'Email',pyqs:['2026'],q:'What is ICMP? Clarify the syllabus error!',ans:`<p><strong>ICMP = Internet Control Message Protocol</strong> (network-layer error/Ping diagnostics — <strong>NOT</strong> email!). The email access protocol is <strong>IMAP</strong>.</p>`},
+  {id:'q17',marks:'5M',priority:'Very High',topic:'Email',pyqs:['2024','2026'],q:'Explain PGP (Pretty Good Privacy) and S/MIME. Compare them.',ans:`<p>Both encrypt &amp; digitally sign emails. <strong>PGP:</strong> User-managed/web-of-trust (individuals). <strong>S/MIME:</strong> X.509 CA certificates (organizations).</p>`},
+  {id:'q18',marks:'2M',priority:'Medium',topic:'Defense',pyqs:['Syllabus'],q:'What is a DMZ (Demilitarized Zone)?',ans:`<p>An isolated buffer network placing public-facing servers (web/mail) separate from the internal LAN for extra security.</p>`}
+];
+
+function renderQBank(){
+  const q=(document.getElementById('qSearch').value||'').toLowerCase(), prio=document.getElementById('qPrioFilter').value, topic=document.getElementById('qTopicFilter').value, status=document.getElementById('qStatusFilter').value;
+  const f=QUESTIONS.filter(x=>{ const mt=(x.q+x.ans+x.pyqs.join(' ')).toLowerCase().includes(q), mp=prio==='all'||x.priority===prio, mto=topic==='all'||x.topic===topic, d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), ms=status==='all'||(status==='completed'&&d)||(status==='pending'&&!d)||(status==='starred'&&s); return mt&&mp&&mto&&ms; });
+  document.getElementById('qCounters').textContent=`Showing ${f.length}/${QUESTIONS.length} · ✓ ${state.completedQs.length} Done · ★ ${state.starredQs.length}`;
+  document.getElementById('qBankList').innerHTML=f.map((x,i)=>{ const d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), pc=x.priority==='Very High'?'vh':x.priority==='High'?'high':'med'; return `<div class="q-card ${d?'completed':''} ${s?'starred':''}"><div class="q-top"><div class="q-title" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">Q${i+1}. ${x.q} <span style="color:var(--muted);font-size:13px;">(${x.marks})</span></div><div class="tag-row" style="margin:0;"><span class="tag ${pc}">${x.priority}</span>${x.pyqs.map(p=>`<span class="tag pyq">${p}</span>`).join('')}</div></div><div class="q-actions"><button class="btn-sm" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">📖 Toggle Answer</button><button class="btn-sm" onclick="toggleQDone('${x.id}')">${d?'✓ Completed':'Mark Completed'}</button><button class="btn-sm" onclick="toggleQStar('${x.id}')">${s?'★ Review':'☆ Mark Review'}</button></div><div class="q-ans" id="ans-${x.id}">${x.ans}</div></div>`; }).join('')||'<div class="box">No matching questions.</div>';
+}
+function toggleQDone(id){ const i=state.completedQs.indexOf(id); if(i>=0)state.completedQs.splice(i,1); else state.completedQs.push(id); saveState(); renderQBank(); }
+function toggleQStar(id){ const i=state.starredQs.indexOf(id); if(i>=0)state.starredQs.splice(i,1); else state.starredQs.push(id); saveState(); renderQBank(); }
+
+const CRAM_CARDS = [
+  {id:'c1',cat:'Full Forms',q:'DoS & DDoS?',a:'Denial of Service / Distributed Denial of Service.'},
+  {id:'c2',cat:'Full Forms',q:'MITM?',a:'Man-in-the-Middle.'},
+  {id:'c3',cat:'Full Forms',q:'IDS & IPS?',a:'Intrusion Detection / Prevention System.'},
+  {id:'c4',cat:'Full Forms',q:'HTTP & HTTPS?',a:'Hypertext Transfer Protocol (Secure).'},
+  {id:'c5',cat:'Full Forms',q:'SSL & TLS?',a:'Secure Sockets Layer / Transport Layer Security.'},
+  {id:'c6',cat:'Full Forms',q:'SET?',a:'Secure Electronic Transaction.'},
+  {id:'c7',cat:'Full Forms',q:'SMTP?',a:'Simple Mail Transfer Protocol (SEND).'},
+  {id:'c8',cat:'Full Forms',q:'POP3?',a:'Post Office Protocol v3 (DOWNLOAD).'},
+  {id:'c9',cat:'Full Forms',q:'IMAP?',a:'Internet Message Access Protocol (SYNC).'},
+  {id:'c10',cat:'Full Forms',q:'ICMP? (Syllabus Correction!)',a:'Internet Control Message Protocol (Ping/Errors — NOT email!).'},
+  {id:'c11',cat:'Full Forms',q:'PGP?',a:'Pretty Good Privacy.'},
+  {id:'c12',cat:'Full Forms',q:'S/MIME?',a:'Secure/Multipurpose Internet Mail Extensions.'},
+  {id:'c13',cat:'Full Forms',q:'SQL & XSS?',a:'Structured Query Language / Cross-Site Scripting.'},
+  {id:'c14',cat:'Full Forms',q:'DMZ?',a:'Demilitarized Zone.'},
+  {id:'c15',cat:'Ports',q:'Port for HTTP?',a:'80.'},
+  {id:'c16',cat:'Ports',q:'Port for HTTPS?',a:'443.'},
+  {id:'c17',cat:'Ports',q:'Port for SMTP?',a:'25 (Submission: 587).'},
+  {id:'c18',cat:'Ports',q:'Port for POP3 / POP3S?',a:'110 / 995.'},
+  {id:'c19',cat:'Ports',q:'Port for IMAP / IMAPS?',a:'143 / 993.'},
+  {id:'c20',cat:'Ports',q:'Port for SSH / Telnet?',a:'SSH = 22 (secure) | Telnet = 23 (unencrypted).'},
+  {id:'c21',cat:'Ports',q:'Port for DNS & FTP?',a:'DNS = 53 | FTP = 20, 21.'},
+  {id:'c22',cat:'Attacks',q:'Attack finding 2 msgs with same hash?',a:'Birthday Attack.'},
+  {id:'c23',cat:'Attacks',q:'Infection simply by visiting a website?',a:'Drive-by Attack.'},
+  {id:'c24',cat:'Attacks',q:'Injecting scripts into web pages?',a:'XSS (Cross-Site Scripting).'},
+  {id:'c25',cat:'Attacks',q:'Tricking DB via unvalidated input?',a:'SQL Injection.'},
+  {id:'c26',cat:'Comparisons',q:'Firewall vs IDS vs IPS?',a:'Firewall = filter/block | IDS = alert | IPS = detect & block.'},
+  {id:'c27',cat:'Comparisons',q:'PGP vs S/MIME?',a:'PGP = Web-of-trust/personal | S/MIME = X.509 CA certs.'},
+  {id:'c28',cat:'Comparisons',q:'Phishing vs Spoofing?',a:'Phishing = deceptive message/site | Spoofing = fake identity/IP.'},
+  {id:'c29',cat:'Email',q:'3-word email protocol memory?',a:'SMTP = Send | POP3 = Download | IMAP = Sync.'},
+  {id:'c30',cat:'Defense',q:'Best fix for SQL Injection?',a:'Prepared Statements (Parameterized Queries).'}
+];
+function renderCram(){
+  const cats=['All','Full Forms','Ports','Attacks','Comparisons','Email','Defense'];
+  document.getElementById('cramCatFilters').innerHTML=cats.map(c=>`<button class="lab-chip ${cramCat===c?'active':''}" onclick="cramCat='${c}';renderCram()">${c}</button>`).join('');
+  document.getElementById('cramStats').textContent=`Mastered: ${state.masteredCram.length} / ${CRAM_CARDS.length}`;
+  document.getElementById('blurToggleBtn').textContent=`👁 Blur Mode: ${state.blurMode?'ON':'OFF'}`;
+  const g=document.getElementById('cramGrid'); g.className='cram-grid '+(state.blurMode?'blur-on':'');
+  g.innerHTML=CRAM_CARDS.filter(c=>cramCat==='All'||c.cat===cramCat).map(c=>{ const m=state.masteredCram.includes(c.id); return `<div class="cram-card ${m?'mastered':''}"><div><span class="tag" style="margin-bottom:6px;display:inline-block;">${c.cat}</span><div class="cram-q">${c.q}</div></div><div class="cram-a" onclick="this.classList.toggle('revealed')">${c.a}</div><div class="cram-foot"><span>1-Mark</span><label style="cursor:pointer;"><input type="checkbox" ${m?'checked':''} onchange="toggleCramMaster('${c.id}')" /> Mastered</label></div></div>`; }).join('');
+}
+function toggleBlurMode(){ state.blurMode=!state.blurMode; saveState(); renderCram(); }
+function toggleCramMaster(id){ const i=state.masteredCram.indexOf(id); if(i>=0)state.masteredCram.splice(i,1); else state.masteredCram.push(id); saveState(); renderCram(); }
+function switchArenaMode(m){ document.getElementById('arenaSR').style.display=m==='sr'?'block':'none'; document.getElementById('arenaMCQ').style.display=m==='mcq'?'block':'none'; document.getElementById('btnModeSR').className=m==='sr'?'btn-primary':'btn-sm'; document.getElementById('btnModeMCQ').className=m==='mcq'?'btn-primary':'btn-sm'; }
+function getSRDeck(){ let c=QUESTIONS.map(q=>({id:q.id,title:q.q,ans:q.ans,meta:`${q.marks} · ${q.pyqs.join(', ')}`})); if(srFilter==='starred') c=c.filter(x=>state.starredQs.includes(x.id)); else if(srFilter==='smart'){ const r=id=>state.srRatings[id]==='forgot'?0:!state.srRatings[id]?1:state.srRatings[id]==='shaky'?2:3; c.sort((a,b)=>r(a.id)-r(b.id)); } return c; }
+function renderSR(){ const d=getSRDeck(), h=document.getElementById('arenaSR'); const top=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="lab-chip ${srFilter==='smart'?'active':''}" onclick="srFilter='smart';srCurrentIdx=0;srRevealed=false;renderSR()">⚡ Smart Queue</button><button class="lab-chip ${srFilter==='all'?'active':''}" onclick="srFilter='all';srCurrentIdx=0;srRevealed=false;renderSR()">All (${QUESTIONS.length})</button><button class="lab-chip ${srFilter==='starred'?'active':''}" onclick="srFilter='starred';srCurrentIdx=0;srRevealed=false;renderSR()">★ Review (${state.starredQs.length})</button></div><span class="pill">${d.length?(srCurrentIdx%d.length)+1:0}/${d.length}</span></div>`; if(!d.length){ h.innerHTML=top+'<div class="box">No cards!</div>'; return; } const c=d[srCurrentIdx%d.length]; h.innerHTML=top+`<div class="box fp"><span class="tag pyq">${c.meta}</span><h3 style="margin:8px 0;">${c.title}</h3><textarea class="scratchpad" placeholder="Jot down keywords..."></textarea>${!srRevealed?`<button class="btn-primary" onclick="srRevealed=true;renderSR()">👁 Reveal Answer</button>`:`<div style="margin-top:12px;padding:12px;background:#0a0f1f;border-radius:10px;">${c.ans}</div><div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"><button class="btn-primary btn-danger" onclick="rateSR('${c.id}','forgot')">😵 Forgot</button><button class="btn-primary btn-warn" onclick="rateSR('${c.id}','shaky')">🤔 Shaky</button><button class="btn-primary btn-success" onclick="rateSR('${c.id}','known')">🔥 Mastered</button></div>`}</div>`; }
+function rateSR(id,r){ state.srRatings[id]=r; saveState(); srRevealed=false; srCurrentIdx++; renderSR(); }
+
+const MCQS = [
+  {q:'Which system filters network traffic according to security rules?',opts:['IDS','Firewall','POP3','SMTP'],ans:1,exp:'Firewall filters & allows/blocks traffic.'},
+  {q:'Which system detects suspicious network activity and raises alerts?',opts:['IDS','HTTP','IMAP','Cookie'],ans:0,exp:'IDS = Intrusion Detection System.'},
+  {q:'Which system BOTH detects AND automatically blocks intrusions?',opts:['IDS','IPS','SMTP','DNS'],ans:1,exp:'IPS = Intrusion Prevention System.'},
+  {q:'MITM stands for:',opts:['Multiple Internet Transfer','Man-in-the-Middle','Message Integrity Tool','Mail Transfer Mode'],ans:1,exp:'Hacker sits between two communicating parties.'},
+  {q:'Which protocol is mainly used to SEND email?',opts:['POP3','IMAP','SMTP','ICMP'],ans:2,exp:'SMTP = Simple Mail Transfer Protocol.'},
+  {q:'Which protocol downloads emails from server?',opts:['SMTP','POP3','ICMP','HTTP'],ans:1,exp:'POP3 = Download.'},
+  {q:'Which protocol retrieves & SYNCHRONIZES emails across devices?',opts:['IMAP','SMTP','ICMP','DNS'],ans:0,exp:'IMAP keeps mailboxes synced across devices.'},
+  {q:'Correct full form of ICMP (notes.pdf correction!)?',opts:['Internet Access Message Protocol','Internet Control Message Protocol','Internal Mail Protocol','Internet Copy Mode'],ans:1,exp:'ICMP is for Ping/error reporting — NOT email!'},
+  {q:'Which attack tries to find two different messages with the same hash?',opts:['DoS','Birthday Attack','Phishing','Drive-by'],ans:1,exp:'Exploits birthday-paradox collision probability.'},
+  {q:'Standard port for HTTP:',opts:['22','25','80','443'],ans:2,exp:'HTTP uses port 80; HTTPS uses port 443.'},
+  {q:'Standard port for HTTPS:',opts:['21','80','110','443'],ans:3,exp:'HTTPS secures HTTP over SSL/TLS on port 443.'},
+  {q:'Standard port for SMTP:',opts:['25','53','80','110'],ans:0,exp:'SMTP uses 25 (submission 587).'},
+  {q:'Standard port for POP3:',opts:['25','80','110','143'],ans:2,exp:'POP3 uses 110 (POP3S 995).'},
+  {q:'Standard port for IMAP:',opts:['23','110','143','443'],ans:2,exp:'IMAP uses 143 (IMAPS 993).'},
+  {q:'Standard port for SSH (secure remote login):',opts:['22','23','53','80'],ans:0,exp:'SSH = 22; Telnet = 23 (unencrypted).'},
+  {q:'Which attack injects malicious SQL like "\' OR \'1\'=\'1"?',opts:['XSS','SQL Injection','DoS','Phishing'],ans:1,exp:'SQLi exploits unvalidated DB query strings.'},
+  {q:'Best defense against SQL Injection:',opts:['Prepared Statements','Larger monitor','Telnet','Disable HTTPS'],ans:0,exp:'Parameterized queries prevent SQL execution.'},
+  {q:'Injecting malicious client-side scripts into a webpage is:',opts:['SQLi','XSS (Cross-Site Scripting)','POP3','DMZ'],ans:1,exp:'XSS runs attacker JS in victim browsers.'},
+  {q:'Overwhelming a server from MANY hijacked computers is:',opts:['DoS','DDoS','MITM','Phishing'],ans:1,exp:'Distributed Denial of Service.'},
+  {q:'Deceptive email tricking a user to reveal bank password:',opts:['Phishing','ICMP','Caching','SSH'],ans:0,exp:'Phishing is a type of Social Engineering.'},
+  {q:'Forging a source IP address to impersonate another machine:',opts:['IP Spoofing','Spam','Cookie','IMAP'],ans:0,exp:'IP Spoofing fakes origin identity.'},
+  {q:'Infection simply from visiting a compromised webpage:',opts:['Drive-by Attack','Birthday Attack','POP3','SMTP'],ans:0,exp:'Drive-by downloads exploit browser flaws.'},
+  {q:'PGP stands for:',opts:['Pretty Good Privacy','Private Gate Protocol','Public Group Pass','Packet Guard Plan'],ans:0,exp:'PGP secures email with personal/web-of-trust keys.'},
+  {q:'S/MIME uses which certificate standard?',opts:['X.509 digital certificates','MD5 only','ICMP','Cookies'],ans:0,exp:'S/MIME relies on CA-issued X.509 certs.'},
+  {q:'SET protocol secures:',opts:['Online electronic/card transactions','Printer drivers','Telnet','DNS'],ans:0,exp:'Secure Electronic Transaction.'},
+  {q:'Small files stored by browsers to remember logins/carts:',opts:['Cookies','Firewalls','Worms','Hashes'],ans:0,exp:'Cookies maintain state.'},
+  {q:'Storing copies of web pages for faster repeat loading:',opts:['Caching','Spoofing','Spamming','Phishing'],ans:0,exp:'Caching improves performance.'},
+  {q:'Ping utility relies on which protocol?',opts:['IMAP','POP3','ICMP','SMTP'],ans:2,exp:'ICMP handles diagnostics & Ping.'},
+  {q:'Trying every possible password combination is:',opts:['Brute-force Attack','Birthday Attack','XSS','DMZ'],ans:0,exp:'Exhaustive password guessing.'},
+  {q:'An isolated buffer network separating public servers from internal LAN:',opts:['DMZ','VPN','SMTP','Cookie'],ans:0,exp:'Demilitarized Zone adds an extra defense layer.'}
+];
+function renderMCQ(){
+  const host=document.getElementById('arenaMCQ'), indices=mcqSubset||MCQS.map((_,i)=>i); let score=0, missed=[]; if(mcqGraded){ indices.forEach(i=>{ if(mcqAnswers[i]===MCQS[i].ans)score++; else missed.push(i); }); }
+  host.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><h3>${mcqSubset?`Retaking Missed (${indices.length})`:'Unit 4 — 30-Q Mock MCQ Exam'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">${!mcqGraded?`<button class="btn-primary btn-success" onclick="mcqGraded=true;renderMCQ();window.scrollTo({top:0,behavior:'smooth'})">✅ Grade (${Object.keys(mcqAnswers).filter(k=>indices.includes(+k)).length}/${indices.length})</button>`:`<span class="pill" style="color:#6ee7b7;">Score: ${score}/${indices.length} (${Math.round(score/indices.length*100)}%)</span>${missed.length?`<button class="btn-primary btn-warn" onclick="retakeMissed()">🔁 Retake Missed (${missed.length})</button>`:''}<button class="btn-sm" onclick="mcqSubset=null;mcqAnswers={};mcqGraded=false;renderMCQ()">↺ Reset</button>`}</div></div>` +
+  indices.map((qi,p)=>{ const it=MCQS[qi], ch=mcqAnswers[qi]; return `<div class="mcq-item"><div style="font-weight:700;margin-bottom:6px;">${p+1}. ${it.q}</div>${it.opts.map((o,oi)=>{ let cl='mcq-opt'; if(mcqGraded){ if(oi===it.ans)cl+=' correct'; else if(ch===oi)cl+=' wrong'; } else if(ch===oi)cl+=' selected'; return `<button class="${cl}" ${mcqGraded?'disabled':''} onclick="mcqAnswers[${qi}]=${oi};renderMCQ()">${String.fromCharCode(65+oi)}. ${o}</button>`; }).join('')}${mcqGraded?`<div class="mcq-exp"><strong>${ch===it.ans?'✓ Correct':'✗ Incorrect'}</strong> — ${it.exp}</div>`:''}</div>`; }).join('');
+}
+function retakeMissed(){ const idx=mcqSubset||MCQS.map((_,i)=>i), m=idx.filter(i=>mcqAnswers[i]!==MCQS[i].ans); mcqSubset=m; m.forEach(i=>delete mcqAnswers[i]); mcqGraded=false; renderMCQ(); }
+function renderAll(){ updateTopStats(); renderCourse(); renderQBank(); renderCram(); }
+renderAll();
+</script>
+</body>
+</html>

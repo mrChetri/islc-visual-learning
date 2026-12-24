@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ISLC Unit 2: Program Security — Animated Visual Course</title>
+<style>
+  :root { --bg:#080f1f; --panel:#101a32; --panel-2:#162442; --panel-3:#1d2f56; --border:#273863; --text:#eef3ff; --muted:#98a9cf; --accent:#38bdf8; --accent-2:#34d399; --purple:#a78bfa; --amber:#fbbf24; --rose:#fb7185; --radius:16px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#162952,var(--bg) 56%); color:var(--text); line-height:1.62; min-height:100vh; padding-bottom:64px; }
+  @keyframes pulseGlow { 0%,100% { box-shadow:0 0 0 0 rgba(56,189,248,0.35); } 50% { box-shadow:0 0 22px 5px rgba(56,189,248,0.2); } }
+  @keyframes flowRight { 0% { stroke-dashoffset:48; } 100% { stroke-dashoffset:0; } }
+  @keyframes alarmFlash { 0%,100% { border-color:#ef4444; box-shadow:0 0 0 0 rgba(239,68,68,.55); } 50% { border-color:#fca5a5; box-shadow:0 0 20px 4px rgba(239,68,68,.35); } }
+  @keyframes popIn { 0% { transform:scale(.94); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+  @keyframes bounceDanger { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+  .flow-line { stroke-dasharray:10 6; animation:flowRight 1s linear infinite; }
+  .alarm-box { animation:alarmFlash 1.2s ease-in-out infinite; }
+  .anim-card { animation:popIn .26s ease; }
+
+  .topbar { position:sticky; top:0; z-index:40; background:rgba(8,15,31,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:12px 20px; }
+  .topbar-inner { max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .back-btn { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel); border:1px solid var(--border); }
+  .brand h1 { font-size:17px; font-weight:700; } .brand span { font-size:12px; color:var(--muted); display:block; }
+  .top-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .pill { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border); color:#cbd5e1; }
+  .btn-sm { cursor:pointer; font-size:12px; font-weight:600; padding:6px 11px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .btn-primary { cursor:pointer; font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; }
+  .btn-success { background:linear-gradient(135deg,#10b981,#059669); }
+  .btn-warn { background:linear-gradient(135deg,#f59e0b,#d97706); color:#111827; }
+  .btn-danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+
+  .container { max-width:1180px; margin:22px auto 0; padding:0 18px; }
+  .folder-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:22px; }
+  .folder-tab { cursor:pointer; text-align:left; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--border); color:var(--text); }
+  .folder-tab.active { background:linear-gradient(135deg,rgba(56,189,248,0.22),rgba(167,139,250,0.16)); border-color:var(--accent); }
+  .ft-kicker { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--accent); }
+  .ft-title { font-size:15px; font-weight:700; margin-top:2px; } .ft-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .folder-pane { display:none; } .folder-pane.active { display:block; }
+  .course-layout { display:grid; grid-template-columns:270px 1fr; gap:20px; align-items:start; }
+  @media (max-width:900px) { .course-layout { grid-template-columns:1fr; } }
+  .mod-nav { position:sticky; top:76px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px; }
+  .mod-nav h3 { font-size:13px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .mod-btn { width:100%; text-align:left; cursor:pointer; display:flex; align-items:flex-start; gap:9px; padding:10px 11px; margin-bottom:6px; border-radius:11px; background:transparent; border:1px solid transparent; color:var(--text); font-size:13px; }
+  .mod-btn.active { background:rgba(56,189,248,0.16); border-color:var(--accent); font-weight:600; }
+  .mod-btn .dot { width:20px; height:20px; border-radius:999px; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; background:var(--panel-2); border:1px solid var(--border); color:var(--muted); }
+  .mod-btn.done .dot { background:var(--accent-2); color:#052e16; border-color:var(--accent-2); }
+  .mod-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+  .mod-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+  .mod-header h2 { font-size:clamp(20px,2.4vw,26px); line-height:1.25; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.15); color:#bae6fd; border:1px solid rgba(56,189,248,0.35); }
+  .tag.pyq { background:rgba(251,191,36,0.15); color:#fde68a; border-color:rgba(251,191,36,0.4); }
+  .tag.vh { background:rgba(251,113,133,0.16); color:#fecdd3; border-color:rgba(251,113,133,0.4); }
+  .tag.high { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.4); }
+  .comic-box { margin:18px 0 22px; background:#091020; border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .comic-box img { width:100%; display:block; cursor:zoom-in; }
+  .comic-cap { padding:10px 14px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(22,36,66,0.75); border-top:1px solid var(--border); }
+  .box { border-radius:13px; padding:16px 18px; margin:16px 0; border:1px solid var(--border); background:var(--panel-2); }
+  .box h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; }
+  .box.fp { border-left:4px solid var(--accent); } .box.fp h4 { color:#7dd3fc; }
+  .box.def { border-left:4px solid var(--accent-2); background:rgba(16,185,129,0.09); } .box.def h4 { color:#6ee7b7; }
+  .box.takeaway { border-left:4px solid var(--amber); background:rgba(245,158,11,0.09); } .box.takeaway h4 { color:#fde68a; }
+  .box.analogy { border-left:4px solid var(--purple); background:rgba(139,92,246,0.09); } .box.analogy h4 { color:#ddd6fe; }
+  .def-quote { font-size:15.2px; font-weight:600; color:#fff; background:rgba(8,15,31,0.6); padding:12px 14px; border-radius:10px; border:1px dashed rgba(52,211,153,0.45); margin:8px 0; }
+  ul.clean { padding-left:20px; margin:8px 0; } ul.clean li { margin-bottom:5px; }
+  .table-wrap { overflow-x:auto; }
+  table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+  table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
+  table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
+
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+  .lab-head h4 { font-size:15px; color:#7dd3fc; }
+  .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .lab-chip { cursor:pointer; padding:7px 12px; border-radius:9px; font-size:12.5px; font-weight:600; background:var(--panel-2); color:var(--text); border:1px solid var(--border); }
+  .lab-chip.active { background:var(--accent); color:#061221; border-color:var(--accent); }
+  .lab-stage { background:#070d1b; border:1px solid #1f2f56; border-radius:12px; padding:16px; }
+  .lab-status { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--panel-2); font-size:13.5px; }
+  .lab-input { background:#0c152b; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-family:monospace; font-size:14px; }
+  .mem-cells { display:grid; grid-template-columns:repeat(12,minmax(32px,1fr)); gap:5px; overflow-x:auto; margin:12px 0; }
+  .mem-cell { height:48px; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:monospace; font-weight:800; font-size:13px; border:2px solid #274074; background:#0d1a38; transition:all .25s; }
+  .mem-cell small { font-size:9px; color:#94a3b8; font-weight:600; }
+  .mem-cell.safe { border-color:#34d399; background:#0a2c24; color:#6ee7b7; }
+  .mem-cell.ret { border-color:#fbbf24; background:#3a2208; color:#fde68a; }
+  .mem-cell.smashed { border-color:#ef4444; background:#5f0e21; color:#fff; animation:bounceDanger .5s infinite; }
+
+  .blueprint-toggle { width:100%; text-align:left; cursor:pointer; padding:15px 18px; border-radius:14px; background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(56,189,248,0.12)); border:1px solid rgba(251,191,36,0.4); color:var(--text); font-weight:700; font-size:15px; display:flex; justify-content:space-between; margin-bottom:14px; }
+  .blueprint-body { display:none; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; } .blueprint-body.open { display:block; }
+  .filter-bar { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-bar input, .filter-bar select { background:#091022; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 12px; font-size:13px; } .filter-bar input { flex:1; min-width:200px; }
+  .q-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .q-card.completed { border-left:4px solid var(--accent-2); } .q-card.starred { box-shadow:inset 0 0 0 1px rgba(251,191,36,0.45); }
+  .q-top { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  .q-title { font-size:15.5px; font-weight:700; cursor:pointer; flex:1; }
+  .q-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .q-ans { display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); font-size:14px; } .q-ans.open { display:block; }
+  .cram-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .cram-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .cram-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cram-card.mastered { border-color:var(--accent-2); background:rgba(16,185,129,0.07); }
+  .cram-q { font-weight:700; font-size:14px; color:#bae6fd; }
+  .cram-a { font-size:13.5px; color:var(--text); background:#091124; padding:10px 12px; border-radius:9px; border:1px solid #1e315d; cursor:pointer; transition:filter .2s; }
+  .blur-on .cram-a:not(.revealed) { filter:blur(6px); user-select:none; }
+  .cram-foot { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .arena-switch { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .sr-box, .mcq-box { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .scratchpad { width:100%; min-height:84px; margin:12px 0; padding:11px 13px; border-radius:10px; background:#091022; color:var(--text); border:1px solid var(--border); font-family:inherit; }
+  .mcq-item { background:#0b1327; border:1px solid var(--border); border-radius:13px; padding:16px; margin-bottom:12px; }
+  .mcq-opt { display:block; width:100%; text-align:left; cursor:pointer; margin-top:7px; padding:9px 12px; border-radius:9px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); font-size:13.5px; }
+  .mcq-opt.selected { border-color:var(--accent); background:rgba(56,189,248,0.2); }
+  .mcq-opt.correct { border-color:var(--accent-2); background:rgba(16,185,129,0.22); }
+  .mcq-opt.wrong { border-color:var(--rose); background:rgba(244,63,94,0.22); }
+  .mcq-exp { margin-top:9px; font-size:13px; color:#cbd5e1; padding:9px 11px; border-radius:8px; background:rgba(56,189,248,0.1); }
+  .lightbox { display:none; position:fixed; inset:0; z-index:100; background:rgba(4,8,18,0.94); align-items:center; justify-content:center; padding:24px; cursor:zoom-out; }
+  .lightbox.open { display:flex; } .lightbox img { max-width:96vw; max-height:92vh; border-radius:12px; }
+  .mod-footer-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><a class="back-btn" href="index.html">← Hub</a><div><h1>Unit 2: Program Security</h1><span>ISLC (CIT0500404) · 10 Lectures · Source of Truth: notes.pdf pp. 45–64</span></div></div>
+  <div class="top-actions"><span class="pill" id="topStats">0/6 Modules · 0/16 Qs · 0/28 Cram</span><button class="btn-sm" onclick="exportProgress()">⬇ Export</button><button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆ Import</button><input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" /></div>
+</div></header>
+
+<div class="container">
+  <nav class="folder-tabs">
+    <button class="folder-tab active" onclick="switchFolder('course',this)"><div class="ft-kicker">Folder 1</div><div class="ft-title">Interactive Course</div><div class="ft-sub">6 Modules · Deep Animated Labs</div></button>
+    <button class="folder-tab" onclick="switchFolder('qbank',this)"><div class="ft-kicker">Folder 2</div><div class="ft-title">Exam Question Bank</div><div class="ft-sub">Blueprint · 16 PYQ &amp; Notes Qs</div></button>
+    <button class="folder-tab" onclick="switchFolder('cram',this)"><div class="ft-kicker">Folder 3</div><div class="ft-title">1-Mark Rapid-Fire Facts</div><div class="ft-sub">28 Section-A Cram Cards · Blur Mode</div></button>
+    <button class="folder-tab" onclick="switchFolder('arena',this)"><div class="ft-kicker">Folder 4</div><div class="ft-title">Test &amp; Spaced Repetition</div><div class="ft-sub">Active Recall Deck + 30-Q Mock Exam</div></button>
+  </nav>
+  <section id="folder-course" class="folder-pane active"><div class="course-layout"><aside class="mod-nav"><h3>Unit 2 Modules (6)</h3><div id="modNavList"></div></aside><main id="modContent"></main></div></section>
+  <section id="folder-qbank" class="folder-pane">
+    <button class="blueprint-toggle" onclick="document.getElementById('blueprintBody').classList.toggle('open')"><span>📐 Gauhati University Unit 2 Exam Blueprint (1M–10M)</span><span>Expand ▾</span></button>
+    <div id="blueprintBody" class="blueprint-body"><div class="table-wrap"><table class="styled"><thead><tr><th>Marks</th><th>Winning Structure</th></tr></thead><tbody>
+      <tr><td><strong>2M</strong></td><td>Exact definition + 1 example (Buffer Overflow, TOCTTOU, Ransomware, Spyware, Auth vs Authz).</td></tr>
+      <tr><td><strong>5M</strong></td><td>Program Errors (3 classic types table — 2026!) OR Virus vs Worm vs Trojan table (2024!).</td></tr>
+      <tr><td><strong>10M</strong></td><td>Memory &amp; Address Protection (Base &amp; Limit Registers + Paging + Segmentation + Modes + Diagram — 2026!).</td></tr>
+    </tbody></table></div></div>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search buffer overflow, TOCTTOU, virus, worm, ransomware, memory, 2026..." oninput="renderQBank()" />
+      <select id="qPrioFilter" onchange="renderQBank()"><option value="all">All Priorities</option><option value="Very High">Very High</option><option value="High">High</option><option value="Medium">Medium</option></select>
+      <select id="qTopicFilter" onchange="renderQBank()"><option value="all">All Topics</option><option value="Program Errors">Program Errors</option><option value="Malware">Malware &amp; Threats</option><option value="Controls">Controls &amp; Issues</option><option value="OS Protection">OS Protection</option></select>
+      <select id="qStatusFilter" onchange="renderQBank()"><option value="all">All Status</option><option value="starred">★ Review</option><option value="completed">✓ Completed</option><option value="pending">○ Pending</option></select>
+      <span class="pill" id="qCounters">0 / 0</span>
+    </div>
+    <div id="qBankList"></div>
+  </section>
+  <section id="folder-cram" class="folder-pane">
+    <div class="cram-controls"><div style="display:flex;flex-wrap:wrap;gap:6px;" id="cramCatFilters"></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><span class="pill" id="cramStats">Mastered: 0 / 28</span><button class="btn-sm" id="blurToggleBtn" onclick="toggleBlurMode()">👁 Blur Mode: OFF</button></div></div>
+    <div class="cram-grid" id="cramGrid"></div>
+  </section>
+  <section id="folder-arena" class="folder-pane">
+    <div class="arena-switch"><button class="btn-primary" id="btnModeSR" onclick="switchArenaMode('sr')">🧠 Mode A: Spaced Repetition</button><button class="btn-sm" id="btnModeMCQ" onclick="switchArenaMode('mcq')">📝 Mode B: 30-Q Mock MCQ Exam</button></div>
+    <div id="arenaSR" class="sr-box"></div><div id="arenaMCQ" class="mcq-box" style="display:none;"></div>
+  </section>
+</div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt="Zoomed comic" /></div>
+
+<script>
+const STORAGE_KEY = 'islc_unit2';
+const defaultState = { totalModules:6, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
+let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
+let labBufTxt='HELLO12345', labBufGuard=false;
+let labTocStep=0, labTocLock=false, labTocTimer=null;
+let labMalType='worm', labMalTick=0, labMalTimer=null;
+let labMemAddr=1400, labBase=1000, labLimit=800;
+let labMfa=[true,true,false];
+
+function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
+function updateTopStats(){ document.getElementById('topStats').textContent=`${state.completedModules.length}/${MODULES.length} Modules · ${state.completedQs.length}/${QUESTIONS.length} Qs · ${state.masteredCram.length}/${CRAM_CARDS.length} Cram`; }
+function exportProgress(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download='islc_unit2_progress.json'; a.click(); }
+function importProgress(ev){ const f=ev.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=e=>{ try{ state={...defaultState,...JSON.parse(e.target.result)}; saveState(); renderAll(); alert('Backup restored!'); }catch{ alert('Invalid JSON'); } }; r.readAsText(f); }
+function openLightbox(s){ document.getElementById('lightboxImg').src=s; document.getElementById('lightbox').classList.add('open'); }
+function switchFolder(n,b){ document.querySelectorAll('.folder-pane').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.folder-tab').forEach(x=>x.classList.remove('active')); document.getElementById('folder-'+n).classList.add('active'); b.classList.add('active'); if(n==='arena'){renderSR();renderMCQ();} }
+
+const MODULES = [
+  { id:'m1', short:'1. Buffer Overflow & Errors', title:'Program Security & Buffer Overflow', priority:'Very High', pyqs:['2026 (5M!)'], comic:'assets/unit2_program_errors.jpg', comicCap:'Nano Banana Visual: Buffer Overflow, Incomplete Mediation & TOCTTOU Race Condition. Click to zoom.',
+    fp:`Think of a <strong>Buffer</strong> as a row of 8 tiny numbered cups holding your password. If a programmer forgets to check the input length and you pour in <strong>12 letters</strong>, the extra 4 letters spill over into neighboring memory—overwriting critical variables or the <strong>Return Address</strong>!`,
+    analogy:`<strong>Real-World Analogy:</strong> Pouring a 1-liter bottle into an 8-ounce glass — the overflow spills right onto the laptop keyboard next to it!`,
+    examDef:`<strong>Buffer Overflow</strong> occurs when a program writes more data into a memory buffer than its allocated capacity, overwriting adjacent memory and causing crashes or security vulnerabilities.`,
+    formula:`Memory Trick: <strong>Buffer Overflow = Extra Data · Incomplete Mediation = Missing Checks · TOCTTOU = Time Gap</strong>`,
+    detailsHtml:`<ul class="clean" style="font-size:14px;"><li><strong>Causes:</strong> Improper input validation, lack of size checking, unsafe functions, bad memory management.</li><li><strong>Prevention:</strong> Validate input, check buffer size, use safer functions, apply memory protection, regular testing.</li></ul>`,
+    takeaway:`<strong>2026 asked Program Errors for 5 marks!</strong> Always contrast all 3 classic errors (Buffer Overflow, Incomplete Mediation, TOCTTOU) in a neat table.`,
+    labType:'buffer' },
+  { id:'m2', short:'2. Incomplete Med. & TOCTTOU', title:'Incomplete Mediation & TOCTTOU (Race Condition)', priority:'Very High', pyqs:['2026 (5M!)'], comic:'assets/unit2_program_errors.jpg', comicCap:'Remember: Incomplete Mediation skips checks; TOCTTOU exploits the gap between Check and Use!',
+    fp:`Two sneaky logic bugs:<br>• <strong>Incomplete Mediation:</strong> Checking permission on Request #1 (login), then forgetting to check Request #2 — so the hacker sneaks past!<br>• <strong>TOCTTOU (Time-of-Check to Time-of-Use):</strong> Checking a file is safe at 12:00:00, blinking for 1 millisecond while a hacker swaps it with malware, then opening the evil file at 12:00:01!`,
+    analogy:`<strong>Real-World Analogy:</strong> A bouncer checks your ticket at the entrance (Check), looks away for 2 seconds, and a stranger slips into your seat (Use)!`,
+    examDef:`• <strong>Incomplete Mediation:</strong> Failing to validate every request or access properly.<br>• <strong>TOCTTOU:</strong> A race condition where a resource changes between the time it is <strong>checked</strong> and the time it is <strong>used</strong>.`,
+    formula:`TOCTTOU Fix: <strong>Atomic Operations + Resource Locking + Rechecking Critical Conditions</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;">Always validate <em>every</em> user request on the server side — never trust client-side checks alone.</p>`,
+    takeaway:`Play the live **TOCTTOU Race-Condition Animator** below and turn ON the Atomic Lock Shield to watch the attack fail!`,
+    labType:'tocttou' },
+  { id:'m3', short:'3. Malicious Code & Malware', title:'Malware: Virus, Worm, Trojan, Spyware, Ransomware, Logic Bomb & Backdoor', priority:'Very High', pyqs:['2024 (5M!)','2026 (10M!)'], comic:'assets/unit2_malware.jpg', comicCap:'Nano Banana Visual: Virus (attaches), Worm (spreads alone), Trojan (disguises), Ransomware (locks & demands payment).',
+    fp:`<strong>Malicious Code (Malware)</strong> is any program written to harm, steal, spy, or hijack systems. Each member of the malware family has one signature superpower — learn the 3-word verb for each and you'll never forget it!`,
+    analogy:`<strong>3 Signature Words:</strong> <strong>Virus</strong> = <em>Attaches</em> (needs a host file). <strong>Worm</strong> = <em>Spreads</em> (walks networks alone!). <strong>Trojan</strong> = <em>Disguises</em> (looks like a free game!). <strong>Ransomware</strong> = <em>Locks</em> (demands payment!).`,
+    examDef:`<strong>Malicious Code (Malware):</strong> Software designed to damage systems, steal data, disrupt operations, or gain unauthorized access.<br>Types: <strong>Virus, Worm, Trojan Horse, Spyware, Ransomware, Logic Bomb, Backdoor</strong>.`,
+    formula:`5 Virus Types: <strong>Boot Sector · File Infector · Macro · Multipartite · Polymorphic</strong>`,
+    detailsHtml:`<div class="table-wrap"><table class="styled"><thead><tr><th>Virus</th><th>Worm</th><th>Trojan Horse</th></tr></thead><tbody>
+      <tr><td>Attaches to host file</td><td>Independent program</td><td>Disguises as genuine app</td></tr>
+      <tr><td>Needs host execution</td><td>Spreads automatically via networks</td><td>Tricks user into running it</td></tr>
+      <tr><td>Ex: File-infecting virus</td><td>Ex: WannaCry (worm-like ransomware)</td><td>Ex: Fake utility stealing data</td></tr>
+    </tbody></table></div>`,
+    takeaway:`Asked in <strong>BOTH 2024 (5M) &amp; 2026 (definitions)!</strong> Watch the animated **Malware Network Spread Simulator** below!`,
+    labType:'malware' },
+  { id:'m4', short:'4. Controls & Security Issues', title:'Controls Against Malicious Programs & Security Issues', priority:'High', pyqs:['Syllabus'], comic:'assets/unit2_malware.jpg', comicCap:'Remember the 4-layer defense: Prevention + Detection + Removal + Recovery!',
+    fp:`No single shield stops every attack — you stack defenses like layers of an onion! Updated OS patches close holes, firewalls block network worms, antivirus detects known viruses, and offline backups save you from <strong>Ransomware</strong>!`,
+    analogy:`<strong>Real-World Analogy — Home Security:</strong> Locks (Access Control) + CCTV (Monitoring) + Smoke Alarm (Antivirus) + Insurance/Copy of Documents (Backups)!`,
+    examDef:`<strong>Controls against Malicious Programs:</strong> Security measures to <strong>prevent, detect, remove, and recover</strong> from harmful software — Antivirus, Regular Updates, Access Control, Input Validation, Firewall, Backups, User Awareness, Application Control.`,
+    formula:`4-Pillar Formula: <strong>Prevention + Detection + Removal + Recovery</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>Major Program Security Issues:</strong> Buffer Overflow, Incomplete Mediation, TOCTTOU, Malicious Code, Unauthorized Access, Weak Auth, Improper Input Validation, Data Theft, Software Vulnerabilities.</p>`,
+    takeaway:`Pairs perfectly with 5–10M Malware questions to round out your conclusion and earn extra marks!`,
+    labType:'malware' },
+  { id:'m5', short:'5. Memory & Address Protection', title:'OS Protection: Memory & Address Protection (Base & Limit Registers)', priority:'Very High', pyqs:['2026 (10M!)'], comic:'assets/unit2_os_protection.jpg', comicCap:'Nano Banana Visual: Fenced memory lanes (Base & Limit Registers), Access Control R/W/X, and MFA.',
+    fp:`Imagine 10 apps running on your phone simultaneously — WhatsApp, Chrome, and your Banking App. Without <strong>Memory &amp; Address Protection</strong>, a buggy game could peek straight into your Banking App's RAM and read your PIN! The OS gives every process its own fenced yard using two CPU hardware registers: <strong>Base Register</strong> (starting address) and <strong>Limit Register</strong> (size of yard). Every single memory request is checked — step outside the fence and the CPU yells <strong>TRAP: Access Denied!</strong>`,
+    analogy:`<strong>Real-World Analogy — Apartment Keys:</strong> Base Register = your floor number. Limit Register = width of your flat. Try walking into your neighbor's bedroom? Wall blocks you!`,
+    examDef:`<strong>Memory &amp; Address Protection</strong> are OS mechanisms ensuring each process accesses ONLY its permitted memory range using <strong>Base &amp; Limit Registers, Paging, Segmentation, Access Permissions (R/W/X), and User/Kernel Modes</strong>.`,
+    formula:`Hardware Rule: <strong>Base ≤ Requested Address &lt; (Base + Limit)</strong> → ALLOW, else <strong>TRAP / DENY!</strong>`,
+    detailsHtml:`<ul class="clean" style="font-size:14px;"><li><strong>Paging:</strong> Fixed-size pages with protection bits.</li><li><strong>Segmentation:</strong> Logical segments (code, data, stack).</li><li><strong>User Mode vs Kernel Mode:</strong> Restricts ordinary apps from privileged OS instructions.</li><li><strong>Process Isolation:</strong> Keeps processes separated from each other and the kernel.</li></ul>`,
+    takeaway:`<strong>2026 DIRECT 10-MARK QUESTION!</strong> Draw the diagram (Process → Address Request → OS Base/Limit Check → Valid=Permit / Invalid=Deny) and list all 9 points from <code>notes.pdf</code> p. 56!`,
+    labType:'memory' },
+  { id:'m6', short:'6. Access Control, Files & Auth', title:'Access Control (DAC/MAC/RBAC), File Protection & User Authentication', priority:'High', pyqs:['Syllabus'], comic:'assets/unit2_os_protection.jpg', comicCap:'Authentication checks WHO you are; Authorization checks WHAT you can access!',
+    fp:`Three guards stand between a stranger and your files: <strong>Authentication</strong> proves <em>WHO</em> you are (Password, OTP, Fingerprint), <strong>Access Control</strong> decides <em>WHAT</em> you're allowed to touch (DAC/MAC/RBAC), and <strong>File Protection</strong> locks the actual file (R/W/X permissions, ACLs, Encryption, Backups, Auditing)!`,
+    analogy:`<strong>Real-World Analogy — College Campus:</strong> Showing your Student ID at the gate = <strong>Authentication</strong>. Being allowed into the Library but NOT the Exam Question Vault = <strong>Authorization / RBAC</strong>!`,
+    examDef:`• <strong>DAC:</strong> Owner decides access | <strong>MAC:</strong> Central policy/classification | <strong>RBAC:</strong> Permissions by job role.<br>• <strong>Authentication</strong> (WHO you are) vs <strong>Authorization</strong> (WHAT you can do).<br>• <strong>MFA:</strong> 2+ factors (e.g., Password + OTP).`,
+    formula:`3 MFA Factors: <strong>Something You KNOW (Password) · HAVE (OTP/Token) · ARE (Biometric)</strong>`,
+    detailsHtml:`<p style="font-size:14px;color:#cbd5e1;"><strong>6 File Protection Methods:</strong> File Permissions (R/W/X), Password Protection, Access Control Lists (ACLs), Encryption, Backup, File Auditing.</p>`,
+    takeaway:`Always include the crisp 4-row <strong>Authentication vs Authorization</strong> table if asked for 2M or 5M!`,
+    labType:'mfa' }
+];
+
+function renderCourse(){
+  document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
+  const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
+  document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
+    <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
+    <div class="comic-box"><img src="${m.comic}" alt="${m.title}" onclick="openLightbox('${m.comic}')" /><div class="comic-cap"><span>${m.comicCap}</span><button class="btn-sm" onclick="openLightbox('${m.comic}')">🔍 Zoom</button></div></div>
+    <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
+    <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
+    <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
+    ${m.detailsHtml||''}
+    <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    <div class="lab-box" id="labHost"></div>
+    <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
+  </div>`;
+  renderLab(m.labType);
+}
+function selectModule(i){ if(i<0||i>=MODULES.length)return; if(labTocTimer){clearInterval(labTocTimer);labTocTimer=null;} if(labMalTimer){clearInterval(labMalTimer);labMalTimer=null;} activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
+function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
+
+function renderLab(t){
+  const h=document.getElementById('labHost'); if(!h)return;
+  if(t==='buffer'){
+    const raw = labBufGuard ? labBufTxt.slice(0,8) : labBufTxt.slice(0,12);
+    const smashed = !labBufGuard && labBufTxt.length > 8;
+    const cells=[];
+    for(let i=0;i<12;i++){
+      const isRet = i>=8;
+      const ch = raw[i] || '';
+      const cls = isRet ? (ch?'smashed':'ret') : 'safe';
+      cells.push(`<div class="mem-cell ${cls}"><small>${isRet?'RET+'+(i-8):'BUF['+i+']'}</small><span>${ch||'·'}</span></div>`);
+    }
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 1: Live 8-Byte Buffer Overflow Stack Simulator</h4><span class="tag" style="color:${smashed?'#fda4af':'#6ee7b7'}">${smashed?'🚨 STACK SMASHED!':'✓ Memory Safe'}</span></div>
+    <div class="lab-controls">
+      <input class="lab-input" value="${labBufTxt}" oninput="labBufTxt=this.value;renderLab('buffer')" placeholder="Type > 8 chars!" />
+      <button class="lab-chip" onclick="labBufTxt='HELLO';renderLab('buffer')">Safe (5 chars)</button>
+      <button class="lab-chip" onclick="labBufTxt='AAAAABBBXXXX';renderLab('buffer')">Attack (12 chars!)</button>
+      <button class="lab-chip ${labBufGuard?'active':''}" onclick="labBufGuard=!labBufGuard;renderLab('buffer')">${labBufGuard?'🛡️ Bounds Check: ON':'🔓 Bounds Check: OFF'}</button>
+    </div>
+    <div class="lab-stage">
+      <div class="mem-cells">${cells.join('')}</div>
+      <div class="lab-status ${smashed?'alarm-box':''}">${smashed?'🚨 <strong>BUFFER OVERFLOW!</strong> Extra bytes spilled past <code>BUF[7]</code> and overwrote the <strong>Return Address (RET)</strong> — attacker can crash or hijack the program!':labBufGuard?'🛡️ <strong>PROTECTED!</strong> Bounds checking truncated input to 8 safe bytes — RET memory untouched!':'✅ All data fits safely inside the allocated 8-byte buffer.'}</div>
+    </div>`;
+  } else if(t==='tocttou'){
+    const steps=[
+      ['T = 0 ms: CHECK','OS checks <code>/tmp/doc.txt</code> → SAFE user file!'],
+      ['T = 2 ms: TIME GAP!','Attacker sneaks into the microsecond gap and swaps <code>doc.txt</code> → malicious symlink to <code>/etc/passwd</code>!'],
+      ['T = 4 ms: USE',labTocLock?'🛡️ <strong>ATOMIC LOCK BLOCKED SWAP!</strong> File remained locked from Check → Use — safe operation!':'💥 <strong>TOCTTOU EXPLOITED!</strong> Program blindly opens the swapped evil file using admin privileges!']
+    ];
+    const [st,desc]=steps[labTocStep];
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 2: TOCTTOU Race-Condition Timeline</h4></div>
+    <div class="lab-controls">
+      <button class="lab-chip active" onclick="toggleTocPlay()">${labTocTimer?'⏸ Pause':'▶ Auto-Play Race'}</button>
+      ${[0,1,2].map(i=>`<button class="lab-chip ${labTocStep===i?'active':''}" onclick="labTocStep=${i};renderLab('tocttou')">${steps[i][0]}</button>`).join('')}
+      <button class="lab-chip" style="${labTocLock?'background:#10b981;color:#052e16;':''}" onclick="labTocLock=!labTocLock;renderLab('tocttou')">${labTocLock?'🔒 Atomic Lock: ON':'🔓 Atomic Lock: OFF'}</button>
+    </div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 680 120" width="100%" style="max-height:125px;">
+        <line x1="60" y1="60" x2="620" y2="60" stroke="#38bdf8" stroke-width="4" class="flow-line"/>
+        <circle cx="110" cy="60" r="22" fill="${labTocStep===0?'#10b981':'#162a52'}" stroke="#34d399" stroke-width="2"/><text x="110" y="64" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">CHECK</text>
+        <rect x="255" y="34" width="170" height="52" rx="10" fill="${labTocLock?'#064e3b':labTocStep===1?'#7f1d1d':'#2a1828'}" stroke="${labTocLock?'#34d399':'#fb7185'}" stroke-width="2"/>
+        <text x="340" y="56" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">${labTocLock?'LOCKED ATOMICALLY':'RACE GAP (SWAP!)'}</text>
+        <text x="340" y="73" text-anchor="middle" fill="#fde68a" font-size="9.5">${labTocLock?'No swap allowed':'Hacker replaces file'}</text>
+        <circle cx="570" cy="60" r="22" fill="${labTocStep===2?(labTocLock?'#10b981':'#ef4444'):'#162a52'}" stroke="#fbbf24" stroke-width="2"/><text x="570" y="64" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">USE</text>
+      </svg>
+      <div class="lab-status ${labTocStep===2&&!labTocLock?'alarm-box':''}"><strong>${st}:</strong> ${desc}</div>
+    </div>`;
+  } else if(t==='malware'){
+    const nodes=[{x:100,y:65},{x:260,y:35},{x:260,y:105},{x:430,y:35},{x:430,y:105},{x:590,y:65}];
+    const inf = labMalType==='worm' ? Math.min(6,labMalTick+1) : labMalType==='virus' ? Math.min(4,Math.floor(labMalTick/1.2)+1) : labMalType==='trojan' ? (labMalTick>=1?2:1) : Math.min(6,labMalTick+1);
+    const labelMap={virus:'🦠 Virus (Attaches & spreads on host run)',worm:'🐛 Worm (Self-replicates across network!)',trojan:'🎁 Trojan (Disguised app lets hacker in)',ransom:'🔒 Ransomware (Encrypts & locks every PC!)'};
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 3: Malware Network Spread Simulator</h4><span class="tag">${inf} / 6 PCs Affected</span></div>
+    <div class="lab-controls">
+      ${[['worm','🐛 Worm'],['virus','🦠 Virus'],['trojan','🎁 Trojan'],['ransom','🔒 Ransomware']].map(([k,v])=>`<button class="lab-chip ${labMalType===k?'active':''}" onclick="labMalType='${k}';labMalTick=0;renderLab('malware')">${v}</button>`).join('')}
+      <button class="lab-chip active" onclick="toggleMalPlay()">${labMalTimer?'⏸ Pause':'▶ Spread Animation'}</button>
+      <button class="lab-chip" onclick="labMalTick=0;renderLab('malware')">↺ Reset</button>
+    </div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 680 140" width="100%" style="max-height:145px;">
+        ${[[0,1],[0,2],[1,3],[2,4],[3,5],[4,5]].map(([a,b])=>`<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="${b<inf?'#fb7185':'#2d4270'}" stroke-width="${b<inf?3:1.5}" class="${b<inf?'flow-line':''}"/>`).join('')}
+        ${nodes.map((n,i)=>{ const bad=i<inf; const col=labMalType==='ransom'?'#fbbf24':'#ef4444'; return `<circle cx="${n.x}" cy="${n.y}" r="22" fill="${bad?'#4c0519':'#0e2445'}" stroke="${bad?col:'#38bdf8'}" stroke-width="2.5"/><text x="${n.x}" y="${n.y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${bad?(labMalType==='ransom'?'LOCK':'INF'):'PC'+(i+1)}</text>`; }).join('')}
+      </svg>
+      <div class="lab-status"><strong>${labelMap[labMalType]}</strong> — Hit <em>Spread Animation</em> to see how fast each malware type moves through 6 connected machines!</div>
+    </div>`;
+  } else if(t==='memory'){
+    const maxAllowed = labBase + labLimit;
+    const valid = labMemAddr >= labBase && labMemAddr < maxAllowed;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 4: Base &amp; Limit Register Hardware Gate (MMU)</h4><span class="tag" style="color:${valid?'#6ee7b7':'#fda4af'}">${valid?'✓ ACCESS PERMITTED':'✗ TRAP: DENIED!'}</span></div>
+    <div class="lab-controls">
+      <label style="font-size:12.5px;width:100%;">Process Requested Address: <strong>${labMemAddr}</strong> (Allowed: <code>${labBase} – ${maxAllowed-1}</code>)
+        <input type="range" min="400" max="2400" step="20" value="${labMemAddr}" style="width:100%;accent-color:#38bdf8;" oninput="labMemAddr=+this.value;renderLab('memory')" />
+      </label>
+    </div>
+    <div class="lab-stage">
+      <svg viewBox="0 0 680 120" width="100%" style="max-height:125px;">
+        <rect x="20" y="34" width="140" height="52" rx="10" fill="#13254a" stroke="#38bdf8" stroke-width="2"/><text x="90" y="56" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">User Process</text><text x="90" y="73" text-anchor="middle" fill="#fde68a" font-size="11">Addr: ${labMemAddr}</text>
+        <line x1="160" y1="60" x2="245" y2="60" stroke="${valid?'#34d399':'#fb7185'}" stroke-width="3" class="flow-line"/>
+        <rect x="245" y="24" width="190" height="72" rx="12" fill="#182a52" stroke="#a78bfa" stroke-width="2"/><text x="340" y="50" text-anchor="middle" fill="#ddd6fe" font-size="11.5" font-weight="800">OS Base/Limit Check</text><text x="340" y="70" text-anchor="middle" fill="#fff" font-size="10.5">${labBase} ≤ ${labMemAddr} &lt; ${maxAllowed}?</text>
+        <line x1="435" y1="60" x2="510" y2="60" stroke="${valid?'#34d399':'#ef4444'}" stroke-width="3" class="flow-line"/>
+        <rect x="510" y="34" width="150" height="52" rx="10" fill="${valid?'#064e3b':'#5f0e21'}" stroke="${valid?'#34d399':'#ef4444'}" stroke-width="2"/><text x="585" y="64" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${valid?'✓ ALLOWED':'✗ TRAP / DENY'}</text>
+      </svg>
+      <div class="lab-status ${valid?'':'alarm-box'}">${valid?'✅ Legal address inside Process A’s fenced memory lane!':'🚨 <strong>SEGMENTATION FAULT!</strong> Process tried to touch OS Kernel or another app’s memory — blocked instantly!'}</div>
+    </div>`;
+  } else if(t==='mfa'){
+    const cnt=labMfa.filter(Boolean).length;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Interactive Lab 5: Multi-Factor Authentication (MFA) Strength Meter</h4><span class="tag">${cnt>=2?'✓ Strong MFA':'⚠️ Weak Single-Factor'}</span></div>
+    <div class="lab-controls">
+      <button class="lab-chip ${labMfa[0]?'active':''}" onclick="labMfa[0]=!labMfa[0];renderLab('mfa')">🔑 Know: Password</button>
+      <button class="lab-chip ${labMfa[1]?'active':''}" onclick="labMfa[1]=!labMfa[1];renderLab('mfa')">📱 Have: OTP / Token</button>
+      <button class="lab-chip ${labMfa[2]?'active':''}" onclick="labMfa[2]=!labMfa[2];renderLab('mfa')">👆 Are: Biometric</button>
+    </div>
+    <div class="lab-stage"><div class="lab-status" style="margin-top:0;">Active Factors: <strong>${cnt} / 3</strong> — ${cnt===0?'Blocked — no identity proof!':cnt===1?'Single-Factor Auth (easier to phish!).':cnt===2?'✅ <strong>True MFA!</strong> Even if password leaks, attacker still blocked!':'🏆 <strong>Ultra-Strong 3-Factor Auth!</strong>'}</div></div>`;
+  }
+}
+function toggleTocPlay(){ if(labTocTimer){clearInterval(labTocTimer);labTocTimer=null;renderLab('tocttou');return;} labTocTimer=setInterval(()=>{labTocStep=(labTocStep+1)%3;renderLab('tocttou');},1200); renderLab('tocttou'); }
+function toggleMalPlay(){ if(labMalTimer){clearInterval(labMalTimer);labMalTimer=null;renderLab('malware');return;} labMalTimer=setInterval(()=>{labMalTick=(labMalTick+1)%7;renderLab('malware');},850); renderLab('malware'); }
+
+const QUESTIONS = [
+  {id:'q1',marks:'5M',priority:'Very High',topic:'Program Errors',pyqs:['2026 (5M!)'],q:'What are Program Errors? Explain three classic types (Buffer Overflow, Incomplete Mediation, TOCTTOU).',ans:`<p><strong>Buffer Overflow:</strong> Extra data exceeds buffer capacity &amp; corrupts adjacent memory.<br><strong>Incomplete Mediation:</strong> System fails to check every access/request.<br><strong>TOCTTOU:</strong> Race condition where a resource changes between checking and using it.</p>`},
+  {id:'q2',marks:'10M',priority:'Very High',topic:'OS Protection',pyqs:['2026 (10M!)'],q:'Explain the Memory and Address Protection Scheme of an Operating System with diagram.',ans:`<p>Uses <strong>Base &amp; Limit Registers</strong> (Base ≤ Addr &lt; Base+Limit), <strong>Paging</strong>, <strong>Segmentation</strong>, <strong>R/W/X Access Permissions</strong>, <strong>User &amp; Kernel Modes</strong>, and <strong>Process Isolation</strong> to block unauthorized memory access.</p>`},
+  {id:'q3',marks:'5–10M',priority:'Very High',topic:'Malware',pyqs:['2026 (10M!)'],q:'What is Malicious Code (Malware)? Explain its 7 types.',ans:`<p>Virus (attaches), Worm (self-replicates automatically), Trojan Horse (disguises as genuine app), Spyware (secretly monitors), Ransomware (encrypts/locks &amp; demands payment), Logic Bomb (condition-triggered), Backdoor (bypasses auth).</p>`},
+  {id:'q4',marks:'5M',priority:'Very High',topic:'Malware',pyqs:['2024 (5M!)'],q:'Define Worm, Trojan Horse, and Spyware with examples.',ans:`<p><strong>Worm:</strong> Self-replicating across networks (e.g., WannaCry). <strong>Trojan Horse:</strong> Disguised genuine app that steals data. <strong>Spyware:</strong> Secretly monitors user activity.</p>`},
+  {id:'q5',marks:'5M',priority:'Very High',topic:'Malware',pyqs:['Syllabus'],q:'Differentiate between Virus, Worm, and Trojan Horse.',ans:`<p><strong>Virus = Attaches</strong> (needs host execution). <strong>Worm = Spreads</strong> (independent, network). <strong>Trojan = Disguises</strong> (tricks user into installing).</p>`},
+  {id:'q6',marks:'3–5M',priority:'High',topic:'Program Errors',pyqs:['Syllabus'],q:'What is Buffer Overflow? List its causes and prevention.',ans:`<p>Data exceeds buffer capacity. <strong>Causes:</strong> Improper input validation, missing size checks. <strong>Prevention:</strong> Validate input, bounds checks, safer functions, memory protection.</p>`},
+  {id:'q7',marks:'2–3M',priority:'High',topic:'Program Errors',pyqs:['Syllabus'],q:'Explain Incomplete Mediation and its prevention.',ans:`<p>Failure to validate every request. Fix: validate every request, check permissions regularly, never trust unverified input.</p>`},
+  {id:'q8',marks:'2–3M',priority:'High',topic:'Program Errors',pyqs:['Syllabus'],q:'What is TOCTTOU error? How is it prevented?',ans:`<p>Resource changes between Check and Use (race condition). Fix: atomic operations, resource locking, rechecking critical conditions.</p>`},
+  {id:'q9',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'Explain the controls against malicious programs.',ans:`<p>Antivirus, Regular Updates, Access Control, Input Validation, Firewall, Regular Backup, User Awareness, Application Control (<em>Prevention + Detection + Removal + Recovery</em>).</p>`},
+  {id:'q10',marks:'5M',priority:'High',topic:'Malware',pyqs:['Syllabus'],q:'Explain the 5 types of Computer Viruses.',ans:`<p>Boot Sector, File Infector, Macro, Multipartite, and Polymorphic (changes code appearance to evade detection).</p>`},
+  {id:'q11',marks:'2–5M',priority:'Very High',topic:'Malware',pyqs:['2026'],q:'What is Ransomware? Explain its effects and prevention.',ans:`<p>Locks/encrypts victim data and demands payment. <strong>Prevention:</strong> Regular offline backups, updated antivirus, OS patches, avoid suspicious links.</p>`},
+  {id:'q12',marks:'5M',priority:'High',topic:'OS Protection',pyqs:['Syllabus'],q:'Explain Access Control and its types (DAC, MAC, RBAC).',ans:`<p><strong>DAC:</strong> Owner controls access. <strong>MAC:</strong> Central security policies/labels. <strong>RBAC:</strong> Permissions assigned by role.</p>`},
+  {id:'q13',marks:'5M',priority:'High',topic:'OS Protection',pyqs:['Syllabus'],q:'Explain File Protection methods.',ans:`<p>File Permissions (R/W/X), Password Protection, Access Control Lists (ACLs), Encryption, Backup, File Auditing.</p>`},
+  {id:'q14',marks:'5M',priority:'High',topic:'OS Protection',pyqs:['Syllabus'],q:'Explain User Authentication and Multi-Factor Authentication (MFA).',ans:`<p>Verifying user identity: Password, OTP, Biometrics, Token, MFA (combining 2+ factors e.g. Password + OTP).</p>`},
+  {id:'q15',marks:'3–5M',priority:'Medium',topic:'Controls',pyqs:['Syllabus'],q:'List the major Program Security Issues.',ans:`<p>Buffer Overflow, Incomplete Mediation, TOCTTOU, Malicious Code, Unauthorized Access, Weak Auth, Improper Input Validation, Data Theft.</p>`},
+  {id:'q16',marks:'2M',priority:'Medium',topic:'OS Protection',pyqs:['Syllabus'],q:'Differentiate between Authentication and Authorization.',ans:`<p><strong>Authentication</strong> verifies WHO you are (Password). <strong>Authorization</strong> decides WHAT you can access (File permissions).</p>`}
+];
+
+function renderQBank(){
+  const q=(document.getElementById('qSearch').value||'').toLowerCase(), prio=document.getElementById('qPrioFilter').value, topic=document.getElementById('qTopicFilter').value, status=document.getElementById('qStatusFilter').value;
+  const f=QUESTIONS.filter(x=>{ const mt=(x.q+x.ans+x.pyqs.join(' ')).toLowerCase().includes(q), mp=prio==='all'||x.priority===prio, mto=topic==='all'||x.topic===topic, d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), ms=status==='all'||(status==='completed'&&d)||(status==='pending'&&!d)||(status==='starred'&&s); return mt&&mp&&mto&&ms; });
+  document.getElementById('qCounters').textContent=`Showing ${f.length}/${QUESTIONS.length} · ✓ ${state.completedQs.length} Done · ★ ${state.starredQs.length}`;
+  document.getElementById('qBankList').innerHTML=f.map((x,i)=>{ const d=state.completedQs.includes(x.id), s=state.starredQs.includes(x.id), pc=x.priority==='Very High'?'vh':x.priority==='High'?'high':'med'; return `<div class="q-card ${d?'completed':''} ${s?'starred':''}"><div class="q-top"><div class="q-title" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">Q${i+1}. ${x.q} <span style="color:var(--muted);font-size:13px;">(${x.marks})</span></div><div class="tag-row" style="margin:0;"><span class="tag ${pc}">${x.priority}</span>${x.pyqs.map(p=>`<span class="tag pyq">${p}</span>`).join('')}</div></div><div class="q-actions"><button class="btn-sm" onclick="document.getElementById('ans-${x.id}').classList.toggle('open')">📖 Toggle Answer</button><button class="btn-sm" onclick="toggleQDone('${x.id}')">${d?'✓ Completed':'Mark Completed'}</button><button class="btn-sm" onclick="toggleQStar('${x.id}')">${s?'★ Review':'☆ Mark Review'}</button></div><div class="q-ans" id="ans-${x.id}">${x.ans}</div></div>`; }).join('')||'<div class="box">No matching questions.</div>';
+}
+function toggleQDone(id){ const i=state.completedQs.indexOf(id); if(i>=0)state.completedQs.splice(i,1); else state.completedQs.push(id); saveState(); renderQBank(); }
+function toggleQStar(id){ const i=state.starredQs.indexOf(id); if(i>=0)state.starredQs.splice(i,1); else state.starredQs.push(id); saveState(); renderQBank(); }
+
+const CRAM_CARDS = [
+  {id:'c1',cat:'Full Forms',q:'Full form of TOCTTOU?',a:'Time-of-Check to Time-of-Use.'},
+  {id:'c2',cat:'Full Forms',q:'Full form of DAC, MAC, RBAC?',a:'Discretionary, Mandatory, and Role-Based Access Control.'},
+  {id:'c3',cat:'Full Forms',q:'Full form of ACL & MFA?',a:'Access Control List & Multi-Factor Authentication.'},
+  {id:'c4',cat:'Full Forms',q:'Full form of OTP?',a:'One-Time Password.'},
+  {id:'c5',cat:'Program Errors',q:'Extra data overflowing allocated memory?',a:'Buffer Overflow.'},
+  {id:'c6',cat:'Program Errors',q:'Failing to check every access/request?',a:'Incomplete Mediation.'},
+  {id:'c7',cat:'Program Errors',q:'Resource changes between check & use?',a:'TOCTTOU (race condition).'},
+  {id:'c8',cat:'Program Errors',q:'Best fix for TOCTTOU?',a:'Atomic operations & resource locking.'},
+  {id:'c9',cat:'Malware',q:'Malware that ATTACHES to a host file?',a:'Computer Virus.'},
+  {id:'c10',cat:'Malware',q:'Malware that SPREADS automatically via networks?',a:'Worm.'},
+  {id:'c11',cat:'Malware',q:'Malware disguised as genuine software?',a:'Trojan Horse.'},
+  {id:'c12',cat:'Malware',q:'Malware that secretly monitors user activity?',a:'Spyware.'},
+  {id:'c13',cat:'Malware',q:'Malware that encrypts data & demands payment?',a:'Ransomware (e.g., WannaCry).'},
+  {id:'c14',cat:'Malware',q:'Malware triggered by a specific condition/date?',a:'Logic Bomb.'},
+  {id:'c15',cat:'Malware',q:'Hidden way to bypass authentication?',a:'Backdoor.'},
+  {id:'c16',cat:'Malware',q:'Virus that changes its code appearance?',a:'Polymorphic Virus.'},
+  {id:'c17',cat:'Malware',q:'Virus infecting Word/Excel macros?',a:'Macro Virus.'},
+  {id:'c18',cat:'OS Protection',q:'Two registers defining legal memory area?',a:'Base Register (start) & Limit Register (size).'},
+  {id:'c19',cat:'OS Protection',q:'Legal address check rule?',a:'Base ≤ Address < Base + Limit.'},
+  {id:'c20',cat:'OS Protection',q:'Mode for normal user apps?',a:'User Mode (restricted privileges).'},
+  {id:'c21',cat:'OS Protection',q:'Mode for privileged OS operations?',a:'Kernel Mode.'},
+  {id:'c22',cat:'OS Protection',q:'Fixed-size memory blocks with permission bits?',a:'Paging.'},
+  {id:'c23',cat:'OS Protection',q:'Logical units (code, data, stack)?',a:'Segmentation.'},
+  {id:'c24',cat:'Access & Auth',q:'Access control decided by resource owner?',a:'DAC (Discretionary Access Control).'},
+  {id:'c25',cat:'Access & Auth',q:'Access control based on job roles?',a:'RBAC (Role-Based Access Control).'},
+  {id:'c26',cat:'Access & Auth',q:'Access control by central security labels?',a:'MAC (Mandatory Access Control).'},
+  {id:'c27',cat:'Access & Auth',q:'Authentication vs Authorization?',a:'Auth = WHO you are | Authz = WHAT you can access.'},
+  {id:'c28',cat:'Controls',q:'4-word malware control formula?',a:'Prevention + Detection + Removal + Recovery.'}
+];
+function renderCram(){
+  const cats=['All','Full Forms','Program Errors','Malware','OS Protection','Access & Auth','Controls'];
+  document.getElementById('cramCatFilters').innerHTML=cats.map(c=>`<button class="lab-chip ${cramCat===c?'active':''}" onclick="cramCat='${c}';renderCram()">${c}</button>`).join('');
+  document.getElementById('cramStats').textContent=`Mastered: ${state.masteredCram.length} / ${CRAM_CARDS.length}`;
+  document.getElementById('blurToggleBtn').textContent=`👁 Blur Mode: ${state.blurMode?'ON':'OFF'}`;
+  const g=document.getElementById('cramGrid'); g.className='cram-grid '+(state.blurMode?'blur-on':'');
+  g.innerHTML=CRAM_CARDS.filter(c=>cramCat==='All'||c.cat===cramCat).map(c=>{ const m=state.masteredCram.includes(c.id); return `<div class="cram-card ${m?'mastered':''}"><div><span class="tag" style="margin-bottom:6px;display:inline-block;">${c.cat}</span><div class="cram-q">${c.q}</div></div><div class="cram-a" onclick="this.classList.toggle('revealed')">${c.a}</div><div class="cram-foot"><span>1-Mark</span><label style="cursor:pointer;"><input type="checkbox" ${m?'checked':''} onchange="toggleCramMaster('${c.id}')" /> Mastered</label></div></div>`; }).join('');
+}
+function toggleBlurMode(){ state.blurMode=!state.blurMode; saveState(); renderCram(); }
+function toggleCramMaster(id){ const i=state.masteredCram.indexOf(id); if(i>=0)state.masteredCram.splice(i,1); else state.masteredCram.push(id); saveState(); renderCram(); }
+function switchArenaMode(m){ document.getElementById('arenaSR').style.display=m==='sr'?'block':'none'; document.getElementById('arenaMCQ').style.display=m==='mcq'?'block':'none'; document.getElementById('btnModeSR').className=m==='sr'?'btn-primary':'btn-sm'; document.getElementById('btnModeMCQ').className=m==='mcq'?'btn-primary':'btn-sm'; }
+function getSRDeck(){ let c=QUESTIONS.map(q=>({id:q.id,title:q.q,ans:q.ans,meta:`${q.marks} · ${q.pyqs.join(', ')}`})); if(srFilter==='starred') c=c.filter(x=>state.starredQs.includes(x.id)); else if(srFilter==='smart'){ const r=id=>state.srRatings[id]==='forgot'?0:!state.srRatings[id]?1:state.srRatings[id]==='shaky'?2:3; c.sort((a,b)=>r(a.id)-r(b.id)); } return c; }
+function renderSR(){ const d=getSRDeck(), h=document.getElementById('arenaSR'); const top=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="lab-chip ${srFilter==='smart'?'active':''}" onclick="srFilter='smart';srCurrentIdx=0;srRevealed=false;renderSR()">⚡ Smart Queue</button><button class="lab-chip ${srFilter==='all'?'active':''}" onclick="srFilter='all';srCurrentIdx=0;srRevealed=false;renderSR()">All (${QUESTIONS.length})</button><button class="lab-chip ${srFilter==='starred'?'active':''}" onclick="srFilter='starred';srCurrentIdx=0;srRevealed=false;renderSR()">★ Review (${state.starredQs.length})</button></div><span class="pill">${d.length?(srCurrentIdx%d.length)+1:0}/${d.length}</span></div>`; if(!d.length){ h.innerHTML=top+'<div class="box">No cards!</div>'; return; } const c=d[srCurrentIdx%d.length]; h.innerHTML=top+`<div class="box fp"><span class="tag pyq">${c.meta}</span><h3 style="margin:8px 0;">${c.title}</h3><textarea class="scratchpad" placeholder="Jot down keywords..."></textarea>${!srRevealed?`<button class="btn-primary" onclick="srRevealed=true;renderSR()">👁 Reveal Answer</button>`:`<div style="margin-top:12px;padding:12px;background:#0a0f1f;border-radius:10px;">${c.ans}</div><div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"><button class="btn-primary btn-danger" onclick="rateSR('${c.id}','forgot')">😵 Forgot</button><button class="btn-primary btn-warn" onclick="rateSR('${c.id}','shaky')">🤔 Shaky</button><button class="btn-primary btn-success" onclick="rateSR('${c.id}','known')">🔥 Mastered</button></div>`}</div>`; }
+function rateSR(id,r){ state.srRatings[id]=r; saveState(); srRevealed=false; srCurrentIdx++; renderSR(); }
+
+const MCQS = [
+  {q:'Which error occurs when data exceeds allocated buffer capacity?',opts:['TOCTTOU','Buffer Overflow','Incomplete Mediation','Paging'],ans:1,exp:'Extra data overflows adjacent memory.'},
+  {q:'Failure to validate every request properly is:',opts:['Buffer Overflow','Incomplete Mediation','TOCTTOU','Logic Bomb'],ans:1,exp:'Incomplete Mediation leaves checks missing.'},
+  {q:'TOCTTOU stands for:',opts:['Time-of-Check to Time-of-Use','Transfer of Code to User','Type of Check to Unit','Time of Control to Update'],ans:0,exp:'Race condition between checking and using a resource.'},
+  {q:'Best defense against TOCTTOU race conditions:',opts:['Remove passwords','Atomic operations & resource locking','Larger buffer','Disable firewall'],ans:1,exp:'Locking eliminates the swap window.'},
+  {q:'Which malware ATTACHES to a host file?',opts:['Worm','Virus','Spyware','Firewall'],ans:1,exp:'Viruses attach to host files and run with them.'},
+  {q:'Which malware spreads automatically across networks?',opts:['Worm','Trojan Horse','Spyware','Macro'],ans:0,exp:'Worms self-replicate without needing a host file.'},
+  {q:'Which malware disguises itself as legitimate software?',opts:['Worm','Trojan Horse','Logic Bomb','Boot Virus'],ans:1,exp:'Trojan tricks users into installing it.'},
+  {q:'Software that secretly monitors user activity is:',opts:['Spyware','Ransomware','Firewall','Antivirus'],ans:0,exp:'Spyware collects personal/browsing data secretly.'},
+  {q:'Which malware encrypts/locks data and demands payment?',opts:['Virus','Ransomware','Spyware','Backdoor'],ans:1,exp:'Ransomware demands ransom to restore access.'},
+  {q:'WannaCry is an example of:',opts:['Antivirus','Ransomware that spread like a worm','Firewall','Encryption cipher'],ans:1,exp:'Explicit example from notes.pdf.'},
+  {q:'Malicious code activating when a specific condition is met:',opts:['Logic Bomb','Trojan','Spyware','Paging'],ans:0,exp:'Logic bombs trigger on specific dates/events.'},
+  {q:'A hidden way to bypass normal authentication is a:',opts:['Backdoor','Firewall','Backup','Limit Register'],ans:0,exp:'Backdoors bypass standard login controls.'},
+  {q:'Which virus changes its code appearance to avoid detection?',opts:['Boot Sector','Macro','Polymorphic Virus','File Infector'],ans:2,exp:'Polymorphic viruses mutate their signature.'},
+  {q:'Which register holds the STARTING physical address of a process?',opts:['Limit Register','Base Register','Control Register','Stack Pointer'],ans:1,exp:'Base = start address; Limit = permitted size.'},
+  {q:'Which register holds the SIZE/boundary of permitted memory?',opts:['Base Register','Limit Register','PC','ACC'],ans:1,exp:'Limit restricts address space size.'},
+  {q:'A legal memory request must satisfy:',opts:['Addr > Base + Limit','Base ≤ Addr < Base + Limit','Addr < 0','Addr = 0'],ans:1,exp:'Hardware comparator enforces this range.'},
+  {q:'Privileged OS instructions execute in:',opts:['User Mode','Kernel Mode','Guest Mode','Safe Mode'],ans:1,exp:'Kernel Mode controls privileged hardware/OS ops.'},
+  {q:'Dividing memory into fixed-size blocks with protection bits is:',opts:['Paging','Segmentation','Hashing','Backdoor'],ans:0,exp:'Paging uses fixed-size pages + protection bits.'},
+  {q:'Dividing memory into logical units (code, data, stack) is:',opts:['Paging','Segmentation','Spyware','RBAC'],ans:1,exp:'Segmentation protects logical units.'},
+  {q:'Access control where the resource OWNER decides permissions:',opts:['DAC','MAC','RBAC','MFA'],ans:0,exp:'Discretionary Access Control = owner decides.'},
+  {q:'Access control assigning permissions by user job ROLE:',opts:['DAC','MAC','RBAC','ACL'],ans:2,exp:'Role-Based Access Control (e.g., student vs admin).'},
+  {q:'Access control based on central security classifications:',opts:['MAC','DAC','OTP','Cookie'],ans:0,exp:'Mandatory Access Control uses central policies.'},
+  {q:'Verifying WHO a user is before granting access:',opts:['Authorization','Authentication','Segmentation','Backup'],ans:1,exp:'Authentication verifies identity.'},
+  {q:'Determining WHAT resources an authenticated user may access:',opts:['Authentication','Authorization','Encryption','Worm'],ans:1,exp:'Authorization checks permissions.'},
+  {q:'Password + OTP is an example of:',opts:['Single-factor auth','Multi-Factor Authentication (MFA)','Logic Bomb','Buffer Overflow'],ans:1,exp:'Combines two independent factors.'},
+  {q:'Which is a biometric authentication factor?',opts:['PIN','Fingerprint / Iris scan','Password','SMS OTP'],ans:1,exp:'Biometric = something you ARE.'},
+  {q:'Recording file access and modification activities is:',opts:['File Auditing','Buffer Overflow','Worm','Spoofing'],ans:0,exp:'Auditing tracks who accessed/changed files.'},
+  {q:'Best recovery defense specifically against Ransomware:',opts:['Regular offline backups','Disable updates','Weak passwords','Click unknown links'],ans:0,exp:'Backups restore files without paying ransom.'},
+  {q:'4-step formula for controls against malicious programs:',opts:['Code + Run + Pray + Stop','Prevention + Detection + Removal + Recovery','Read + Write + Delete + Copy','Base + Limit + Page + Seg'],ans:1,exp:'Exact takeaway from notes.pdf p. 54.'},
+  {q:'Macro viruses typically infect:',opts:['Documents containing macros','CPU BIOS','Ethernet cables','Power supplies'],ans:0,exp:'Macro viruses target macro-enabled docs.'}
+];
+function renderMCQ(){
+  const host=document.getElementById('arenaMCQ'), indices=mcqSubset||MCQS.map((_,i)=>i); let score=0, missed=[]; if(mcqGraded){ indices.forEach(i=>{ if(mcqAnswers[i]===MCQS[i].ans)score++; else missed.push(i); }); }
+  host.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:14px;"><h3>${mcqSubset?`Retaking Missed (${indices.length})`:'Unit 2 — 30-Q Mock MCQ Exam'}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;">${!mcqGraded?`<button class="btn-primary btn-success" onclick="mcqGraded=true;renderMCQ();window.scrollTo({top:0,behavior:'smooth'})">✅ Grade (${Object.keys(mcqAnswers).filter(k=>indices.includes(+k)).length}/${indices.length})</button>`:`<span class="pill" style="color:#6ee7b7;">Score: ${score}/${indices.length} (${Math.round(score/indices.length*100)}%)</span>${missed.length?`<button class="btn-primary btn-warn" onclick="retakeMissed()">🔁 Retake Missed (${missed.length})</button>`:''}<button class="btn-sm" onclick="mcqSubset=null;mcqAnswers={};mcqGraded=false;renderMCQ()">↺ Reset</button>`}</div></div>` +
+  indices.map((qi,p)=>{ const it=MCQS[qi], ch=mcqAnswers[qi]; return `<div class="mcq-item"><div style="font-weight:700;margin-bottom:6px;">${p+1}. ${it.q}</div>${it.opts.map((o,oi)=>{ let cl='mcq-opt'; if(mcqGraded){ if(oi===it.ans)cl+=' correct'; else if(ch===oi)cl+=' wrong'; } else if(ch===oi)cl+=' selected'; return `<button class="${cl}" ${mcqGraded?'disabled':''} onclick="mcqAnswers[${qi}]=${oi};renderMCQ()">${String.fromCharCode(65+oi)}. ${o}</button>`; }).join('')}${mcqGraded?`<div class="mcq-exp"><strong>${ch===it.ans?'✓ Correct':'✗ Incorrect'}</strong> — ${it.exp}</div>`:''}</div>`; }).join('');
+}
+function retakeMissed(){ const idx=mcqSubset||MCQS.map((_,i)=>i), m=idx.filter(i=>mcqAnswers[i]!==MCQS[i].ans); mcqSubset=m; m.forEach(i=>delete mcqAnswers[i]); mcqGraded=false; renderMCQ(); }
+function renderAll(){ updateTopStats(); renderCourse(); renderQBank(); renderCram(); }
+renderAll();
+</script>
+</body>
+</html>
