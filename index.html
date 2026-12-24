@@ -185,9 +185,68 @@
   .frame-wrap.active { display: flex; }
   .frame-wrap iframe { width: 100%; height: 100%; border: none; background: #080f1f; }
   .empty-box { padding: 22px; text-align: center; color: var(--muted); font-size: 13.5px; background: #0b1429; border-radius: 12px; border: 1px dashed var(--border); margin-top: 10px; }
+  .sidebar-backdrop { display: none; }
+
+  /* Mobile-only optimizations (Desktop/Laptop > 768px completely untouched) */
+  @media (max-width: 768px) {
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: min(84vw, 290px);
+      min-width: min(84vw, 290px);
+      max-width: 290px;
+      height: 100dvh;
+      transform: translateX(0);
+      transition: transform .22s ease, opacity .2s ease;
+      box-shadow: 12px 0 36px rgba(0, 0, 0, .55);
+      z-index: 60;
+    }
+    .sidebar.collapsed {
+      width: min(84vw, 290px);
+      min-width: min(84vw, 290px);
+      transform: translateX(-104%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sidebar-backdrop.open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, .66);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+    }
+    .main { width: 100vw; height: 100dvh; }
+    .topbar { padding: 0 10px; height: 52px; min-height: 52px; gap: 6px; }
+    .top-left { gap: 8px; }
+    .top-title { font-size: 13px; }
+    .top-right { gap: 4px; flex-shrink: 0; }
+    .top-right .pill { font-size: 10.5px; padding: 3px 7px; }
+    .top-right .btn-sm { padding: 6px 8px; font-size: 11px; }
+    .dash-pane { padding: 14px 12px 48px; }
+    .hero { padding: 16px; border-radius: 14px; gap: 12px; }
+    .hero h2 { font-size: 19px; line-height: 1.25; }
+    .hero p { font-size: 12.5px; }
+    .hero .btn-primary { width: 100%; padding: 11px 14px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 14px; }
+    .kpi { padding: 12px; }
+    .kpi .val { font-size: 20px; }
+    .kpi .hint { font-size: 10.5px; }
+    .panel { padding: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .units-grid { grid-template-columns: 1fr; gap: 11px; }
+    .u-card { padding: 14px; }
+    .u-foot { flex-wrap: wrap; }
+    .q-table { min-width: 520px; font-size: 12px; }
+    .nav-item, .btn-sm, .tab-pill { min-height: 38px; }
+  }
+  @media (max-width: 420px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    #liveSyncPill { display: none; }
+  }
 </style>
 </head>
 <body>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebarMobile()"></div>
 
 <aside class="sidebar" id="sidebar">
   <div class="side-brand">
@@ -474,10 +533,34 @@ function getAllStats() {
   return { rows, totM, doneM, totQ, doneQ, totC, doneC, starQ, totalItems, doneItems, overallPct, srKnown, srShaky, srForgot, srRated };
 }
 
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+function syncSidebarBackdrop() {
+  const bd = document.getElementById('sidebarBackdrop');
+  const sb = document.getElementById('sidebar');
+  if (!bd || !sb) return;
+  const isMobile = window.innerWidth <= 768;
+  bd.classList.toggle('open', isMobile && !sb.classList.contains('collapsed'));
+}
+function closeSidebarMobile() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.add('collapsed');
+    syncSidebarBackdrop();
+  }
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  syncSidebarBackdrop();
+}
+if (window.innerWidth <= 768) {
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('sidebar').classList.add('collapsed');
+    syncSidebarBackdrop();
+  });
+}
+window.addEventListener('resize', syncSidebarBackdrop);
 
 function openView(target) {
   activeView = target;
+  closeSidebarMobile();
   const dash = document.getElementById('dashPane');
   const wrap = document.getElementById('frameWrap');
   const frame = document.getElementById('unitFrame');
