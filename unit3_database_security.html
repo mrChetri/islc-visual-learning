@@ -67,7 +67,26 @@
   table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
   table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
   table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
-  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; }
+  .pill, .mod-btn .dot { font-variant-numeric:tabular-nums; }
+  .predict-box { margin:18px 0; padding:16px 18px; border-radius:14px; background:#0b152d; border:1px solid #334e85; }
+  .predict-kicker { font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fbbf24; margin-bottom:6px; }
+  .predict-q { font-size:14.5px; font-weight:700; color:#eef3ff; margin-bottom:10px; line-height:1.45; }
+  .predict-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+  .predict-opt { text-align:left; cursor:pointer; padding:9px 12px; border-radius:9px; font-size:13px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); transition:border-color .15s, background .15s; }
+  .predict-opt:hover:not(:disabled) { border-color:var(--accent); background:rgba(56,189,248,.14); }
+  .predict-opt.ok { border-color:var(--accent-2); background:rgba(16,185,129,.2); color:#a7f3d0; font-weight:700; }
+  .predict-opt.bad { border-color:var(--rose); background:rgba(244,63,94,.2); color:#fecdd3; }
+  .predict-fb { margin-top:10px; padding:10px 12px; border-radius:9px; font-size:13px; line-height:1.5; background:#0d1a36; border:1px solid #2b457a; color:#dbeafe; }
+  .lab-input { background:#0c152b; color:#fff; border:1px solid var(--border); border-radius:8px; padding:6px 9px; font-family:monospace; font-size:13px; width:100%; }
+  .sql-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-bottom:10px; }
+  .sql-check { padding:8px 10px; border-radius:8px; font-size:12px; border:1px solid var(--border); background:#0c1630; }
+  .sql-check.pass { border-color:#34d399; color:#a7f3d0; }
+  .sql-check.fail { border-color:#fb7185; color:#fecdd3; background:#3b0f1e; }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-line, .alarm-box, .anim-card { animation:none !important; }
+    * { transition-duration:0.01ms !important; }
+  }
   .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
   .lab-head h4 { font-size:15px; color:#7dd3fc; }
   .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
@@ -153,7 +172,30 @@
 const STORAGE_KEY = 'islc_unit3';
 const defaultState = { totalModules:5, completedModules:[], completedQs:[], starredQs:[], masteredCram:[], srRatings:{}, blurMode:false };
 let state=loadState(), activeModIdx=0, cramCat='All', srFilter='smart', srCurrentIdx=0, srRevealed=false, mcqAnswers={}, mcqGraded=false, mcqSubset=null;
-let labSqlPick='valid', labInfGuard=false, labMlsUser=1, labMlsData=3, labLoss='integrity';
+let labSqlPick='valid', labInfGuard=false, labInfMode='none', labMlsUser=1, labMlsData=3, labLoss='integrity';
+let labRow = { id:'105', name:'Riya', age:'21', dept:'CS', sal:'5000' };
+const PREDICT_PROMPTS = {
+  m1: { q:'Predict (2026 10M!): You insert a row with Student_ID = 105 (valid), Age = 21 (valid), Dept_ID = "XYZ_FAKE" (does NOT exist in Dept table). Which integrity constraint blocks it?', opts:['Entity Integrity','Referential Integrity','Domain Integrity','User-Defined Integrity'], ans:1, exp:'<strong>Referential Integrity</strong> requires every Foreign Key (<code>Dept_ID</code>) to match an existing Primary Key in the referenced Department table.' },
+  m2: { q:'Predict: If you hide the CEO’s salary column, can an attacker STILL discover it by asking "AVG salary of [CEO, Me]"?', opts:['No — hidden columns are 100% impossible to learn','Yes — using math (2 × AVG − My Salary) via Inference','Only if they steal the hard drive','Only with SQL Injection'], ans:1, exp:'That’s an <strong>Inference Attack</strong>: deducing secret values <em>indirectly</em> from permitted aggregate queries! Fix: Query Restriction, Data Suppression, Perturbation, or Access Restriction.' },
+  m3: { q:'Predict: In Multilevel Security (Top Secret > Secret > Confidential > Unclassified), should a Secret-level user be allowed to READ a Top Secret file?', opts:['Yes — Secret is high enough','No — No Read Up (clearance < classification)','Yes if they use RBAC','Only on weekends'], ans:1, exp:'Under <strong>No Read Up</strong>, a user can only read data at or below their clearance level (<code>Clearance ≥ Classification</code>).' },
+  m4: { q:'Predict: A ransomware/DoS attack takes down the university result portal so NO student can view marks (marks are unchanged). Which CIA loss is this?', opts:['Loss of Integrity','Loss of Availability','Loss of Confidentiality','Domain Violation'], ans:1, exp:'Data is unchanged and unexposed, but <strong>unavailable</strong> when authorized users need it → <strong>Loss of Availability</strong>.' },
+  m5: { q:'Predict: Which mechanism stops a Top Secret employee from copying secret data DOWN into an Unclassified public table?', opts:['Data Masking','Flow Control','Entity Integrity','Backup'], ans:1, exp:'<strong>Access Control</strong> governs <em>WHO</em> accesses data; <strong>Flow Control</strong> governs <em>WHERE</em> information is allowed to move between security levels!' }
+};
+let predictState = {};
+function renderPredictBox(modId){
+  const p = PREDICT_PROMPTS[modId]; if(!p) return '';
+  const pick = predictState[modId], answered = pick !== undefined;
+  return `<div class="predict-box">
+    <div class="predict-kicker">🎯 Predict Before You Explore (Active Recall)</div>
+    <div class="predict-q">${p.q}</div>
+    <div class="predict-opts">${p.opts.map((o,i)=>{
+      let cls='predict-opt';
+      if(answered){ if(i===p.ans) cls+=' ok'; else if(i===pick) cls+=' bad'; }
+      return `<button class="${cls}" ${answered?'disabled':''} onclick="predictState['${modId}']=${i};renderCourse()">${String.fromCharCode(65+i)}. ${o}</button>`;
+    }).join('')}</div>
+    ${answered?`<div class="predict-fb"><strong>${pick===p.ans?'✓ Nailed it!':'✗ Good guess — learn this:'}</strong> ${p.exp} <button class="btn-sm" style="margin-left:8px;padding:3px 8px;" onclick="delete predictState['${modId}'];renderCourse()">↺ Try Again</button></div>`:''}
+  </div>`;
+}
 
 function loadState(){ try{ const r=localStorage.getItem(STORAGE_KEY); if(r) return {...defaultState,...JSON.parse(r)}; }catch(e){} return {...defaultState}; }
 function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }catch(e){} updateTopStats(); }
@@ -222,6 +264,7 @@ function renderCourse(){
     <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
     ${m.detailsHtml||''}
     <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    ${renderPredictBox(m.id)}
     <div class="lab-box" id="labHost"></div>
     <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
   </div>`;
@@ -230,71 +273,103 @@ function renderCourse(){
 function selectModule(i){ if(i<0||i>=MODULES.length)return; activeModIdx=i; renderCourse(); window.scrollTo({top:0,behavior:'smooth'}); }
 function toggleModDone(id){ const i=state.completedModules.indexOf(id); if(i>=0)state.completedModules.splice(i,1); else state.completedModules.push(id); saveState(); renderCourse(); }
 
+function applySqlPreset(k){
+  labSqlPick=k;
+  if(k==='valid') labRow={id:'105',name:'Riya',age:'21',dept:'CS',sal:'5000'};
+  else if(k==='entity') labRow={id:'NULL',name:'Amit',age:'20',dept:'CS',sal:'4000'};
+  else if(k==='ref') labRow={id:'106',name:'Kabir',age:'22',dept:'XYZ_DEPT',sal:'4000'};
+  else if(k==='domain') labRow={id:'107',name:'Neha',age:'-5',dept:'CS',sal:'4000'};
+  else if(k==='user') labRow={id:'201',name:'Raj',age:'24',dept:'CS',sal:'-12000'};
+  renderLab('integrity');
+}
 function renderLab(t){
   const h=document.getElementById('labHost'); if(!h)return;
   if(t==='integrity'){
-    const cases={
-      valid:{sql:"INSERT INTO Student VALUES (105, 'Riya', 21, 'CS', 5000);",ok:true,msg:'✅ <strong>ACCEPTED!</strong> All 4 Integrity checks passed!'},
-      entity:{sql:"INSERT INTO Student VALUES (NULL, 'Amit', 20, 'CS', 4000);",ok:false,msg:'❌ <strong>ENTITY INTEGRITY VIOLATION!</strong> Primary Key (Student_ID) cannot be NULL or duplicate!'},
-      ref:{sql:"INSERT INTO Student VALUES (106, 'Kabir', 22, 'XYZ_DEPT', 4000);",ok:false,msg:'❌ <strong>REFERENTIAL INTEGRITY VIOLATION!</strong> Foreign Key <code>XYZ_DEPT</code> does not exist in Department table!'},
-      domain:{sql:"INSERT INTO Student VALUES (107, 'Neha', -5, 'CS', 4000);",ok:false,msg:'❌ <strong>DOMAIN INTEGRITY VIOLATION!</strong> Age <code>-5</code> is outside valid domain range!'},
-      user:{sql:"INSERT INTO Employee VALUES (201, 'Raj', 'CS', -12000);",ok:false,msg:'❌ <strong>USER-DEFINED INTEGRITY VIOLATION!</strong> Custom business rule requires <code>Salary &gt; 0</code>!'}
-    };
-    const c=cases[labSqlPick];
-    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 1: Live 4-Integrity SQL Gatekeeper</h4></div>
-    <div class="lab-controls">${[['valid','✓ Valid Row'],['entity','Break Entity'],['ref','Break Referential'],['domain','Break Domain'],['user','Break User-Defined']].map(([k,v])=>`<button class="lab-chip ${labSqlPick===k?'active':''}" onclick="labSqlPick='${k}';renderLab('integrity')">${v}</button>`).join('')}</div>
-    <div class="lab-stage"><div style="font-family:monospace;background:#0c1732;padding:10px 12px;border-radius:9px;border:1px solid #284176;color:#7dd3fc;">${c.sql}</div><div class="lab-status ${c.ok?'':'alarm-box'}">${c.msg}</div></div>`;
-  } else if(t==='inference'){
-    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 2: Live Inference Attack Detective</h4><span class="tag">${labInfGuard?'🛡️ Control ON':'🚨 Vulnerable'}</span></div>
-    <div class="lab-controls"><button class="lab-chip ${labInfGuard?'active':''}" onclick="labInfGuard=!labInfGuard;renderLab('inference')">${labInfGuard?'🛡️ Disable Inference Control':'🔒 Enable Inference Control (Query Restriction)'}</button></div>
+    const validDepts=['CS','IT','ECE','ME'];
+    const idTrim=(labRow.id||'').trim().toUpperCase();
+    const okEntity = idTrim!=='' && idTrim!=='NULL' && !['101','102'].includes(idTrim);
+    const okRef = validDepts.includes((labRow.dept||'').trim().toUpperCase());
+    const ageNum = Number(labRow.age);
+    const okDomain = labRow.age!=='' && !Number.isNaN(ageNum) && ageNum>=15 && ageNum<=100;
+    const salNum = Number(labRow.sal);
+    const okUser = labRow.sal!=='' && !Number.isNaN(salNum) && salNum>0;
+    const allOk = okEntity && okRef && okDomain && okUser;
+    const sqlStr = `INSERT INTO Student VALUES (${idTrim==='NULL'?'NULL':`'${labRow.id}'`}, '${labRow.name}', ${labRow.age||'NULL'}, '${labRow.dept}', ${labRow.sal||'NULL'});`;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Live 4-Integrity SQL Gatekeeper (Edit Any Field!)</h4><span class="tag" style="color:${allOk?'#6ee7b7':'#fda4af'}">${allOk?'✓ ACCEPTED':'✗ REJECTED'}</span></div>
+    <div class="lab-controls">${[['valid','✓ Valid Row'],['entity','Break Entity (NULL PK)'],['ref','Break Referential'],['domain','Break Domain (Age -5)'],['user','Break User-Defined (Sal < 0)']].map(([k,v])=>`<button class="lab-chip ${labSqlPick===k?'active':''}" onclick="applySqlPreset('${k}')">${v}</button>`).join('')}<button class="lab-chip" onclick="applySqlPreset('valid')">↺ Reset</button></div>
     <div class="lab-stage">
-      <div style="font-size:13px;line-height:1.8;">
-        Query 1 (Allowed): <code>AVG(Salary) of [CEO, Me]</code> → <strong style="color:#fde68a;">${labInfGuard?'BLOCKED (Min group size = 5!)':'₹1,50,000'}</strong><br>
-        Query 2 (Known): <code>My own salary</code> → <strong>₹50,000</strong><br>
-        Attacker Deduction: ${labInfGuard?'<span style="color:#6ee7b7;font-weight:800;">❌ CANNOT INFER CEO salary! Protected!</span>':'<span style="color:#fb7185;font-weight:800;">2 × ₹1,50,000 − ₹50,000 = ₹2,50,000 (CEO Salary LEAKED!)</span>'}
+      <div style="font-size:11.5px;color:#93a5cc;margin-bottom:6px;">Existing PKs: <code>101, 102</code> · Valid Dept FKs: <code>CS, IT, ECE, ME</code> · Age: <code>15–100</code> · Rule: <code>Salary &gt; 0</code></div>
+      <div class="sql-grid">
+        <div><label style="font-size:11px;color:#93a5cc;">Student_ID (PK)</label><input class="lab-input" value="${labRow.id}" oninput="labRow.id=this.value;labSqlPick='custom';renderLab('integrity')" /></div>
+        <div><label style="font-size:11px;color:#93a5cc;">Name</label><input class="lab-input" value="${labRow.name}" oninput="labRow.name=this.value;labSqlPick='custom';renderLab('integrity')" /></div>
+        <div><label style="font-size:11px;color:#93a5cc;">Age (15–100)</label><input class="lab-input" value="${labRow.age}" oninput="labRow.age=this.value;labSqlPick='custom';renderLab('integrity')" /></div>
+        <div><label style="font-size:11px;color:#93a5cc;">Dept_ID (FK)</label><input class="lab-input" value="${labRow.dept}" oninput="labRow.dept=this.value;labSqlPick='custom';renderLab('integrity')" /></div>
+        <div><label style="font-size:11px;color:#93a5cc;">Salary (&gt;0)</label><input class="lab-input" value="${labRow.sal}" oninput="labRow.sal=this.value;labSqlPick='custom';renderLab('integrity')" /></div>
       </div>
+      <div style="font-family:monospace;background:#0c1732;padding:9px 11px;border-radius:9px;border:1px solid #284176;color:#7dd3fc;font-size:12.5px;margin-bottom:10px;overflow-x:auto;">${sqlStr}</div>
+      <div class="sql-grid">
+        <div class="sql-check ${okEntity?'pass':'fail'}"><strong>1. Entity:</strong> ${okEntity?'✓ Unique non-null PK':'✗ NULL or duplicate PK!'}</div>
+        <div class="sql-check ${okRef?'pass':'fail'}"><strong>2. Referential:</strong> ${okRef?'✓ Valid Dept FK':'✗ Unknown Dept_ID!'}</div>
+        <div class="sql-check ${okDomain?'pass':'fail'}"><strong>3. Domain:</strong> ${okDomain?'✓ Valid Age range':'✗ Invalid Age!'}</div>
+        <div class="sql-check ${okUser?'pass':'fail'}"><strong>4. User-Defined:</strong> ${okUser?'✓ Salary > 0':'✗ Violates Salary > 0!'}</div>
+      </div>
+    </div>`;
+  } else if(t==='inference'){
+    const qOut = labInfMode==='none' ? 'AVG = ₹1,50,000 → Deduced CEO Salary = 2×1,50,000 − 50,000 = <strong style="color:#fb7185;">₹2,50,000 (LEAKED!)</strong>'
+      : labInfMode==='restrict' ? '<strong style="color:#6ee7b7;">BLOCKED (Query Restriction):</strong> Minimum group size is 4 rows! Query on [CEO, Me] refused.'
+      : labInfMode==='suppress' ? '<strong style="color:#6ee7b7;">SUPPRESSED (Data Suppression):</strong> Output cell replaced with <code>[HIDDEN]</code> — cannot compute CEO salary.'
+      : 'AVG ≈ ₹1,42,000 (with ±random noise) → <strong style="color:#fde68a;">PERTURBED (Data Perturbation):</strong> Exact CEO salary masked by statistical noise!';
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Inference Attack Detective (Compare All 3 Defenses!)</h4><span class="tag">${labInfMode==='none'?'🚨 Vulnerable':'🛡️ Protected'}</span></div>
+    <div class="lab-controls">${[['none','No Control (Leak!)'],['restrict','Query Restriction'],['suppress','Data Suppression'],['perturb','Data Perturbation']].map(([k,v])=>`<button class="lab-chip ${labInfMode===k?'active':''}" onclick="labInfMode='${k}';renderLab('inference')">${v}</button>`).join('')}</div>
+    <div class="lab-stage">
+      <table class="styled" style="margin:0 0 10px 0;font-size:12.5px;"><thead><tr><th>Employee</th><th>Role</th><th>Salary</th></tr></thead><tbody>
+        <tr><td>A. Sharma</td><td><strong>CEO</strong></td><td><code style="color:#fb7185;">[HIDDEN SECRET]</code></td></tr>
+        <tr><td>You (Attacker)</td><td>Analyst</td><td>₹50,000 (known!)</td></tr>
+        <tr><td>R. Das</td><td>Engineer</td><td>₹60,000</td></tr>
+      </tbody></table>
+      <div style="font-family:monospace;font-size:12px;background:#0c1732;padding:8px 10px;border-radius:8px;border:1px solid #284176;color:#7dd3fc;">SELECT AVG(Salary) FROM Staff WHERE Role IN ('CEO','Analyst');</div>
+      <div class="lab-status ${labInfMode==='none'?'alarm-box':''}">${qOut}</div>
     </div>`;
   } else if(t==='mls'){
     const lvls=['Unclassified','Confidential','Secret','Top Secret'];
-    const ok=labMlsUser>=labMlsData;
-    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 3: Multilevel Security &amp; Flow Control Gate</h4><span class="tag" style="color:${ok?'#6ee7b7':'#fda4af'}">${ok?'✓ ACCESS ALLOWED':'✗ BLOCKED'}</span></div>
+    const canRead = labMlsUser >= labMlsData;
+    const canWrite = labMlsUser <= labMlsData;
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Multilevel Security Gate (Read Up + Write Down Rules!)</h4><span class="tag" style="color:${canRead?'#6ee7b7':'#fda4af'}">Read: ${canRead?'ALLOW':'DENY'} · Write: ${canWrite?'ALLOW':'DENY'}</span></div>
     <div class="lab-controls"><span style="font-size:12px;color:#94a3b8;align-self:center;">User Clearance:</span>${lvls.map((l,i)=>`<button class="lab-chip ${labMlsUser===i?'active':''}" onclick="labMlsUser=${i};renderLab('mls')">${l}</button>`).join('')}</div>
     <div class="lab-controls"><span style="font-size:12px;color:#94a3b8;align-self:center;">Data Level:</span>${lvls.map((l,i)=>`<button class="lab-chip ${labMlsData===i?'active':''}" onclick="labMlsData=${i};renderLab('mls')">${l}</button>`).join('')}</div>
     <div class="lab-stage">
-      <svg viewBox="0 0 660 110" width="100%" style="max-height:115px;">
-        <rect x="24" y="28" width="170" height="54" rx="10" fill="#13254a" stroke="#38bdf8" stroke-width="2"/><text x="109" y="52" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">User (${lvls[labMlsUser]})</text><text x="109" y="69" text-anchor="middle" fill="#7dd3fc" font-size="10">Clearance ${labMlsUser}</text>
-        <line x1="194" y1="55" x2="466" y2="55" stroke="${ok?'#34d399':'#ef4444'}" stroke-width="4" class="flow-line"/>
-        <rect x="466" y="28" width="170" height="54" rx="10" fill="${ok?'#064e3b':'#5f0e21'}" stroke="${ok?'#34d399':'#ef4444'}" stroke-width="2"/><text x="551" y="52" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="800">Data (${lvls[labMlsData]})</text><text x="551" y="69" text-anchor="middle" fill="#fde68a" font-size="10">${ok?'✓ PERMITTED':'✗ DENIED!'}</text>
-      </svg>
-      <div class="lab-status ${ok?'':'alarm-box'}">${ok?'✅ <strong>Clearance ≥ Classification!</strong> User may safely read this tier.':'🚨 <strong>NO READ UP!</strong> Lower-clearance user cannot read higher-classified data!'}</div>
+      <div class="sql-grid">
+        <div class="sql-check ${canRead?'pass':'fail'}"><strong>READ (No Read Up):</strong><br>${canRead?'✓ Allowed — User clearance ≥ Data level':'✗ BLOCKED — Lower user cannot read higher secret!'}</div>
+        <div class="sql-check ${canWrite?'pass':'fail'}"><strong>WRITE (No Write Down / Flow Control):</strong><br>${canWrite?'✓ Allowed — Data cannot leak downward':'✗ BLOCKED — Cannot copy secret data into lower table!'}</div>
+      </div>
     </div>`;
   } else {
     const info={
-      integrity:'⚠️ <strong>Loss of Integrity (Data Changed):</strong> Attacker alters marks from <code>45 → 98</code>! Fix: Constraints, access control, audit logs.',
-      avail:'🔥 <strong>Loss of Availability (DB Offline):</strong> DoS/server crash locks out all students! Fix: Backups, redundancy, disaster recovery.',
-      conf:'👀 <strong>Loss of Confidentiality (Data Exposed):</strong> Hacker leaks bank account numbers online! Fix: Encryption, passwords, access control.'
+      integrity:'<strong>Loss of Integrity (Data Changed):</strong> Attacker alters exam marks from <code>45 → 98</code>.<br><em>Fix:</em> Constraints, access control, audit logs, checksums.',
+      avail:'<strong>Loss of Availability (DB Offline):</strong> DoS/server crash locks out all students during result day.<br><em>Fix:</em> Regular backups, redundant servers, disaster recovery.',
+      conf:'<strong>Loss of Confidentiality (Data Exposed):</strong> Hacker leaks bank account numbers online.<br><em>Fix:</em> Data encryption, strong authentication, access control, data masking.'
     };
-    h.innerHTML=`<div class="lab-head"><h4>🎬 Animated Lab 4: Database Security Loss Simulator</h4></div>
+    h.innerHTML=`<div class="lab-head"><h4>🎬 Database Security Loss Triage</h4></div>
     <div class="lab-controls">${[['integrity','✏️ Loss of Integrity'],['avail','🔥 Loss of Availability'],['conf','👀 Loss of Confidentiality']].map(([k,v])=>`<button class="lab-chip ${labLoss===k?'active':''}" onclick="labLoss='${k}';renderLab('losses')">${v}</button>`).join('')}</div>
     <div class="lab-stage"><div class="lab-status alarm-box" style="margin-top:0;">${info[labLoss]}</div></div>`;
   }
 }
 
 const QUESTIONS = [
-  {id:'q1',marks:'5–10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)','2024 (5M)'],q:'What is Database Security? Explain its objectives and major threats.',ans:`<p>Protects databases from unauthorized access, modification, disclosure, destruction, and misuse. Objectives: Confidentiality, Integrity, Availability, Authentication, Access Control, Data Protection.</p>`},
-  {id:'q2',marks:'10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)'],q:'What is Database Integrity? Explain Entity, Referential, Domain, and User-Defined Integrity with examples.',ans:`<p><strong>Entity:</strong> Unique non-null PK (Student_ID). <strong>Referential:</strong> Valid FK link (Dept_ID). <strong>Domain:</strong> Valid data type/range (Age). <strong>User-Defined:</strong> Custom rule (Salary &gt; 0).</p>`},
-  {id:'q3',marks:'3–5M',priority:'High',topic:'DB Basics',pyqs:['Syllabus'],q:'What is Database Reliability? How can it be maintained?',ans:`<p>Ability to operate correctly &amp; consistently over time. Maintained via regular backups, error handling, recovery, maintenance, transaction management, monitoring.</p>`},
-  {id:'q4',marks:'2–3M',priority:'Medium',topic:'DB Basics',pyqs:['Syllabus'],q:'Differentiate between Database Reliability and Database Integrity.',ans:`<p><strong>Reliability:</strong> Dependable operation over time (backups). <strong>Integrity:</strong> Accuracy &amp; consistency of data (constraints).</p>`},
-  {id:'q5',marks:'2–3M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Sensitive Data? Give examples.',ans:`<p>Confidential/personal data needing protection: Passwords, bank accounts, PINs, medical records, credit cards, addresses.</p>`},
-  {id:'q6',marks:'3–5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference and Inference Attack in Database Security?',ans:`<p>Obtaining confidential information <em>indirectly</em> by analyzing permitted database queries (e.g., deducing salary from group totals).</p>`},
-  {id:'q7',marks:'5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference Control? Explain its 4 methods.',ans:`<p><strong>Query Restriction · Data Suppression · Data Perturbation · Access Restriction.</strong></p>`},
-  {id:'q8',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'What is Multilevel Security? Explain its 4 classification levels.',ans:`<p><strong>Top Secret &gt; Secret &gt; Confidential &gt; Unclassified.</strong> Users only access data matching their clearance level.</p>`},
-  {id:'q9',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'Explain categorization of data and users in Multilevel Security.',ans:`<p>Both data and users receive levels (Top Secret, Secret, Confidential, Unclassified); access depends on clearance ≥ classification.</p>`},
-  {id:'q10',marks:'5M',priority:'High',topic:'Losses',pyqs:['Syllabus'],q:'Explain the 7 methods of Protecting Data.',ans:`<p>Encryption, Access Control, Authentication, Backup, Data Masking, Firewall, Regular Updates.</p>`},
-  {id:'q11',marks:'5M',priority:'Very High',topic:'Losses',pyqs:['Syllabus'],q:'Differentiate between Loss of Integrity, Availability, and Confidentiality.',ans:`<p><strong>Integrity</strong> = Data changed (marks altered). <strong>Availability</strong> = Data unavailable (DoS/crash). <strong>Confidentiality</strong> = Data exposed (bank leak).</p>`},
-  {id:'q12',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'Explain Access Control and its types (DAC, MAC, RBAC) in Database Security.',ans:`<p><strong>DAC</strong> (owner decides), <strong>MAC</strong> (central policy/labels), <strong>RBAC</strong> (role-based — e.g., Student vs Teacher vs Admin).</p>`},
-  {id:'q13',marks:'2–3M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Flow Control? Differentiate between Access Control and Flow Control.',ans:`<p><strong>Access Control</strong> governs <em>WHO</em> accesses data. <strong>Flow Control</strong> governs <em>WHERE</em> information moves between security levels.</p>`},
-  {id:'q14',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Data Encryption? Differentiate Symmetric and Asymmetric Encryption.',ans:`<p>Plaintext → Ciphertext. <strong>Symmetric:</strong> 1 shared key, faster (AES, DES). <strong>Asymmetric:</strong> Public/Private pair, slower (RSA).</p>`}
+  {id:'q1',marks:'5–10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)','2024 (5M)'],q:'What is Database Security? Explain its objectives and major threats.',ans:`<p><strong>Database Security</strong> is the process of protecting databases (data, applications, DBMS software, and servers) from unauthorized access, modification, disclosure, destruction, and misuse.</p><p><strong>Objectives:</strong> Confidentiality · Integrity · Availability · Authentication · Access Control · Data Protection &amp; Auditing.</p><p><strong>Major Threats:</strong> Unauthorized access, SQL Injection, Insider Threats (misuse by authorized staff), Malware/Ransomware, Inference Attacks, Denial of Service (DoS), Loss of physical backups, and Weak authentication.</p>`},
+  {id:'q2',marks:'10M',priority:'Very High',topic:'DB Basics',pyqs:['2026 (10M!)'],q:'What is Database Integrity? Explain Entity, Referential, Domain, and User-Defined Integrity with examples.',ans:`<p><strong>Database Integrity</strong> ensures that data stored in a database remains <strong>accurate, consistent, valid, and reliable</strong> throughout its lifecycle.</p><div class="table-wrap"><table class="styled"><thead><tr><th>Type</th><th>Rule Enforced</th><th>SQL / Real Example</th></tr></thead><tbody><tr><td><strong>1. Entity Integrity</strong></td><td>Every table has a unique, <strong>NOT NULL Primary Key</strong></td><td><code>Student_ID</code> cannot be NULL or duplicated</td></tr><tr><td><strong>2. Referential Integrity</strong></td><td>Every <strong>Foreign Key</strong> must match an existing Primary Key</td><td><code>Dept_ID = 'CS'</code> must exist in Department table</td></tr><tr><td><strong>3. Domain Integrity</strong></td><td>Column values obey valid <strong>data type, format &amp; range</strong></td><td><code>Age</code> must be an integer between 15 and 100</td></tr><tr><td><strong>4. User-Defined Integrity</strong></td><td>Custom <strong>business rules</strong> defined by the organization</td><td><code>Salary &gt; 0</code> or <code>Marks ≤ 100</code></td></tr></tbody></table></div>`},
+  {id:'q3',marks:'3–5M',priority:'High',topic:'DB Basics',pyqs:['Syllabus'],q:'What is Database Reliability? How can it be maintained?',ans:`<p><strong>Database Reliability</strong> is the ability of a database system to operate correctly, accurately, and consistently over time without unexpected failure.</p><p><strong>How to Maintain It:</strong> Regular automated backups · Error detection &amp; handling · Crash recovery mechanisms · Routine maintenance · Proper transaction management (ACID) · Continuous monitoring &amp; redundancy.</p>`},
+  {id:'q4',marks:'2–3M',priority:'Medium',topic:'DB Basics',pyqs:['Syllabus'],q:'Differentiate between Database Reliability and Database Integrity.',ans:`<div class="table-wrap"><table class="styled"><thead><tr><th>Feature</th><th>Database Reliability</th><th>Database Integrity</th></tr></thead><tbody><tr><td>Focus</td><td><strong>Dependable operation</strong> over time</td><td><strong>Accuracy &amp; consistency</strong> of stored data</td></tr><tr><td>Achieved By</td><td>Backups, recovery, redundancy</td><td>Constraints (Entity, Referential, Domain, User-Defined)</td></tr></tbody></table></div>`},
+  {id:'q5',marks:'2–3M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Sensitive Data? Give examples.',ans:`<p><strong>Sensitive Data</strong> is confidential, private, or regulated information that must be protected from unauthorized exposure.<br><strong>Examples:</strong> Passwords, PINs, bank account numbers, credit card details, medical records, Aadhaar/ID numbers, confidential business salaries, home addresses.</p>`},
+  {id:'q6',marks:'3–5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference and Inference Attack in Database Security?',ans:`<p><strong>Inference</strong> is the process of deriving or deducing confidential/secret information <em>indirectly</em> by analyzing and combining results of permitted database queries.<br><strong>Example:</strong> Knowing your own salary is ₹50,000 and querying <code>AVG(Salary)</code> of <code>[CEO, You] = ₹1,50,000</code> lets you deduce <code>CEO = 2×1,50,000 − 50,000 = ₹2,50,000</code>.</p>`},
+  {id:'q7',marks:'5M',priority:'High',topic:'Inference',pyqs:['Syllabus'],q:'What is Inference Control? Explain its 4 methods.',ans:`<ul class="clean"><li><strong>1. Query Restriction:</strong> Blocks queries that return too few rows (enforces minimum group size) or overlap dangerously.</li><li><strong>2. Data Suppression:</strong> Hides/removes sensitive cells from query output so exact values cannot be computed.</li><li><strong>3. Data Perturbation:</strong> Adds small controlled random noise to statistical outputs, keeping trends useful while hiding exact individual values.</li><li><strong>4. Access Restriction:</strong> Tightly limits which users are permitted to run sensitive aggregate queries.</li></ul>`},
+  {id:'q8',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'What is Multilevel Security? Explain its 4 classification levels.',ans:`<p><strong>Multilevel Security</strong> assigns sensitivity labels to <em>both</em> data and users so information only flows safely based on clearance.</p><ol style="padding-left:20px;margin:6px 0;"><li><strong>Top Secret (Highest):</strong> Severe damage if disclosed (e.g., national defense secrets).</li><li><strong>Secret:</strong> Serious damage if disclosed (e.g., classified operational plans).</li><li><strong>Confidential:</strong> Moderate damage if disclosed (e.g., payroll, internal policies).</li><li><strong>Unclassified (Lowest):</strong> Publicly accessible information (e.g., holiday calendar).</li></ol>`},
+  {id:'q9',marks:'5M',priority:'High',topic:'Multilevel',pyqs:['Syllabus'],q:'Explain categorization of data and users in Multilevel Security.',ans:`<p>Both <strong>data objects</strong> (classification label) and <strong>users</strong> (clearance level) are placed into the 4 tiers: Top Secret &gt; Secret &gt; Confidential &gt; Unclassified. Access enforces <strong>No Read Up</strong> (<code>Clearance ≥ Classification</code>) and <strong>No Write Down</strong> (prevents leaking secret data into lower-level tables).</p>`},
+  {id:'q10',marks:'5M',priority:'High',topic:'Losses',pyqs:['Syllabus'],q:'Explain the 7 methods of Protecting Data.',ans:`<ul class="clean"><li><strong>1. Encryption:</strong> Converts plaintext to unreadable ciphertext.</li><li><strong>2. Access Control:</strong> Limits who can read/write data (DAC/MAC/RBAC).</li><li><strong>3. Authentication:</strong> Verifies user identity (Password, OTP, Biometrics).</li><li><strong>4. Backup:</strong> Keeps recovery copies against crashes/ransomware.</li><li><strong>5. Data Masking:</strong> Hides sensitive values (e.g., <code>****1234</code>).</li><li><strong>6. Firewall:</strong> Filters unauthorized network traffic.</li><li><strong>7. Regular Updates:</strong> Patches known DBMS/OS vulnerabilities.</li></ul>`},
+  {id:'q11',marks:'5M',priority:'Very High',topic:'Losses',pyqs:['Syllabus'],q:'Differentiate between Loss of Integrity, Availability, and Confidentiality.',ans:`<div class="table-wrap"><table class="styled"><thead><tr><th>Security Loss</th><th>Meaning</th><th>Example</th><th>Prevention</th></tr></thead><tbody><tr><td><strong>Loss of Integrity</strong></td><td>Data <strong>changed</strong> / corrupted</td><td>Marks altered <code>45 → 98</code></td><td>Constraints, audit logs, hashes</td></tr><tr><td><strong>Loss of Availability</strong></td><td>Data <strong>unavailable</strong></td><td>DoS / crash locks portal</td><td>Backups, redundancy, DR plan</td></tr><tr><td><strong>Loss of Confidentiality</strong></td><td>Data <strong>exposed</strong> / leaked</td><td>Bank details leaked online</td><td>Encryption, access control, masking</td></tr></tbody></table></div>`},
+  {id:'q12',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'Explain Access Control and its types (DAC, MAC, RBAC) in Database Security.',ans:`<p><strong>Access Control</strong> determines which users can access database resources and which SQL operations (SELECT/INSERT/UPDATE/DELETE) they may run.</p><div class="table-wrap"><table class="styled"><thead><tr><th>Model</th><th>Control Basis</th><th>Example</th></tr></thead><tbody><tr><td><strong>DAC</strong> (Discretionary)</td><td>Resource <strong>owner</strong> grants/revokes access</td><td>Table creator grants SELECT to peer</td></tr><tr><td><strong>MAC</strong> (Mandatory)</td><td>Central <strong>security policy &amp; labels</strong></td><td>Military Top Secret / Secret DB</td></tr><tr><td><strong>RBAC</strong> (Role-Based)</td><td>User’s <strong>job role</strong></td><td>Student (view), Teacher (enter marks), Admin (all)</td></tr></tbody></table></div>`},
+  {id:'q13',marks:'2–3M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Flow Control? Differentiate between Access Control and Flow Control.',ans:`<div class="table-wrap"><table class="styled"><thead><tr><th>Feature</th><th>Access Control</th><th>Flow Control</th></tr></thead><tbody><tr><td>Core Question</td><td><strong>WHO</strong> can access data?</td><td><strong>WHERE</strong> can information move?</td></tr><tr><td>Prevents</td><td>Unauthorized login / table access</td><td>Secret data leaking downward to public tables</td></tr></tbody></table></div>`},
+  {id:'q14',marks:'5M',priority:'High',topic:'Controls',pyqs:['Syllabus'],q:'What is Data Encryption? Differentiate Symmetric and Asymmetric Encryption.',ans:`<p><strong>Data Encryption</strong> transforms readable plaintext into unreadable ciphertext to protect database confidentiality even if storage disks are stolen.</p><div class="table-wrap"><table class="styled"><thead><tr><th>Feature</th><th>Symmetric Encryption</th><th>Asymmetric Encryption</th></tr></thead><tbody><tr><td>Keys</td><td><strong>1 shared secret key</strong></td><td><strong>Public + Private key pair</strong></td></tr><tr><td>Speed</td><td>Faster (bulk DB storage)</td><td>Slower (key exchange &amp; signatures)</td></tr><tr><td>Examples</td><td><strong>AES, DES</strong></td><td><strong>RSA</strong></td></tr></tbody></table></div>`}
 ];
 
 function renderQBank(){

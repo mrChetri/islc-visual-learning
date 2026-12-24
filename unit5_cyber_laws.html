@@ -66,7 +66,25 @@
   table.styled { width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px; background:#0b1326; border-radius:12px; overflow:hidden; border:1px solid var(--border); }
   table.styled th, table.styled td { padding:10px 12px; text-align:left; border-bottom:1px solid #1e2e54; vertical-align:top; }
   table.styled th { background:var(--panel-3); color:#bae6fd; font-weight:700; }
-  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; animation:pulseGlow 4s ease-in-out infinite; }
+  .lab-box { margin:22px 0; padding:18px; border-radius:15px; background:linear-gradient(180deg,#0f1a36,#0a1225); border:1px solid #304b82; }
+  .pill, .mod-btn .dot { font-variant-numeric:tabular-nums; }
+  .predict-box { margin:18px 0; padding:16px 18px; border-radius:14px; background:#0b152d; border:1px solid #334e85; }
+  .predict-kicker { font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#fbbf24; margin-bottom:6px; }
+  .predict-q { font-size:14.5px; font-weight:700; color:#eef3ff; margin-bottom:10px; line-height:1.45; }
+  .predict-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px; }
+  .predict-opt { text-align:left; cursor:pointer; padding:9px 12px; border-radius:9px; font-size:13px; background:var(--panel-2); color:var(--text); border:1px solid var(--border); transition:border-color .15s, background .15s; }
+  .predict-opt:hover:not(:disabled) { border-color:var(--accent); background:rgba(56,189,248,.14); }
+  .predict-opt.ok { border-color:var(--accent-2); background:rgba(16,185,129,.2); color:#a7f3d0; font-weight:700; }
+  .predict-opt.bad { border-color:var(--rose); background:rgba(244,63,94,.2); color:#fecdd3; }
+  .predict-fb { margin-top:10px; padding:10px 12px; border-radius:9px; font-size:13px; line-height:1.5; background:#0d1a36; border:1px solid #2b457a; color:#dbeafe; }
+  .pen-bar-wrap { margin-top:10px; display:grid; gap:6px; }
+  .pen-row { display:grid; grid-template-columns:110px 1fr 78px; gap:8px; align-items:center; font-size:12px; }
+  .pen-track { height:10px; border-radius:999px; background:#081020; overflow:hidden; border:1px solid #243866; }
+  .pen-fill { height:100%; border-radius:999px; transition:width .3s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-line, .alarm-box, .anim-card { animation:none !important; }
+    * { transition-duration:0.01ms !important; }
+  }
   .lab-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
   .lab-head h4 { font-size:15px; color:#7dd3fc; }
   .lab-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
@@ -227,17 +245,41 @@ const MODULES = [
     labType:'timeline' }
 ];
 
+const PREDICT_PROMPTS = {
+  m1: { q:'Predict: On which date did India’s Information Technology Act, 2000 (Act No. 21 of 2000) commence?', opts:['15 August 2000','17 October 2000','26 January 2001','1 April 2008'], ans:1, exp:'The IT Act, 2000 (Act No. 21 of 2000) commenced on <strong>17 October 2000</strong>. Legalizing e-records (Sec 4), e-signatures (Sec 5) &amp; e-contracts (Sec 10A).' },
+  m2: { q:'Exam Trap (2026!): What is the current legal status of Section 66A (offensive messages)?', opts:['Carries 5 years jail','Struck down in Shreya Singhal (2015) & omitted — NOT enforceable!','Only applies to banks','Carries life imprisonment'], ans:1, exp:'The Supreme Court struck down Section 66A in <strong>Shreya Singhal v. Union of India (24 March 2015)</strong>. Always state this explicitly in the exam!' },
+  m3: { q:'Scenario Quiz (66C vs 66D!): Rohan steals Alice’s login password (NOT pretending to be her yet). Which section applies FIRST?', opts:['Section 66B','Section 66C (Identity Theft)','Section 66D (Cheating by Personation)','Section 66E'], ans:1, exp:'<strong>66C = Identity Theft</strong> (stealing/using password/e-signature). <strong>66D = Cheating by Personation</strong> (pretending to BE someone else to cheat). Don’t mix them up!' },
+  m4: { q:'Predict: Which content offence jumps from "3 yrs + ₹5L" up to "5 yrs + ₹10L" on first conviction?', opts:['Section 67 (Obscene)','Sections 67A (Explicit) & 67B (Child CSAM)','Section 72 (Privacy Breach)','Section 65 (Source Code)'], ans:1, exp:'Escalation ladder: <strong>67 = 3y + ₹5L</strong> → <strong>67A = 5y + ₹10L</strong> → <strong>67B = 5y + ₹10L</strong>. Section 72 penalty is up to ₹5L (Jan Vishwas 2023).' },
+  m5: { q:'Predict: Which IT Act authority is India’s national agency for cyber incident response (advisories & emergency alerts)?', opts:['Controller (CCA — Sec 17/18)','Adjudicating Officer (Sec 46)','CERT-In (Sec 70B)','Examiner of e-Evidence (Sec 79A)'], ans:2, exp:'<strong>CERT-In (Section 70B)</strong> leads national cyber incident response. <strong>NCIIPC (70A)</strong> guards Critical Information Infrastructure.' },
+  m6: { q:'Predict: Which amendment introduced Sections 66A–66F, 67A–67B, 70A, and 70B (CERT-In)?', opts:['IT Amendment Act, 2008','Jan Vishwas Act, 2023','Indian Penal Code 1860','IT Act 2000 original'], ans:0, exp:'The <strong>IT Amendment Act, 2008</strong> added modern cyber offences (66A–66F, 67A–67B) and CERT-In (70B). <strong>Jan Vishwas 2023</strong> updated penalties (e.g., Sec 72 → ₹5L).' }
+};
+let predictState = {};
+function renderPredictBox(modId){
+  const p = PREDICT_PROMPTS[modId]; if(!p) return '';
+  const pick = predictState[modId], answered = pick !== undefined;
+  return `<div class="predict-box">
+    <div class="predict-kicker">🎯 Predict Before You Explore (Active Recall)</div>
+    <div class="predict-q">${p.q}</div>
+    <div class="predict-opts">${p.opts.map((o,i)=>{
+      let cls='predict-opt';
+      if(answered){ if(i===p.ans) cls+=' ok'; else if(i===pick) cls+=' bad'; }
+      return `<button class="${cls}" ${answered?'disabled':''} onclick="predictState['${modId}']=${i};renderCourse()">${String.fromCharCode(65+i)}. ${o}</button>`;
+    }).join('')}</div>
+    ${answered?`<div class="predict-fb"><strong>${pick===p.ans?'✓ Nailed it!':'✗ Good guess — learn this:'}</strong> ${p.exp} <button class="btn-sm" style="margin-left:8px;padding:3px 8px;" onclick="delete predictState['${modId}'];renderCourse()">↺ Try Again</button></div>`:''}
+  </div>`;
+}
 function renderCourse(){
   document.getElementById('modNavList').innerHTML=MODULES.map((m,i)=>{ const d=state.completedModules.includes(m.id); return `<button class="mod-btn ${i===activeModIdx?'active':''} ${d?'done':''}" onclick="selectModule(${i})"><span class="dot">${d?'✓':i+1}</span><span>${m.short}</span></button>`; }).join('');
   const m=MODULES[activeModIdx], isDone=state.completedModules.includes(m.id);
   document.getElementById('modContent').innerHTML=`<div class="mod-card anim-card">
     <div class="mod-header"><div><h2>${m.title}</h2><div class="tag-row"><span class="tag ${m.priority==='Very High'?'vh':'high'}">${m.priority}</span>${m.pyqs.map(p=>`<span class="tag pyq">PYQ: ${p}</span>`).join('')}</div></div><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button></div>
-    <div class="comic-box">${getU5Svg(m.diag)}<div class="comic-cap"><span>Animated Legal Vector Diagram — Zero-blur scalable SVG</span><span class="tag">Unit 5</span></div></div>
+    <div class="comic-box">${getU5Svg(m.diag)}<div class="comic-cap"><span>Interactive Legal Vector Blueprint — Zero-blur scalable SVG</span><span class="tag">Unit 5</span></div></div>
     <div class="box fp"><h4>🧠 First-Principles Breakdown</h4><p>${m.fp}</p></div>
     <div class="box analogy"><h4>🌍 Real-World Analogy</h4><p>${m.analogy}</p></div>
     <div class="box def"><h4>✍️ Easy Exam-Ready Definition (from notes.pdf)</h4><div class="def-quote">${m.examDef}</div><p style="font-size:13.5px;color:#a7f3d0;margin-top:6px;">${m.formula}</p></div>
     ${m.detailsHtml||''}
     <div class="box takeaway"><h4>🎯 80/20 Exam Takeaway</h4><p>${m.takeaway}</p></div>
+    ${renderPredictBox(m.id)}
     <div class="lab-box" id="labHost"></div>
     <div class="mod-footer-nav"><button class="btn-sm" ${activeModIdx===0?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx-1})">← Previous</button><button class="btn-primary ${isDone?'btn-success':''}" onclick="toggleModDone('${m.id}')">${isDone?'✓ Completed':'Mark Module Complete'}</button><button class="btn-sm" ${activeModIdx===MODULES.length-1?'disabled style="opacity:.4"':''} onclick="selectModule(${activeModIdx+1})">Next →</button></div>
   </div>`;
@@ -250,24 +292,28 @@ function renderLab(t){
   const h=document.getElementById('labHost'); if(!h)return;
   if(t==='finder'){
     const db={
-      '43':{title:'Section 43 — Damage to Computer Resource',pun:'Civil Compensation (damages)',ok:true,note:'Unauthorized access, virus introduction, denial of access, data destruction.'},
-      '65':{title:'Section 65 — Tampering with Source Documents',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,note:'Concealing/destroying/altering legally required source code (2024 & 2026!).'},
-      '66':{title:'Section 66 — Computer-Related Offences',pun:'Up to 3 yrs OR ₹5 lakh OR both',ok:true,note:'Dishonest or fraudulent Sec 43 acts (hacking, data alteration).'},
-      '66A':{title:'Section 66A — Offensive Messages',pun:'STRUCK DOWN & OMITTED!',ok:false,note:'⚠️ Invalidated by Supreme Court in Shreya Singhal v. Union of India (24 Mar 2015) — NO LONGER ENFORCEABLE!'},
-      '66B':{title:'Section 66B — Receiving Stolen Resource',pun:'Up to 3 yrs OR ₹1 lakh OR both',ok:true,note:'Dishonestly receiving stolen computer resource/device.'},
-      '66C':{title:'Section 66C — Identity Theft',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,note:'Fraudulent use of another’s password, e-signature, or unique ID.'},
-      '66D':{title:'Section 66D — Cheating by Personation',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,note:'Cheating by pretending to be another person online.'},
-      '66E':{title:'Section 66E — Violation of Privacy',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,note:'Capturing/transmitting private-area images without consent (2024!).'},
-      '66F':{title:'Section 66F — Cyber Terrorism',pun:'IMPRISONMENT FOR LIFE',ok:true,note:'Threatening India’s unity, integrity, security or sovereignty (2024!).'},
-      '67':{title:'Section 67 — Obscene Material',pun:'1st conv: Up to 3 yrs AND ₹5 lakh',ok:true,note:'Publishing/transmitting obscene electronic material (2026!).'},
-      '67A':{title:'Section 67A — Sexually Explicit Material',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,note:'Publishing/transmitting sexually explicit acts.'},
-      '67B':{title:'Section 67B — Child Sexual Exploitation (CSAM)',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,note:'Depicting children in sexually explicit acts (2024!).'},
-      '72':{title:'Section 72 — Breach of Confidentiality & Privacy',pun:'Penalty up to ₹5 lakh (Jan Vishwas 2023)',ok:true,note:'Unauthorized disclosure of info accessed under Act powers.'}
+      '43':{title:'Section 43 — Damage to Computer Resource',pun:'Civil Compensation (damages)',ok:true,jail:0,fine:0,note:'Unauthorized access, virus introduction, denial of access, data destruction.'},
+      '65':{title:'Section 65 — Tampering with Source Documents',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,jail:30,fine:20,note:'Concealing/destroying/altering legally required source code (2024 & 2026!).'},
+      '66':{title:'Section 66 — Computer-Related Offences',pun:'Up to 3 yrs OR ₹5 lakh OR both',ok:true,jail:30,fine:50,note:'Dishonest or fraudulent Sec 43 acts (hacking, data alteration).'},
+      '66A':{title:'Section 66A — Offensive Messages',pun:'STRUCK DOWN & OMITTED!',ok:false,jail:0,fine:0,note:'⚠️ Invalidated by Supreme Court in Shreya Singhal v. Union of India (24 Mar 2015) — NO LONGER ENFORCEABLE!'},
+      '66B':{title:'Section 66B — Receiving Stolen Resource',pun:'Up to 3 yrs OR ₹1 lakh OR both',ok:true,jail:30,fine:10,note:'Dishonestly receiving stolen computer resource/device.'},
+      '66C':{title:'Section 66C — Identity Theft',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,jail:30,fine:10,note:'Fraudulent use of another’s password, e-signature, or unique ID.'},
+      '66D':{title:'Section 66D — Cheating by Personation',pun:'Up to 3 yrs AND ₹1 lakh',ok:true,jail:30,fine:10,note:'Cheating by pretending to be another person online.'},
+      '66E':{title:'Section 66E — Violation of Privacy',pun:'Up to 3 yrs OR ₹2 lakh OR both',ok:true,jail:30,fine:20,note:'Capturing/transmitting private-area images without consent (2024!).'},
+      '66F':{title:'Section 66F — Cyber Terrorism',pun:'IMPRISONMENT FOR LIFE',ok:true,jail:100,fine:0,note:'Threatening India’s unity, integrity, security or sovereignty (2024!).'},
+      '67':{title:'Section 67 — Obscene Material',pun:'1st conv: Up to 3 yrs AND ₹5 lakh',ok:true,jail:30,fine:50,note:'Publishing/transmitting obscene electronic material (2026!).'},
+      '67A':{title:'Section 67A — Sexually Explicit Material',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,jail:50,fine:100,note:'Publishing/transmitting sexually explicit acts.'},
+      '67B':{title:'Section 67B — Child Sexual Exploitation (CSAM)',pun:'1st conv: Up to 5 yrs AND ₹10 lakh',ok:true,jail:50,fine:100,note:'Depicting children in sexually explicit acts (2024!).'},
+      '72':{title:'Section 72 — Breach of Confidentiality & Privacy',pun:'Penalty up to ₹5 lakh (Jan Vishwas 2023)',ok:true,jail:0,fine:50,note:'Unauthorized disclosure of info accessed under Act powers.'}
     };
     const item=db[labSecPick];
     h.innerHTML=`<div class="lab-head"><h4>⚖️ Interactive Lab: Live IT Act Section &amp; Penalty Finder</h4><span class="tag">${item.ok?'Enforceable':'⚠️ Omitted'}</span></div>
     <div class="lab-controls">${Object.keys(db).map(k=>`<button class="lab-chip ${labSecPick===k?'active':''}" onclick="labSecPick='${k}';renderLab('finder')">Sec ${k}</button>`).join('')}</div>
-    <div class="lab-stage"><div class="lab-status ${item.ok?'':'alarm-box'}" style="margin-top:0;"><strong style="font-size:15.5px;color:${item.ok?'#7dd3fc':'#fda4af'};">${item.title}</strong><br><strong>Punishment / Penalty:</strong> <span style="color:#fde68a;font-weight:800;">${item.pun}</span><br><span style="color:#cbd5e1;">${item.note}</span></div></div>`;
+    <div class="lab-stage"><div class="lab-status ${item.ok?'':'alarm-box'}" style="margin-top:0;"><strong style="font-size:15.5px;color:${item.ok?'#7dd3fc':'#fda4af'};">${item.title}</strong><br><strong>Punishment / Penalty:</strong> <span style="color:#fde68a;font-weight:800;">${item.pun}</span><br><span style="color:#cbd5e1;">${item.note}</span>
+    <div class="pen-bar-wrap">
+      <div class="pen-row"><span>Imprisonment</span><div class="pen-track"><div class="pen-fill" style="width:${item.jail}%;background:${item.jail===100?'#ef4444':'#38bdf8'};"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums;">${item.jail===100?'LIFE':item.jail===50?'5 yrs':item.jail===30?'3 yrs':'None'}</span></div>
+      <div class="pen-row"><span>Fine / Penalty</span><div class="pen-track"><div class="pen-fill" style="width:${item.fine}%;background:#fbbf24;"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums;">${item.fine===0?(labSecPick==='43'?'Damages':'—'):'₹'+(item.fine/10)+'L'}</span></div>
+    </div></div></div>`;
   } else if(t==='auth'){
     const a={
       '17':'<strong>Controller of Certifying Authorities (Sec 17/18):</strong> Appointed to supervise, regulate, and license CAs issuing digital signature certificates.',
@@ -294,10 +340,10 @@ function renderLab(t){
 }
 
 const QUESTIONS = [
-  {id:'q1',marks:'10M',priority:'Very High',topic:'Sections',pyqs:['2024 (10M!)','2026 (10M!)'],q:'Mention relevant sections with their penal provisions under the IT Act, 2000.',ans:`<p>65 (Source code: 3y/₹2L), 66 (Hacking: 3y/₹5L), 66B (Stolen: 3y/₹1L), 66C (ID Theft: 3y+₹1L), 66D (Personation: 3y+₹1L), 66E (Privacy: 3y/₹2L), 66F (Cyber Terror: Life), 67 (Obscene: 3y+₹5L), 67A (Explicit: 5y+₹10L), 67B (Children: 5y+₹10L), 72 (Confidentiality: ₹5L). <em>Note: 66A is struck down &amp; omitted!</em></p>`},
-  {id:'q2',marks:'5–10M',priority:'Very High',topic:'IT Act',pyqs:['Syllabus'],q:'Define the IT Act, 2000 and explain its salient features.',ans:`<p>Act No. 21 of 2000 (17 Oct 2000). Legal recognition to e-records (Sec 4), e-signatures (Sec 5), e-contracts (Sec 10A), CA regulation, cybercrime penalties, authorities (CERT-In, NCIIPC).</p>`},
-  {id:'q3',marks:'5M',priority:'Very High',topic:'Crimes',pyqs:['2024','2026'],q:'What is Digital / Cyber Crime? Explain its types.',ans:`<p>Illegal activities using computers/networks: Identity Theft, Phishing, Hacking, Online Financial Fraud, Cyber Stalking, Data Theft, Cyber Terrorism.</p>`},
-  {id:'q4',marks:'5–10M',priority:'High',topic:'IT Act',pyqs:['Syllabus'],q:'Explain the various authorities under the IT Act and their powers.',ans:`<p>Controller (Sec 17/18), Adjudicating Officer (Sec 46), Appellate Tribunal / TDSAT (Sec 48), NCIIPC (Sec 70A), CERT-In (Sec 70B), Examiner of Electronic Evidence (Sec 79A).</p>`},
+  {id:'q1',marks:'10M',priority:'Very High',topic:'Sections',pyqs:['2024 (10M!)','2026 (10M!)'],q:'Mention relevant sections with their penal provisions under the IT Act, 2000.',ans:`<p>The <strong>Information Technology Act, 2000</strong> provides exact penal provisions for cyber offences. For 10 marks, always write <strong>Section + Offence + Exact Punishment</strong>:</p><div class="table-wrap"><table class="styled"><thead><tr><th>Section</th><th>Offence</th><th>Punishment / Penalty</th></tr></thead><tbody><tr><td><strong>43</strong></td><td>Damage to computer resource (civil)</td><td>Compensation / damages</td></tr><tr><td><strong>65</strong></td><td>Tampering with source code documents</td><td>Up to 3 yrs OR ₹2 lakh OR both</td></tr><tr><td><strong>66</strong></td><td>Hacking / dishonest Sec 43 acts</td><td>Up to 3 yrs OR ₹5 lakh OR both</td></tr><tr><td><strong>66A</strong></td><td>Offensive messages (historical)</td><td><strong>Struck down (Shreya Singhal, 2015) &amp; omitted</strong></td></tr><tr><td><strong>66B</strong></td><td>Receiving stolen computer resources</td><td>Up to 3 yrs OR ₹1 lakh OR both</td></tr><tr><td><strong>66C</strong></td><td>Identity theft (password/e-sig/ID)</td><td>Up to 3 yrs AND ₹1 lakh</td></tr><tr><td><strong>66D</strong></td><td>Cheating by personation</td><td>Up to 3 yrs AND ₹1 lakh</td></tr><tr><td><strong>66E</strong></td><td>Violation of privacy (private images)</td><td>Up to 3 yrs OR ₹2 lakh OR both</td></tr><tr><td><strong>66F</strong></td><td>Cyber terrorism</td><td><strong>Imprisonment for LIFE</strong></td></tr><tr><td><strong>67</strong></td><td>Obscene electronic material</td><td>1st conv: Up to 3 yrs AND ₹5 lakh</td></tr><tr><td><strong>67A</strong></td><td>Sexually explicit material</td><td>1st conv: Up to 5 yrs AND ₹10 lakh</td></tr><tr><td><strong>67B</strong></td><td>Child sexual exploitation (CSAM)</td><td>1st conv: Up to 5 yrs AND ₹10 lakh</td></tr><tr><td><strong>72</strong></td><td>Breach of confidentiality &amp; privacy</td><td>Penalty up to ₹5 lakh (Jan Vishwas 2023)</td></tr></tbody></table></div>`},
+  {id:'q2',marks:'5–10M',priority:'Very High',topic:'IT Act',pyqs:['Syllabus'],q:'Define the IT Act, 2000 and explain its salient features.',ans:`<p>The <strong>Information Technology Act, 2000 (Act No. 21 of 2000; commenced 17 October 2000)</strong> is India’s primary law governing electronic commerce, digital signatures, and cyber crime.</p><ul class="clean"><li><strong>Electronic Records (Sec 4):</strong> Legal validity to digital records equal to paper documents.</li><li><strong>Electronic Signatures (Sec 5):</strong> Legal recognition of digital/electronic signatures.</li><li><strong>E-Contracts (Sec 10A):</strong> Validates contracts formed electronically.</li><li><strong>Certifying Authorities (CAs):</strong> Regulated by the Controller (CCA) to issue Digital Certificates.</li><li><strong>Cyber Offences &amp; Penalties:</strong> Civil damages (Sec 43) and criminal punishments (Sec 65–72).</li><li><strong>Dedicated Authorities:</strong> Adjudicating Officer, TDSAT Appellate Tribunal, NCIIPC (70A), CERT-In (70B).</li></ul>`},
+  {id:'q3',marks:'5M',priority:'Very High',topic:'Crimes',pyqs:['2024','2026'],q:'What is Digital / Cyber Crime? Explain its types.',ans:`<p><strong>Digital / Cyber Crime</strong> refers to illegal acts where computers, smartphones, or networks are used as a tool, target, or both.</p><ul class="clean"><li><strong>Identity Theft (66C):</strong> Fraudulent use of passwords, e-signatures, or personal IDs.</li><li><strong>Phishing:</strong> Deceptive emails/sites tricking users to share banking/login details.</li><li><strong>Hacking (66):</strong> Unauthorized access to alter, steal, or damage computer data.</li><li><strong>Online Financial Fraud:</strong> Unauthorized bank transfers, UPI/card scams.</li><li><strong>Cyber Stalking:</strong> Repeated online harassment or tracking.</li><li><strong>Data Theft &amp; Malware:</strong> Stealing confidential records or spreading ransomware/viruses.</li><li><strong>Cyber Terrorism (66F):</strong> Attacks threatening India’s unity, integrity, or security.</li></ul>`},
+  {id:'q4',marks:'5–10M',priority:'High',topic:'IT Act',pyqs:['Syllabus'],q:'Explain the various authorities under the IT Act and their powers.',ans:`<div class="table-wrap"><table class="styled"><thead><tr><th>Authority</th><th>Section</th><th>Key Role / Powers</th></tr></thead><tbody><tr><td><strong>Controller (CCA)</strong></td><td>17 &amp; 18</td><td>Supervises, licenses &amp; regulates Certifying Authorities (CAs)</td></tr><tr><td><strong>Adjudicating Officer</strong></td><td>46</td><td>Conducts civil inquiries &amp; awards compensation under Sec 43</td></tr><tr><td><strong>Appellate Tribunal (TDSAT)</strong></td><td>48</td><td>Hears appeals against orders of Controller or Adjudicating Officer</td></tr><tr><td><strong>NCIIPC</strong></td><td>70A</td><td>Protects Critical Information Infrastructure (power, banking, telecom)</td></tr><tr><td><strong>CERT-In</strong></td><td>70B</td><td>National cyber incident response, advisories &amp; emergency handling</td></tr><tr><td><strong>Examiner of e-Evidence</strong></td><td>79A</td><td>Provides expert forensic opinion on electronic evidence in courts</td></tr></tbody></table></div>`},
   {id:'q5',marks:'3–5M',priority:'High',topic:'Sections',pyqs:['Syllabus'],q:'Explain Section 43 and differentiate Section 43 vs Section 66.',ans:`<p><strong>Sec 43:</strong> Civil penalty &amp; compensation for unauthorized computer damage. <strong>Sec 66:</strong> Criminal offence when Sec 43 acts are done <em>dishonestly/fraudulently</em> (3 yrs / ₹5L).</p>`},
   {id:'q6',marks:'2–5M',priority:'Very High',topic:'Sections',pyqs:['2024','2026'],q:'Explain Section 65 (Tampering with source documents) with penalty.',ans:`<p>Concealing, destroying, or altering legally required computer source code. Punishment: <strong>Up to 3 yrs or ₹2 lakh or both</strong>.</p>`},
   {id:'q7',marks:'2–3M',priority:'Very High',topic:'Sections',pyqs:['2026'],q:'What was Section 66A? Explain its current legal status.',ans:`<p>Historically punished offensive messages through communication services. <strong>Struck down by Supreme Court in Shreya Singhal (24 Mar 2015) and omitted — NO LONGER enforceable!</strong></p>`},
